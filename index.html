@@ -3082,12 +3082,14 @@ function entradaEpica(nombre) {
     ov.addEventListener('click', () => { if (performance.now() - t0 > 800) { clearTimeout(tFin); fin(); } });
   });
 }
-function encAbrir() { ENC.i = 0; ENC.r = Object.assign({}, perfil() || {}); $('enc').hidden = false; document.documentElement.classList.add('encuesta'); encRender(); }
+// La primera vez la encuesta es obligatoria (así no se pierde la entrada de bienvenida); al volver a abrirla desde «?», se puede cerrar sin cambios
+function encAbrir() { ENC.i = 0; ENC.r = Object.assign({}, perfil() || {}); $('encSkip').hidden = !perfil(); $('encSkip').textContent = 'Cerrar sin cambios'; $('enc').hidden = false; document.documentElement.classList.add('encuesta'); encRender(); }
 $('enc').addEventListener('click', e => {
   const op = e.target.closest('[data-op]'); if (op) { ENC.r[ENC_Q[ENC.i].k] = op.dataset.op; encRender(); setTimeout(encNext, 180); return; }
   const ch = e.target.closest('[data-ch]'); if (ch) { $('encIn').value = ch.dataset.ch; encValid(); $('encIn').focus(); return; }
   if (e.target.closest('#encGo')) encNext();
   if (e.target.closest('#encBack')) { encLeer(); ENC.i = Math.max(0, ENC.i - 1); encRender(); }
+  if (e.target.closest('#encSkip') && perfil()) { $('enc').classList.add('out'); setTimeout(() => { $('enc').hidden = true; $('enc').classList.remove('out'); }, 450); document.documentElement.classList.remove('encuesta'); return; }
   if (e.target.closest('#encSkip')) { ENC.r = Object.assign({ nombre: '', edad: '', situacion: '', periodo: '', trabajo: '', ocupacion: '', formacion: '', tema: '', para: 'curiosidad', nivel: 'algo', tiempo: '25' }, ENC.r); encFin(); }
 });
 $('enc').addEventListener('input', e => { if (e.target.id === 'encIn' || e.target.id === 'encPer' || e.target.id === 'encTr') encValid(); });
