@@ -512,7 +512,7 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
     ids.sort(function (a, b) { return ORDEN[BY[a].r] - ORDEN[BY[b].r] || ((s.own[b] || {}).ts || 0) - ((s.own[a] || {}).ts || 0); });
     var cuenta = ['l', 'e', 'r', 'c'].map(function (r) { var n = ids.filter(function (k) { return BY[k].r === r; }).length; return n ? '<span style="--c:' + RAR[r].col + '"><i></i>' + n + ' ' + RAR[r].n.toLowerCase() + (n > 1 ? (r === 'c' ? 'es' : 's') : '') + '</span>' : ''; }).join('');
     var html = ids.length ? '<div class="cl-kgrid">' + ids.map(function (k) { return miniCarta(k, s.own[k]); }).join('') + '</div>' : '<div class="cl-vacio">Todavía no hay nada aquí. Sigue leyendo…</div>';
-    ov.insertAdjacentHTML('beforeend', '<button class="cl-x" aria-label="Cerrar">×</button><div class="cl-col"><header><div><small>Biblioteca autodidacta</small><h2>Tu colección</h2><p>Cada lectura puede guardar una sorpresa.</p></div><div class="cl-cnt">' + cuenta + '</div></header>' + html + '</div>');
+    ov.insertAdjacentHTML('beforeend', '<button class="cl-x" aria-label="Cerrar">×</button><div class="cl-col"><header><div><small>Biblioteca autodidacta</small><h2>Tus llaveros</h2><p>Cada lectura puede guardar una sorpresa.</p></div><div class="cl-cnt">' + cuenta + '</div></header>' + html + '</div>');
     ov.addEventListener('click', function (e) {
       var t = e.target.closest('.cl-k'); if (t) { carta(t.dataset.id, { alCerrar: function () { var n = t.querySelector('.cl-kn'); if (n) n.remove(); } }); return; }
       if (e.target.closest('.cl-x') || e.target.classList.contains('cl-fondo')) ov.cerrar();
@@ -536,10 +536,10 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
       var s = load(), n = Object.keys(s.comp).length, fin = DATA.filter(function (d) { return ESTADO[d.id] === 'final'; }).length;
       var cat = ['l', 'e', 'r', 'c'].map(function (r) { return '<h3 style="color:' + RAR[r].col + '">' + RAR[r].n + ' · ' + RAR[r].metal + '</h3><div class="cat">' + DATA.filter(function (d) { return d.r === r; }).map(function (d) { return '<div class="ci ' + (s.own[d.id] ? 'si' : 'no') + '" data-tog="' + d.id + '" style="--c:' + RAR[r].col + '" title="Clic: tener / quitar · Doble clic: ver carta"><span class="tag ' + (ESTADO[d.id] === 'final' ? 'f' : '') + '">' + (ESTADO[d.id] === 'final' ? 'final' : 'boceto') + '</span><img src="' + img(d.id) + '" alt="" loading="lazy">' + esc(d.id.slice(0, 2) + ' ' + d.n) + '</div>'; }).join('') + '</div>'; }).join('');
       ov.querySelector('.cl-adm').innerHTML = '<h2>Modo administrador</h2><p>Solo para pruebas de la beta. Lo que cambies aquí afecta a este navegador.</p>' +
-        '<h3>Probar la caja de regalo</h3><div class="rb">' + ['c', 'r', 'e', 'l'].map(function (r) { return '<button data-prueba="' + r + '" style="--c:' + RAR[r].col + '">' + RAR[r].n + '</button>'; }).join('') + '</div><p style="color:#7a6e60;margin:8px 0 0;font-size:13.5px">Muestra la animación con un llavero al azar de esa rareza (no lo agrega a la colección).</p>' +
-        '<h3>Colección (' + Object.keys(s.own).length + ' de ' + DATA.length + ' · ' + fin + ' con imagen final)</h3><div class="fila"><button class="b p" data-a="vitrina">Ver mi vitrina</button><button class="b" data-a="todos">Desbloquear todos</button><button class="b r" data-a="ninguno">Quitar todos</button></div>' +
+        '<h3>Probar la caja de regalo</h3><div class="rb">' + ['c', 'r', 'e', 'l'].map(function (r) { return '<button data-prueba="' + r + '" style="--c:' + RAR[r].col + '">' + RAR[r].n + '</button>'; }).join('') + '</div><p style="color:#7a6e60;margin:8px 0 0;font-size:13.5px">Muestra la animación con un llavero al azar de esa rareza (no lo agrega a tus llaveros).</p>' +
+        '<h3>Tus llaveros (' + Object.keys(s.own).length + ' de ' + DATA.length + ' · ' + fin + ' con imagen final)</h3><div class="fila"><button class="b p" data-a="vitrina">Ver mis llaveros</button><button class="b" data-a="todos">Desbloquear todos</button><button class="b r" data-a="ninguno">Quitar todos</button></div>' +
         '<h3>Dossiers completos (para los legendarios)</h3><div class="fila"><button class="b" data-a="menos">−</button><span class="num">' + n + '</span><button class="b" data-a="mas">+</button><span style="color:#7a6e60">El próximo legendario llega en el dossier n.º ' + (Math.floor(n / 7) + 1) * 7 + '.</span></div>' +
-        '<h3>Botón de la colección</h3><div class="fila"><label class="tg"><input type="checkbox" data-a="verboton" ' + (s.admin ? 'checked' : '') + '> Mostrarlo desde el inicio (si no, aparece al abrir la primera caja)</label></div>' + '<h3>Cajas en los dossiers</h3><div class="fila"><label class="tg"><input type="checkbox" data-a="prueba" ' + (s.prueba ? 'checked' : '') + '> Modo prueba: la caja aparece al terminar la parte 1</label><button class="b" data-a="cajas">Reiniciar las cajas de todos los dossiers</button></div>' +
+        '<h3>Botón de tus llaveros</h3><div class="fila"><label class="tg"><input type="checkbox" data-a="verboton" ' + (s.admin ? 'checked' : '') + '> Mostrarlo desde el inicio (si no, aparece al abrir la primera caja)</label></div>' + '<h3>Cajas en los dossiers</h3><div class="fila"><label class="tg"><input type="checkbox" data-a="prueba" ' + (s.prueba ? 'checked' : '') + '> Modo prueba: la caja aparece al terminar la parte 1</label><button class="b" data-a="cajas">Reiniciar las cajas de todos los dossiers</button></div>' +
         '<h3>Bienvenida</h3><div class="fila"><button class="b" data-a="entrada">Ver la entrada de bienvenida</button><button class="b" data-a="encuesta">Abrir la encuesta</button></div>' +
         '<h3>Catálogo completo (clic para tener o quitar · doble clic para ver la carta)</h3>' + cat;
     }
@@ -553,7 +553,7 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
       var a = t.dataset.a;
       if (a === 'vitrina') { vitrina(); return; }
       if (a === 'todos') DATA.forEach(function (d) { if (!s.own[d.id]) s.own[d.id] = { ts: Date.now(), dt: 'modo administrador' }; });
-      if (a === 'ninguno') { if (!confirm('¿Quitar todos los llaveros de la colección de este navegador?')) return; s.own = {}; }
+      if (a === 'ninguno') { if (!confirm('¿Quitar todos tus llaveros de este navegador?')) return; s.own = {}; }
       if (a === 'mas') s.comp['admin-' + Date.now()] = Date.now();
       if (a === 'menos') { var ks = Object.keys(s.comp); if (ks.length) delete s.comp[ks[ks.length - 1]]; }
       if (a === 'prueba') { s.prueba = t.checked; }
@@ -568,7 +568,7 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
   // ---------- en la biblioteca ----------
   function enBiblioteca() {
     css(); var tr = document.querySelector('.topright'), g = document.getElementById('guiaBtn'); if (!tr || !g || document.getElementById('clVitBtn')) { pintarBotones(); return; }
-    var v = document.createElement('button'); v.type = 'button'; v.id = 'clVitBtn'; v.className = 'mus cl-barbtn'; v.title = 'Tu colección'; v.setAttribute('aria-label', 'Tu colección'); v.innerHTML = ICO_LLAV; v.hidden = true;
+    var v = document.createElement('button'); v.type = 'button'; v.id = 'clVitBtn'; v.className = 'mus cl-barbtn'; v.title = 'Tus llaveros'; v.setAttribute('aria-label', 'Tus llaveros'); v.innerHTML = ICO_LLAV; v.hidden = true;
     var a = document.createElement('button'); a.type = 'button'; a.id = 'clAdmBtn'; a.className = 'mus cl-barbtn'; a.title = 'Modo administrador'; a.setAttribute('aria-label', 'Modo administrador'); a.innerHTML = ICO_ADM;
     tr.insertBefore(v, g); g.insertAdjacentElement('afterend', a);
     BOT.vit = v; BOT.donde = 'biblioteca';
@@ -586,14 +586,14 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
     var origen = { key: key, titulo: titulo.trim() };
     // botón de la colección en la barra de arriba (aparece cuando ya tienes al menos un llavero)
     var tr = document.querySelector('.topright');
-    if (tr && !document.getElementById('clVitBtn')) { var v = document.createElement('button'); v.type = 'button'; v.id = 'clVitBtn'; v.className = 'mus cl-barbtn'; v.title = 'Tu colección'; v.setAttribute('aria-label', 'Tu colección'); v.innerHTML = ICO_LLAV; v.hidden = true; tr.insertBefore(v, tr.firstChild); BOT.vit = v; BOT.donde = 'dossier'; v.addEventListener('click', function () { vitrina(); }); }
+    if (tr && !document.getElementById('clVitBtn')) { var v = document.createElement('button'); v.type = 'button'; v.id = 'clVitBtn'; v.className = 'mus cl-barbtn'; v.title = 'Tus llaveros'; v.setAttribute('aria-label', 'Tus llaveros'); v.innerHTML = ICO_LLAV; v.hidden = true; tr.insertBefore(v, tr.firstChild); BOT.vit = v; BOT.donde = 'dossier'; v.addEventListener('click', function () { vitrina(); }); }
     pintarBotones();
     // la caja: en una parte que no es la primera ni la última (en los de 3 partes, siempre la 2)
     var s = load(), c = s.cajas[key];
     if (!c && secs.length >= 3) { var i = s.prueba ? 0 : secs.length === 3 ? 1 : 1 + Math.floor(Math.random() * (secs.length - 2)); c = s.cajas[key] = { p: secs[i].id, r: rarezaPorPartes(secs.length) }; save(s); }
     if (c && s.prueba && !c.id && secs[0] && c.p !== secs[0].id) { c.p = secs[0].id; save(s); }
     var btn = null, sec = c && document.getElementById(c.p), chk = sec && sec.querySelector('.chk-pt');
-    function primeraVez() { var q = load(); if (q.primero && !q.globo) { q.globo = true; save(q); if (BOT.vit) { pintarBotones(); globo(BOT.vit, '<b>¡Encontraste tu primer llavero!</b><br>Aquí se guarda tu colección. Algunas lecturas esconden sorpresas…'); } } }
+    function primeraVez() { var q = load(); if (q.primero && !q.globo) { q.globo = true; save(q); if (BOT.vit) { pintarBotones(); globo(BOT.vit, '<b>¡Encontraste tu primer llavero!</b><br>Aquí se guardan tus llaveros. Algunas lecturas esconden sorpresas…'); } } }
     function pintarPin() {}
     function pintarCaja() {
       pintarPin();
