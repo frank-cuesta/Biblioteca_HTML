@@ -345,6 +345,9 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
 .cl-rayos2{position:fixed;width:900px;height:900px;margin:-450px 0 0 -450px;z-index:1;pointer-events:none;opacity:0;transition:opacity .8s ease;background:conic-gradient(from 0deg,transparent 0 16deg,rgba(255,232,150,.22) 22deg,transparent 30deg 80deg,rgba(255,232,150,.18) 88deg,transparent 96deg 150deg,rgba(255,232,150,.22) 158deg,transparent 166deg 220deg,rgba(255,232,150,.18) 228deg,transparent 236deg 290deg,rgba(255,232,150,.2) 298deg,transparent 306deg);-webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.6) 30%,transparent 62%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.6) 30%,transparent 62%);animation:clRay 22s linear infinite}
 .cl-rayos2.ver{opacity:1}
 .cl-barbtn[hidden]{display:none!important}
+/* al levantarse con el mouse, la carta conserva el área de abajo para que no tiemble */
+.cl-k::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:16px}
+.cl-cajab.hecho::after{content:"";display:block!important;position:absolute;left:0;right:0;bottom:-8px;height:10px;inset:auto 0 -8px 0;border:0;opacity:1;animation:none;border-radius:0}
 @media (prefers-reduced-motion:reduce){.cl-cajab.ver,.cl-arte img,.cl-t:hover img,.cl-sale img,.cl-vimg,.cl-k:hover .cl-kart img,.cl-cone{animation:none!important}.cl-arte.l::before,.cl-arte.l::after{animation:none}}
 `;
   function css(doc) { doc = doc || document; if (doc.getElementById('clCss')) return; var s = doc.createElement('style'); s.id = 'clCss'; s.textContent = CSS; (doc.head || doc.documentElement).appendChild(s); }
