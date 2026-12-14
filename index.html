@@ -345,9 +345,14 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
 .cl-rayos2{position:fixed;width:900px;height:900px;margin:-450px 0 0 -450px;z-index:1;pointer-events:none;opacity:0;transition:opacity .8s ease;background:conic-gradient(from 0deg,transparent 0 16deg,rgba(255,232,150,.22) 22deg,transparent 30deg 80deg,rgba(255,232,150,.18) 88deg,transparent 96deg 150deg,rgba(255,232,150,.22) 158deg,transparent 166deg 220deg,rgba(255,232,150,.18) 228deg,transparent 236deg 290deg,rgba(255,232,150,.2) 298deg,transparent 306deg);-webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.6) 30%,transparent 62%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.6) 30%,transparent 62%);animation:clRay 22s linear infinite}
 .cl-rayos2.ver{opacity:1}
 .cl-barbtn[hidden]{display:none!important}
-/* al levantarse con el mouse, la carta conserva el área de abajo para que no tiemble */
-.cl-k::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:16px}
-.cl-cajab.hecho::after{content:"";display:block!important;position:absolute;left:0;right:0;bottom:-8px;height:10px;inset:auto 0 -8px 0;border:0;opacity:1;animation:none;border-radius:0}
+/* la carta se levanta por dentro: el botón (zona del mouse) no se mueve, así no tiembla */
+.cl-k,.cl-k:hover{background:none;padding:0;box-shadow:none;transform:none;border-radius:20px}
+.cl-kf{display:block;height:100%;border-radius:20px;padding:7px;background:var(--fr);box-shadow:0 14px 30px rgba(0,0,0,.45);transition:transform .3s cubic-bezier(.2,1.4,.4,1),box-shadow .3s}
+.cl-k:hover .cl-kf{transform:translateY(-8px) rotate(-1.2deg);box-shadow:0 22px 40px rgba(0,0,0,.5),0 0 34px color-mix(in srgb,var(--c) 45%,transparent)}
+.cl-kn{z-index:4}
+.cl-k:hover .cl-kn{transform:translate(-50%,-8px)}
+.cl-kn{transition:transform .3s cubic-bezier(.2,1.4,.4,1)}
+.cl-cajab.hecho:hover{transform:none}
 @media (prefers-reduced-motion:reduce){.cl-cajab.ver,.cl-arte img,.cl-t:hover img,.cl-sale img,.cl-vimg,.cl-k:hover .cl-kart img,.cl-cone{animation:none!important}.cl-arte.l::before,.cl-arte.l::after{animation:none}}
 `;
   function css(doc) { doc = doc || document; if (doc.getElementById('clCss')) return; var s = doc.createElement('style'); s.id = 'clCss'; s.textContent = CSS; (doc.head || doc.documentElement).appendChild(s); }
@@ -506,8 +511,8 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
   function miniCarta(k, o) {
     var d = BY[k], R = RAR[d.r];
     return '<button type="button" class="cl-k ' + d.r + (o ? '' : ' lock') + '" data-id="' + k + '" style="' + varsR(d.r) + '">' + (o && !o.v ? '<span class="cl-kn">Nuevo</span>' : '') +
-      '<span class="cl-kin"><span class="cl-kart"><span class="cl-kgem">' + [1, 2, 3, 4].map(function (i) { return '<i class="' + (i <= R.d ? 'on' : '') + '"></i>'; }).join('') + '</span><img src="' + img(k) + '" alt="" loading="lazy"></span>' +
-      '<span class="cl-kpl"><b>' + esc(d.n) + '</b><small>' + R.n + '</small></span><span class="cl-ksub">' + esc(d.sub) + '</span></span></button>';
+      '<span class="cl-kf"><span class="cl-kin"><span class="cl-kart"><span class="cl-kgem">' + [1, 2, 3, 4].map(function (i) { return '<i class="' + (i <= R.d ? 'on' : '') + '"></i>'; }).join('') + '</span><img src="' + img(k) + '" alt="" loading="lazy"></span>' +
+      '<span class="cl-kpl"><b>' + esc(d.n) + '</b><small>' + R.n + '</small></span><span class="cl-ksub">' + esc(d.sub) + '</span></span></span></button>';
   }
   function vitrina(todos) {
     var s = load(), ov = overlay('cl-col-ov'); s.nuevoBib = false; s.nuevoDos = false; save(s); pintarBotones();
