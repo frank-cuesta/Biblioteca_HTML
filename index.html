@@ -344,6 +344,7 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
 .cl-vel .cl-vrays{display:none}
 .cl-rayos2{position:fixed;width:900px;height:900px;margin:-450px 0 0 -450px;z-index:1;pointer-events:none;opacity:0;transition:opacity .8s ease;background:conic-gradient(from 0deg,transparent 0 16deg,rgba(255,232,150,.22) 22deg,transparent 30deg 80deg,rgba(255,232,150,.18) 88deg,transparent 96deg 150deg,rgba(255,232,150,.22) 158deg,transparent 166deg 220deg,rgba(255,232,150,.18) 228deg,transparent 236deg 290deg,rgba(255,232,150,.2) 298deg,transparent 306deg);-webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.6) 30%,transparent 62%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.6) 30%,transparent 62%);animation:clRay 22s linear infinite}
 .cl-rayos2.ver{opacity:1}
+.cl-barbtn[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.cl-cajab.ver,.cl-arte img,.cl-t:hover img,.cl-sale img,.cl-vimg,.cl-k:hover .cl-kart img,.cl-cone{animation:none!important}.cl-arte.l::before,.cl-arte.l::after{animation:none}}
 `;
   function css(doc) { doc = doc || document; if (doc.getElementById('clCss')) return; var s = doc.createElement('style'); s.id = 'clCss'; s.textContent = CSS; (doc.head || doc.documentElement).appendChild(s); }
@@ -538,7 +539,7 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
         '<h3>Probar la caja de regalo</h3><div class="rb">' + ['c', 'r', 'e', 'l'].map(function (r) { return '<button data-prueba="' + r + '" style="--c:' + RAR[r].col + '">' + RAR[r].n + '</button>'; }).join('') + '</div><p style="color:#7a6e60;margin:8px 0 0;font-size:13.5px">Muestra la animación con un llavero al azar de esa rareza (no lo agrega a la colección).</p>' +
         '<h3>Colección (' + Object.keys(s.own).length + ' de ' + DATA.length + ' · ' + fin + ' con imagen final)</h3><div class="fila"><button class="b p" data-a="vitrina">Ver mi vitrina</button><button class="b" data-a="todos">Desbloquear todos</button><button class="b r" data-a="ninguno">Quitar todos</button></div>' +
         '<h3>Dossiers completos (para los legendarios)</h3><div class="fila"><button class="b" data-a="menos">−</button><span class="num">' + n + '</span><button class="b" data-a="mas">+</button><span style="color:#7a6e60">El próximo legendario llega en el dossier n.º ' + (Math.floor(n / 7) + 1) * 7 + '.</span></div>' +
-        '<h3>Cajas en los dossiers</h3><div class="fila"><label class="tg"><input type="checkbox" data-a="prueba" ' + (s.prueba ? 'checked' : '') + '> Modo prueba: la caja aparece al terminar la parte 1</label><button class="b" data-a="cajas">Reiniciar las cajas de todos los dossiers</button></div>' +
+        '<h3>Botón de la colección</h3><div class="fila"><label class="tg"><input type="checkbox" data-a="verboton" ' + (s.admin ? 'checked' : '') + '> Mostrarlo desde el inicio (si no, aparece al abrir la primera caja)</label></div>' + '<h3>Cajas en los dossiers</h3><div class="fila"><label class="tg"><input type="checkbox" data-a="prueba" ' + (s.prueba ? 'checked' : '') + '> Modo prueba: la caja aparece al terminar la parte 1</label><button class="b" data-a="cajas">Reiniciar las cajas de todos los dossiers</button></div>' +
         '<h3>Bienvenida</h3><div class="fila"><button class="b" data-a="entrada">Ver la entrada de bienvenida</button><button class="b" data-a="encuesta">Abrir la encuesta</button></div>' +
         '<h3>Catálogo completo (clic para tener o quitar · doble clic para ver la carta)</h3>' + cat;
     }
@@ -556,6 +557,7 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
       if (a === 'mas') s.comp['admin-' + Date.now()] = Date.now();
       if (a === 'menos') { var ks = Object.keys(s.comp); if (ks.length) delete s.comp[ks[ks.length - 1]]; }
       if (a === 'prueba') { s.prueba = t.checked; }
+      if (a === 'verboton') { s.admin = t.checked; }
       if (a === 'cajas') { s.cajas = {}; s.leg = {}; }
       if (a === 'entrada') { ov.cerrar(); if (window.entradaEpica) entradaEpica((JSON.parse(localStorage.getItem('autodidacta-perfil-v1') || '{}') || {}).nombre || ''); return; }
       if (a === 'encuesta') { ov.cerrar(); if (window.encAbrir) encAbrir(); return; }
