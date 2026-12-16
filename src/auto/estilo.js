@@ -1,0 +1,33 @@
+<script>
+/* ===== Estilos de lectura: botón debajo del modo oscuro ===== */
+(function () {
+  var EST = [["clasico", "Clásico", "Lora,Georgia,serif", "#faf8f4", "#1f1d1a", "#8a3b2e", "#1b1916", "#e9e3d9", "#d4907f"], ["sepia", "Sepia", "Lora,Georgia,serif", "#f4ecd8", "#3a2e21", "#8a4b1e", "#221b13", "#eadcc4", "#d9a066"], ["libro", "Libro", "Literata,Georgia,serif", "#fcfbf8", "#1e1e1e", "#2f4b6e", "#15181d", "#e4e6ea", "#8fb3e0"], ["moderno", "Moderno", "Inter,system-ui,Segoe UI,sans-serif", "#ffffff", "#1b1f24", "#2f6f62", "#121416", "#e6e9ec", "#6fc2ad"], ["salvia", "Salvia", "Lora,Georgia,serif", "#eef2ea", "#222d22", "#4f6b3a", "#161c15", "#dfe8d7", "#a3c486"], ["facil", "Lectura fácil", "Atkinson Hyperlegible,Verdana,sans-serif", "#fffdf6", "#111111", "#9a3412", "#121212", "#f4f4f0", "#ffb37a"], ["pizarra", "Pizarra", "Source Serif 4,Georgia,serif", "#eef1f5", "#1d2633", "#34507a", "#151b24", "#dde4ee", "#8fb0dd"], ["lavanda", "Lavanda", "Nunito,system-ui,sans-serif", "#f4f1fa", "#2a2438", "#6a4fa3", "#1a1724", "#e6e0f2", "#b9a3ea"], ["terracota", "Terracota", "Newsreader,Georgia,serif", "#f8efe8", "#3a2620", "#a8482f", "#1f1512", "#f0dfd6", "#e59a7c"], ["arena", "Arena", "IBM Plex Serif,Georgia,serif", "#f6f1e6", "#2e2a22", "#8a6d2f", "#1d1a14", "#ece5d4", "#d6b46a"], ["oceano", "Océano", "Source Sans 3,system-ui,sans-serif", "#eef6f8", "#12303a", "#1f6f87", "#0f1c21", "#d9ecf1", "#6cc3da"], ["musgo", "Musgo", "Merriweather,Georgia,serif", "#f0f2ea", "#22281c", "#5b6b2f", "#161a12", "#e2e8d6", "#b5c97a"]];
+  var FUENTE = {"libro": "Literata:ital,wght@0,400;0,600;1,400", "moderno": "Inter:wght@400;500;600;700", "facil": "Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400", "pizarra": "Source+Serif+4:ital,wght@0,400;0,600;1,400", "lavanda": "Nunito:ital,wght@0,400;0,600;0,700;1,400", "terracota": "Newsreader:ital,wght@0,400;0,600;1,400", "arena": "IBM+Plex+Serif:ital,wght@0,400;0,600;1,400", "oceano": "Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400", "musgo": "Merriweather:ital,wght@0,400;0,700;1,400"};
+  function cargarFuente(k) { var f = FUENTE[k]; if (!f || document.querySelector('link[data-est="' + k + '"]')) return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + f + '&display=swap'; l.setAttribute('data-est', k); document.head.appendChild(l); }
+  var actual = function () { return document.documentElement.getAttribute('data-estilo') || 'clasico'; };
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'mus est-btn hl-ui nohl'; b.id = 'estBtn'; b.title = 'Estilo de lectura'; b.setAttribute('aria-label', 'Estilo de lectura');
+  b.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 1.6-2.1-.4-1 .3-2 1.4-2H17a4 4 0 0 0 4-4c0-5.5-4-9.9-9-9.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.6" cy="11" r="1.4" fill="currentColor"/><circle cx="10.4" cy="7" r="1.4" fill="currentColor"/><circle cx="15.2" cy="7.6" r="1.4" fill="currentColor"/></svg>';
+  var pop = document.createElement('div'); pop.className = 'est-pop hl-ui nohl'; pop.hidden = true;
+  var PV = null, aplicando = false; var modoReal = function () { return document.documentElement.getAttribute('data-mode') === 'oscuro'; };
+  var SOL = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
+  var LUNA = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.5 8.5 0 0 1 9.4 4a8.5 8.5 0 1 0 10.6 10.6z" fill="currentColor"/></svg>';
+  function pintar() { var a = actual(); var osc = PV === null ? modoReal() : PV;
+    pop.innerHTML = '<div class="est-h"><h4>Estilo de lectura</h4><div class="est-m" role="group" aria-label="Ver los estilos en modo claro u oscuro"><button type="button" data-pv="claro" class="' + (osc ? '' : 'on') + '" title="Modo claro">' + SOL + '</button><button type="button" data-pv="oscuro" class="' + (osc ? 'on' : '') + '" title="Modo oscuro">' + LUNA + '</button></div></div><div class="est-g">' + EST.map(function (e) { var bg = osc ? e[6] : e[3], ink = osc ? e[7] : e[4], ac = osc ? e[8] : e[5]; return '<button type="button" class="est-o' + (a === e[0] ? ' on' : '') + '" data-est="' + e[0] + '" title="' + e[1] + '" style="--sw-bg:' + bg + ';--sw-ink:' + ink + ';--sw-ac:' + ac + ';font-family:' + e[2] + '"><b>Aa</b><span>' + e[1] + '</span><i></i></button>'; }).join('') + '</div><p>Elige arriba claro u oscuro para ver cómo luce cada estilo, y toca uno para aplicarlo. Puedes probar varios: el panel se cierra al tocar fuera. Se aplica a todos tus dossiers.</p>'; b.classList.toggle('act', a !== 'clasico'); }
+  var mb = document.getElementById('modeBtn');
+  if (mb && mb.parentNode) mb.parentNode.insertBefore(b, mb); else { b.classList.add('flot'); document.body.appendChild(b); }
+  document.body.appendChild(pop); pintar();
+  b.addEventListener('click', function (e) { e.stopPropagation(); if (pop.hidden) { PV = null; Object.keys(FUENTE).forEach(cargarFuente); pintar(); } pop.hidden = !pop.hidden; });
+  pop.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var pv = e.target.closest('[data-pv]'); if (pv) { PV = pv.dataset.pv === 'oscuro'; pintar(); return; }
+    var o = e.target.closest('[data-est]'); if (!o) return; var k = o.dataset.est;
+    if (PV !== null && PV !== modoReal() && mb) { aplicando = true; try { mb.click(); } finally { aplicando = false; } }
+    cargarFuente(k); if (k === 'clasico') document.documentElement.removeAttribute('data-estilo'); else document.documentElement.setAttribute('data-estilo', k);
+    try { localStorage.setItem('autodidacta-estilo', k); } catch (er) {} pintar();
+    setTimeout(function () { try { if (typeof window.__reubicar === 'function') window.__reubicar(); window.dispatchEvent(new Event('resize')); } catch (er) {} }, 350);
+  });
+  document.addEventListener('click', function (e) { if (!aplicando && !pop.hidden && !e.target.closest('.est-pop,#estBtn')) pop.hidden = true; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pop.hidden = true; });
+  new MutationObserver(function () { if (!pop.hidden && !aplicando) { PV = null; pintar(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+})();
+</script>

@@ -1,0 +1,8 @@
+  r.addEventListener('input', function () { set(+r.value); });
+  // el número se puede escribir: clic, escribe el volumen y Enter
+  n.setAttribute('tabindex', '0'); n.setAttribute('role', 'spinbutton'); n.title = 'Escribe el volumen';
+  function editar() { if (n.isContentEditable) return; n.contentEditable = 'true'; n.classList.add('ed'); n.focus(); var s = getSelection(), rg = document.createRange(); rg.selectNodeContents(n); s.removeAllRanges(); s.addRange(rg); }
+  function fijar() { if (!n.isContentEditable) return; n.contentEditable = 'false'; n.classList.remove('ed'); var v = parseInt((n.textContent || '').replace(/\D/g, ''), 10); if (isNaN(v)) v = +r.value; set(v); }
+  n.addEventListener('click', editar);
+  n.addEventListener('keydown', function (e) { if (!n.isContentEditable) { if (e.key === 'Enter') { e.preventDefault(); editar(); } return; } if (e.key === 'Enter') { e.preventDefault(); fijar(); n.blur(); return; } if (e.key === 'Escape') { e.preventDefault(); n.contentEditable = 'false'; n.classList.remove('ed'); paint(r.value); n.blur(); return; } if (e.key.length === 1 && !/\d/.test(e.key)) e.preventDefault(); else if (e.key.length === 1 && (n.textContent || '').length >= 3 && getSelection().isCollapsed) e.preventDefault(); e.stopPropagation(); });
+  n.addEventListener('blur', fijar);

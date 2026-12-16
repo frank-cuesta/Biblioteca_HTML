@@ -1,0 +1,160 @@
+import os, sys
+S = os.path.dirname(os.path.abspath(__file__))
+# por defecto escribe el index.html del repositorio; se puede pasar otra ruta como argumento
+SALIDA = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(S), 'index.html')
+import base64, re, html as H
+SRC = S + '/biblioteca/biblioteca.html'
+OUT = SALIDA
+h = open(SRC).read()
+
+def rep(a, b, n=1):
+    global h
+    c = h.count(a)
+    assert c == n, (c, a[:90])
+    h = h.replace(a, b)
+
+
+# el número del volumen se puede escribir también en la biblioteca y su pomodoro
+rep("  r.addEventListener('input', function () { set(+r.value); });", open(S + '/auto/volnum_js.txt').read())
+rep(".musvol .mv-n{flex:none;width:2.2ch;text-align:right;font-size:11px;font-variant-numeric:tabular-nums;opacity:.7}", open(S + '/auto/volnum_css.txt').read())
+
+# --- plantilla del dossier (con claves propias para no mezclarse con la biblioteca personal) ---
+t = open(S + '/auto/plantilla_base.html').read()
+A = 'load(); fillAnswers(); renderList(); renderPen(); bmRender();'
+assert t.count(A) == 1
+t = t.replace(A, A + '\n' + open(S + '/auto/cierre.js').read() + '\n// ===== Colección de llaveros (la biblioteca la deja disponible al abrir el dossier) =====\ntry { if (window.Coleccion) window.Coleccion.enDossier({ key: KEY }); } catch (e) {}\n', 1)
+t = t.replace('</head>', open(S + '/auto/cierre.css').read() + '</head>', 1)
+t = t.replace('</head>', open(S + '/auto/estilo.css').read() + '</head>', 1)
+t = t.replace('</head>', open(S + '/auto/descanso.css').read() + '</head>', 1)
+t = t.replace('/*__DESCANSO__*/', open(S + '/auto/descanso.js').read() + '\n' + open(S + '/auto/cartas.js').read(), 1)
+t = t.replace('</head>', open(S + '/auto/cartas.css').read() + '</head>', 1)
+i_ = t.rindex('</body>'); t = t[:i_] + open(S + '/auto/estilo.js').read() + t[i_:]
+i_ = t.rindex('</body>'); t = t[:i_] + open(S + '/auto/pistas.js').read() + t[i_:]
+t = t.replace("'biblioteca-ajustes-v1'", "'autodidacta-ajustes-v1'").replace("'biblioteca-url'", "'autodidacta-url'").replace("'pomodoro-ajustes-v1'", "'autodidacta-pomodoro-v1'")
+t = t.replace('Abre la biblioteca una vez para enlazarla con este bot', 'Abre la biblioteca una vez para enlazarla con este bot')
+tpl64 = base64.b64encode(t.encode('utf-8')).decode()
+md = open(S + '/auto/ejemplo.md').read()
+assert '</script' not in md
+
+# --- claves de almacenamiento propias ---
+for k in ['biblioteca-dossiers-base-v1', 'biblioteca-dossiers-indice-v1', 'biblioteca-dossiers-estados-v1', 'biblioteca-dossiers-fijados-v1', 'biblioteca-ajustes-v1', 'biblioteca-dossiers-series-v1', 'biblioteca-musica-on', 'biblioteca-mig-otros-v1']:
+    h = h.replace("'" + k + "'", "'" + k.replace('biblioteca-dossiers-', 'autodidacta-').replace('biblioteca-', 'autodidacta-') + "'")
+
+# --- cabeza: lector + estilos ---
+import json as _j
+_col = '<script>\n' + open(S + '/llaveros/datos.js').read() + '\nvar COL_ESTADO = ' + _j.dumps(_j.load(open(S + '/llaveros/estado.json'))) + ';\n' + open(S + '/llaveros/motor.js').read() + '\n</script>\n'
+_pis = '<script>\n' + open(S + '/musica/pistas_data.js').read() + '</script>\n'
+rep('<meta charset="utf-8">', '<meta charset="utf-8">\n' + _col + _pis + open(S + '/auto/viewer.html').read(), 1)
+i = h.index('</head>'); h = h[:i] + open(S + '/auto/auto.css').read() + h[i:]
+h = re.sub(r'<title>[^<]*</title>', '<title>Biblioteca</title>', h, count=1)
+
+# --- reversos de las cartas: la biblioteca guarda el color y la ilustración de la colección de cada dossier ---
+rep("function render() {\n", "function render() {\n  try { guardarReversos(); } catch (e) {}\n")
+rep("function art(kind, d, uid) {", "function guardarReversos() { const R = { s: {}, p: {} }; items.filter(x => x.dossier).forEach(it => { const d = serOfItem(it); if (!R.s[d.id]) R.s[d.id] = { bg: d.bg, c1: d.c1, name: d.name, svg: art(d.art, d, 'fcr' + d.id.replace(/[^a-z0-9]/gi, '')) }; R.p[it.path] = d.id; }); localStorage.setItem('autodidacta-reversos-v1', JSON.stringify(R)); }\nfunction art(kind, d, uid) {")
+
+# --- encabezado del home ---
+rep('<div class="hh-t"><p class="eyebrow">Archivo personal · Local</p>\n  <h1>Biblioteca de dossiers</h1>', '<div class="hh-t">\n  <h1>Biblioteca</h1>')
+rep('<section id="strip"></section>', '<section id="strip"></section>\n<section id="accion"></section>')
+# botón de guía + menú
+rep('<div class="topright"><button id="musBtn"', '<div class="gmenu" id="guiaMenu" hidden><button type="button" data-gm="ver">Mostrar u ocultar la guía<small>«Tu camino» y «Descubre tu dossier»</small></button><button type="button" data-gm="ejemplo">Abrir el dossier de ejemplo<small>Para practicar sin miedo a dañar nada</small></button><button type="button" data-gm="encuesta">Responder de nuevo la bienvenida<small>Cambia tu nombre, tu tema y tu tiempo</small></button></div>\n<div class="topright"><button id="guiaBtn" class="mus guia" type="button" title="Guía" aria-label="Guía">?</button><button id="musBtn"')
+
+# --- encuesta, diálogo de crear, plantilla y ejemplo ---
+extra = '''<div class="enc" id="enc" hidden><p class="enc-brand">Biblioteca · bienvenida</p><div class="enc-c" id="encBox"></div><button type="button" class="enc-skip" id="encSkip">Omitir por ahora</button></div>
+<dialog class="crd" id="crd" aria-labelledby="crdT">
+  <div class="crd-h"><div><h2 id="crdT">Crear dossier</h2><p>Describe lo que quieres aprender, copia el prompt y trae la respuesta de tu IA.</p></div><button class="side-x" id="crdX" aria-label="Cerrar"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div class="crd-tabs" id="crdTabs"></div>
+  <div class="crd-b" id="crdBody"></div>
+</dialog>
+<script id="tplDossier" type="application/octet-stream">''' + tpl64 + '''</script>
+<script id="mdEjemplo" type="text/plain">''' + md + '''</script>
+'''
+rep('<div class="toast" id="toast"></div>', extra + '<div class="toast" id="toast"></div>')
+
+# --- motor: series de Frank fuera, nombre vacío ---
+h = re.sub(r"const SERIES = \[\n(?:  \{[^\n]*\n)+\];", "const SERIES = [];", h, count=1)
+assert 'const SERIES = [];' in h
+rep("nombre: 'Frank',", "nombre: '',")
+
+# --- parse: gancho y ejemplo ---
+rep("return { v: 8, tipo:", "const gm = doc.querySelector('meta[name=\"gancho\"]'), em = doc.querySelector('meta[name=\"ejemplo\"]');\n  return { v: 9, gancho: gm ? t(gm.getAttribute('content')) : '', ejemplo: !!em, tipo:")
+rep("if (old && old.v === 8 &&", "if (old && old.v === 9 &&")
+
+# --- almacenamiento: la carpeta pasa a ser el navegador ---
+rep("async function saveHandle(h) {", "async function saveHandle0(h) {")
+rep("async function getHandle() {", "async function saveHandle() {}\nasync function getHandle() { return VROOT; }\nasync function getHandle0() {")
+rep("async function pick() {", "async function pick() { $('impBtn').click(); }\nasync function pick0() {")
+rep("function href(p) {", "function href(p) { return '?leer=' + encodeURIComponent(p); }\nfunction href0(p) {")
+rep("$('rescan').hidden = !items.length; $('pick').textContent = items.length ? 'Cambiar carpeta' : 'Elegir carpeta';", "$('rescan').hidden = true; $('pick').textContent = 'Importar'; $('empty').hidden = true;")
+
+# --- render: cifras, bloque grande, camino, descubre, acciones ---
+rep("""  $('stats').innerHTML = items.length ? `<div><b>${fmtNum(dossiers.length)}</b><span>dossiers</span></div><div><b>${fmtNum(totalW)}</b><span>palabras</span></div><div><b>${fmtNum(totalN)}</b><span>resaltados</span></div><div><b>${leidos}</b><span>leídos</span></div>` : '';""",
+"""  const UD = userDs(dossiers), tEnf = allSessions().reduce((a, s) => a + (s.dur || 0), 0);
+  $('stats').innerHTML = UD.length ? `<div><b>${fmtNum(UD.length)}</b><span>${UD.length === 1 ? 'dossier' : 'dossiers'}</span></div><div><b>${UD.filter(x => effState(x).s === 'leido').length}</b><span>leídos</span></div><div><b>${tEnf ? fmtDur(tEnf) : '0 min'}</b><span>de enfoque</span></div>` : '';""")
+rep("""  if (pick && (AJ.secciones.hero || AJ.secciones.feed)) {""", """  const GH = guiaHero(dossiers), verC = !caminoListo(dossiers) || verGuia();
+  if (GH) { $('hero').classList.remove('nohero', 'nofeed'); $('hero').innerHTML = GH + caminoHtml(dossiers); }
+  else if (pick && (AJ.secciones.hero || AJ.secciones.feed)) {""")
+rep("""  } else $('hero').innerHTML = '';
+  // tira de series""", """  } else $('hero').innerHTML = '';
+  if (!GH && verC) { const f = $('hero').querySelector('.feed'); if (f) f.outerHTML = caminoHtml(dossiers); else if ($('hero').innerHTML) $('hero').insertAdjacentHTML('beforeend', caminoHtml(dossiers)); }
+  // tira de series""")
+rep("""  $('strip').innerHTML = L.length && AJ.secciones.series ? (() => {""", """  $('strip').innerHTML = (!descListo() || verGuia() ? descubreHtml() : '') + (L.length && AJ.secciones.series ? (() => {""")
+rep("""<div class="mview"><div class="mtrack" id="mtrack">${pages.map(pg => `<div class="minis">${pg}</div>`).join('')}</div></div><button class="carw next" id="mnext" aria-label="Más series">${chev('M9 5l7 7-7 7')}</button></div>`; })() : '';""",
+"""<div class="mview"><div class="mtrack" id="mtrack">${pages.map(pg => `<div class="minis">${pg}</div>`).join('')}</div></div><button class="carw next" id="mnext" aria-label="Más series">${chev('M9 5l7 7-7 7')}</button></div>`; })() : '');
+  $('accion').innerHTML = accionHtml(dossiers);""")
+rep("return `<div class=\"libhead\"><h2 class=\"vsec\">Tus series</h2>", "return `<div class=\"libhead\"><h2 class=\"vsec\">Tus colecciones</h2>")
+
+# --- aviso: solo el de respaldo ---
+rep("function renderBanner() {\n  const bn = $('banner'); let html = '';", "function renderBanner() {\n  const bn = $('banner'); let html = '';\n  if (true) { const ds = withN().filter(x => x.dossier); html = respaldoPendiente(ds) ? '<p><strong>Guarda un respaldo de tu biblioteca.</strong> Tus dossiers y tus notas viven en este navegador: si borras sus datos, se pierden. El respaldo es un archivo .zip que puedes volver a importar cuando quieras.</p><div class=\"bk\"><button class=\"btn pri\" id=\"bkGo\">Descargar respaldo</button><button class=\"btn\" id=\"bkNo\">Hoy no</button></div>' : ''; bn.innerHTML = html; bn.hidden = !html; return; }")
+
+h = h.replace("(cfg.mode === 'child' && cfg.root ? cfg.root + '/' : '')", "(cfg.mode === 'child' && cfg.root && !(dirHandle && dirHandle.virtual) ? cfg.root + '/' : '')")
+# --- 14 íconos y 4 colores más (32 íconos, 14 colores) ---
+rep("['peon', 'Peón'], ['pulso', 'Pulso'], ['lampara', 'Lámpara']];", "['peon', 'Peón'], ['pulso', 'Pulso'], ['lampara', 'Lámpara'], ['corazon', 'Corazón'], ['engranaje', 'Engranaje'], ['planeta', 'Planeta'], ['atomo', 'Átomo'], ['templo', 'Templo'], ['pluma', 'Pluma'], ['nota', 'Nota musical'], ['paleta', 'Paleta'], ['monedas', 'Monedas'], ['grafica', 'Gráfica'], ['codigo', 'Código'], ['globo', 'Globo'], ['adn', 'ADN'], ['reloj', 'Reloj de arena']];")
+rep("['Vino', '#6b2737', '#e8a9b3', '#f6dde1'], ['Carbón', '#2e2f33', '#c9c2b6', '#ece7df']];", "['Vino', '#6b2737', '#e8a9b3', '#f6dde1'], ['Carbón', '#2e2f33', '#c9c2b6', '#ece7df'],\n  ['Índigo', '#33386c', '#b9bfee', '#e7e9f8'], ['Cobre', '#87441f', '#f2b07c', '#f9e2cf'], ['Azul noche', '#1d3150', '#9ec2ea', '#e2edf8'], ['Salvia', '#55684f', '#cfe0bd', '#eef3e6']];")
+ICONS = open(S + '/auto/iconos.js').read()
+rep("    folio: `<path d=\"M56 34h64l30 30v104H56z\"", ICONS + "    folio: `<path d=\"M56 34h64l30 30v104H56z\"")
+h = h.replace("'Biblioteca de dossiers' : TITLES[view] + ' · Biblioteca de dossiers'", "'Biblioteca' : TITLES[view] + ' · Biblioteca'")
+h = h.replace('Archivo personal · ', '').replace('<p class="eyebrow">Archivo personal</p>', '<p class="eyebrow">Menú</p>')
+i = h.index("    mente: `"); j = h.index("`,\n", i) + 3
+h = h[:i] + open(S + '/auto/mente.js').read() + h[j:]
+# --- leído al terminar la lectura ---
+rep("  const n = it.n !== undefined ? it.n : notesOf(it.key), pct = n && n.pct;", "  const stf = it.key ? load(it.key, null) : null; if (stf && stf.fin && stf.fin.lectura) return { s: 'leido', auto: true };\n  const n = it.n !== undefined ? it.n : notesOf(it.key), pct = n && n.pct;")
+# --- tarjeta grande «Crear dossier» al inicio de Todos los dossiers ---
+rep("  $('grid').innerHTML = list.length ? list.map(it => card(it, numIn[it.path])).join('') : (items.length ? '<p class=\"progress\">Nada coincide con la búsqueda.</p>' : '');",
+    "  $('grid').innerHTML = '<button type=\"button\" class=\"card newcard\" data-g=\"crear\"><span class=\"acc-plus\">+</span><b>Crear dossier</b><small>Sobre un tema nuevo, con tu bibliografía o ampliando uno a partir de tus notas.</small></button>' + (list.length ? list.map(it => card(it, numIn[it.path])).join('') : (items.length ? '<p class=\"progress\">Nada coincide con la búsqueda.</p>' : ''));")
+# --- exportar: respaldo completo con el formato nuevo ---
+i = h.index('<div class="opt"><h3>Toda la biblioteca</h3>'); j = h.index('</div></div>', i) + len('</div></div>')
+h = h[:i] + '<div class="opt"><h3>Respaldo completo</h3><p>Tus dossiers, notas, resaltados, respuestas, pasadores, colecciones, progreso y ajustes en un solo .zip. Impórtalo desde «Importar» para recuperar todo, en este navegador o en otro.</p>\n    <div class="acts"><button class="btn pri" data-x="respaldo">Descargar respaldo .zip</button></div></div>' + h[j:]
+rep("async function doExport(x) {", "async function doExport(x) {\n  if (x === 'respaldo') return exportarRespaldo();")
+rep('<p>Las notas de un solo dossier. El paquete .zip incluye además el dossier y un respaldo que puedes importar desde «Mis notas».</p>', '<p>Las notas de un solo dossier. El paquete .zip incluye además el dossier, que se puede abrir solo, y sus notas para importarlas en otro navegador.</p>')
+# --- importar: respaldos nuevos y respuestas de la IA en .md ---
+rep('<input type="file" id="impFile" accept=".html,.htm,.zip,.json,.js" multiple hidden>', '<input type="file" id="impFile" accept=".zip,.md,.txt,.html,.htm,.json,.js" multiple hidden>')
+rep('<h2 id="impT">Importar dossiers</h2><p>Agrega dossiers a tu carpeta sin abrir el explorador de archivos.</p>', '<h2 id="impT">Importar</h2><p>Recupera un respaldo, o agrega dossiers a tu biblioteca.</p>')
+rep('<p>Arrastra aquí tus dossiers <strong>.html</strong> o un paquete <strong>.zip</strong> exportado desde la biblioteca.</p>', '<p>Arrastra aquí un <strong>respaldo .zip</strong> de tu biblioteca, la respuesta de tu IA guardada como <strong>.md</strong> o <strong>.txt</strong>, o dossiers <strong>.html</strong>.</p>')
+rep('<small>Si el paquete trae tus notas, se recuperan junto con el dossier.</small>', '<small>Un respaldo recupera todo: dossiers, notas, colecciones y progreso.</small>')
+rep("      if (/\\.zip$/i.test(f.name)) { (await unzipEntries(await f.arrayBuffer())).forEach(x => {",
+    "      if (/\\.(md|markdown|txt)$/i.test(f.name)) { const R = leerRespuesta(await f.text()); if (R.errs.length) { toast('«' + f.name + '»: ' + R.errs[0]); continue; } const A = armarDossier(R); await guardarDossier(A); mdHechos.push(A.titulo); continue; }\n      if (/\\.zip$/i.test(f.name)) { const EZ = await unzipEntries(await f.arrayBuffer()); if (EZ.some(x => x.name.split('/').pop() === 'estado-biblioteca.json')) { RESTAURAR = { nombre: f.name, E: EZ }; continue; } EZ.forEach(x => {")
+rep("  const td = new TextDecoder(), htmls = [], jsons = [];", "  const td = new TextDecoder(), htmls = [], jsons = [], mdHechos = [];")
+rep("  if (!htmls.length && jsons.length) toast('Los respaldos .json se importan junto con su dossier, o desde «Mis notas» dentro del dossier.');",
+    "  if (!htmls.length && jsons.length) toast('Los respaldos .json se importan junto con su dossier, o desde «Mis notas» dentro del dossier.');\n  if (mdHechos.length) { renderView(); toast(mdHechos.length === 1 ? '«' + mdHechos[0] + '» ya está en tu biblioteca.' : pl(mdHechos.length, 'dossier creado', 'dossiers creados') + ' desde tus archivos .md.'); if (!htmls.length && !RESTAURAR && !impAssets.length) { $('imp').close(); return; } }")
+rep("  $('impGo').disabled = !impList.length && !impAssets.length; $('impGo').textContent = impList.length ? 'Importar ' + pl(impList.length, 'dossier', 'dossiers') : 'Importar';",
+    "  if (RESTAURAR) { const est = (() => { try { return JSON.parse(new TextDecoder().decode(RESTAURAR.E.find(x => x.name.split('/').pop() === 'estado-biblioteca.json').data)); } catch (e) { return {}; } })(); $('impList').insertAdjacentHTML('afterbegin', `<div class=\"irow resp\"><div><strong>Respaldo completo</strong><small>${esc(RESTAURAR.nombre)}${est.fecha ? ' · del ' + esc(new Date(est.fecha).toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' })) : ''}</small><div class=\"tags\"><span class=\"tag n\">${pl((est.rutas || []).length, 'dossier', 'dossiers')}</span><span class=\"tag n\">${pl(Object.keys(est.notas || {}).length, 'con notas', 'con notas')}</span><span class=\"tag\">colecciones, progreso y ajustes</span></div></div><button class=\"x\" id=\"impRx\" aria-label=\"Quitar\">✕</button></div>`); }\n  $('impGo').disabled = !impList.length && !impAssets.length && !RESTAURAR; $('impGo').textContent = RESTAURAR ? 'Restaurar respaldo' : impList.length ? 'Importar ' + pl(impList.length, 'dossier', 'dossiers') : 'Importar';")
+rep("  const dest = destFolder(); $('impDest').textContent = dirHandle ? 'Se guardarán en «' + (dest ? (dirHandle.name || '') + '/' + dest : dirHandle.name || 'tu carpeta') + '».' : 'Primero elige la carpeta de tus dossiers en Inicio.';",
+    "  $('impDest').textContent = RESTAURAR ? 'Se suman a lo que ya tienes: nada de lo actual se borra, y en cada nota se queda la versión más reciente.' : 'Se guardan en tu biblioteca, dentro de este navegador.';")
+rep("async function doImport() {\n  if (!impList.length && !impAssets.length) return;",
+    "async function doImport() {\n  if (RESTAURAR) { $('impGo').disabled = true; $('impGo').textContent = 'Restaurando…'; try { const r = await restaurarRespaldo(RESTAURAR.E); RESTAURAR = null; $('imp').close(); toast('Respaldo restaurado: ' + pl(r.nD, 'dossier', 'dossiers') + ' y ' + pl(r.nN, 'dossier con notas', 'dossiers con notas') + '.'); } catch (er) { console.error(er); toast('No pude restaurar el respaldo.'); $('impGo').disabled = false; $('impGo').textContent = 'Restaurar respaldo'; } if (!impList.length) return; }\n  if (!impList.length && !impAssets.length) return;")
+rep("$('impBtn').addEventListener('click', () => { openSide(false); impList = []; impAssets = []; renderImp(); $('imp').showModal(); });",
+    "$('impBtn').addEventListener('click', () => { openSide(false); impList = []; impAssets = []; RESTAURAR = null; renderImp(); $('imp').showModal(); });")
+rep("  if (e.target.closest('#impGo')) doImport();", "  if (e.target.closest('#impGo')) doImport();\n  if (e.target.closest('#impRx')) { RESTAURAR = null; renderImp(); }")
+rep('<p class="side-foot">Todo se queda en este computador.</p>', '<p class="side-foot">Todo se queda en este navegador.</p>')
+# --- insignias en cada render ---
+rep("function render() {", "function render() {\n  try { guardarInsignias(); } catch (e) {}")
+# --- arranque ---
+rep("if (location.protocol === 'file:') { try { localStorage.setItem('biblioteca-url', location.href.split('#')[0]); } catch (e) {} }",
+    "try { localStorage.setItem('autodidacta-url', location.href.split('#')[0].split('?')[0]); } catch (e) {}")
+a = h.index("getHandle().then(async h => {"); b = h.index("\n});", a) + 4
+h = h[:a] + "dirHandle = VROOT; actualizarPlantillas().catch(() => 0).then(() => syncNow(true)).then(() => { renderView(); abrirCrearDesdeRuta(); if (!perfil()) encAbrir(); else if (!guia().ejemplo) instalarEjemplo().then(renderView); });" + h[b:]
+
+# --- módulo nuevo, dentro del bloque principal ---
+rep("renderMode(); route();", open(S + '/auto/auto.js').read() + "\nrenderMode(); route();")
+open(OUT, 'w').write(h)
+print('ok', len(h))

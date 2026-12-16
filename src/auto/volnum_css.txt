@@ -1,0 +1,3 @@
+.musvol .mv-n{flex:none;min-width:2.4ch;text-align:right;font-size:11px;font-variant-numeric:tabular-nums;opacity:.7;cursor:text;border-radius:5px;padding:1px 3px;margin:-1px -3px;outline:none;transition:background .15s,opacity .15s}
+.musvol .mv-n:hover{opacity:1;background:color-mix(in srgb,currentColor 10%,transparent)}
+.musvol .mv-n.ed{opacity:1;background:color-mix(in srgb,currentColor 14%,transparent);box-shadow:0 0 0 1.5px color-mix(in srgb,currentColor 45%,transparent)}

@@ -1,0 +1,30 @@
+<script>
+/* ===== Lector: si la dirección trae ?leer=…, esta página muestra ese dossier guardado en el navegador ===== */
+(function () {
+  var q = new URLSearchParams(location.search).get('leer'); if (!q) return;
+  window.__LEER = q;
+  document.write('<plaintext style="display:none">');
+  function show(html) { var go = function () { document.open(); document.write(html); document.close(); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); }
+  function fail(m) { show('<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Dossier no encontrado</title><body style="font:18px/1.6 Georgia,serif;padding:70px 24px;max-width:620px;margin:auto;color:#1f1d1a;background:#faf8f4"><h1 style="font-weight:600">No encontré este dossier</h1><p>' + m + '</p><p><a style="color:#8a3b2e" href="' + location.pathname + '">Volver a la biblioteca</a></p></body></html>'); }
+  var r; try { r = indexedDB.open('autodidacta-archivos', 1); } catch (e) { fail('Este navegador no permite guardar dossiers.'); return; }
+  r.onupgradeneeded = function () { r.result.createObjectStore('f'); };
+  r.onerror = function () { fail('El navegador no dejó abrir su almacenamiento.'); };
+  r.onsuccess = function () {
+    var tx = r.result.transaction('f'), st = tx.objectStore('f'), dir = q.lastIndexOf('/') >= 0 ? q.slice(0, q.lastIndexOf('/') + 1) : '';
+    var g = st.get(q), a1 = st.get(dir + 'pomodoro-fondos.js'), a2 = st.get('pomodoro-fondos.js');
+    tx.oncomplete = function () {
+      if (!g.result) { fail('Puede que lo hayas eliminado de la biblioteca.'); return; }
+      var asset = a1.result || a2.result;
+      g.result.blob.text().then(function (html) {
+        try { localStorage.setItem('autodidacta-url', location.href.split('?')[0].split('#')[0]); var K = 'autodidacta-guia-v1', s = JSON.parse(localStorage.getItem(K) || '{}'); s.abiertos = s.abiertos || {}; s.abiertos[q] = Date.now(); localStorage.setItem(K, JSON.stringify(s)); } catch (e) {}
+        if (asset) html = html.split('<script src="pomodoro-fondos.js"><\/script>').join('<script src="' + URL.createObjectURL(asset.blob) + '"><\/script>');
+        var ins = ''; try { ins = (JSON.parse(localStorage.getItem('autodidacta-insignias-v1') || '{}') || {})[q] || ''; } catch (e) {}
+        try { if (location.protocol !== 'file:') localStorage.setItem('biblioteca-url', location.href.split('?')[0].split('#')[0]); } catch (e) {}
+        var inj = '<script>window.__RUTA=' + JSON.stringify(q).replace(/</g, '\\u003c') + ';window.__INSIGNIA=' + JSON.stringify(ins).replace(/</g, '\\u003c') + ';<\/script>';
+        html = html.replace(/<head>/i, '<head>' + inj);
+        show(html);
+      }, function () { fail('No pude leer el archivo del dossier.'); });
+    };
+  };
+})();
+</script>
