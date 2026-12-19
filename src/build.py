@@ -37,6 +37,26 @@ assert t.count(_oldp) == 1
 t = t.replace(_oldp, "const P = window.__PISTAS[pid], bytes = new Uint8Array(await (window.__pistaBytes ? window.__pistaBytes(pid) : fetch(P.u).then(r => r.arrayBuffer())));")
 assert t.count('<script src="pomodoro-fondos.js"></script>') == 1
 t = t.replace('<script src="pomodoro-fondos.js"></script>', '<script src="pomodoro-fondos.js" async></script>')  # los fondos (3 MB) no frenan la apertura del dossier
+
+def _compartir(src, desired_expr):
+    i = src.index('const MUS = {'); j = src.index('};', i)
+    src = src[:i] + 'const MUS = (window.__musCompartida || (o => o))({' + src[i + len('const MUS = {'):j] + '});' + src[j + 2:]
+    old = 'MUS.ctx = new (window.AudioContext || window.webkitAudioContext)();'
+    assert src.count(old) == 1, src.count(old)
+    src = src.replace(old, 'MUS.ctx = new ((window.__AC && window.__AC()) || window.AudioContext || window.webkitAudioContext)();')
+    return src
+_ADOPTAR = """// Música que viene sonando de la sección anterior (marco de la app): se queda si es la misma pista; si no, cambia con fundido
+if (MUS.__adoptada && MUS.on) setTimeout(async () => {
+  if (MUS.src && MUS.fuente === (%s)) { musBtn(); musAnim(); return; }
+  if (MUS.gain && MUS.ctx) { const g = MUS.gain.gain, t = MUS.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + .4); await new Promise(r => setTimeout(r, 420)); }
+  if (MUS.src) { try { MUS.src.stop(); } catch (e) {} MUS.src = null; }
+  MUS.on = false; musPlay();
+}, 0);
+"""
+t = _compartir(t, None)
+_ad = '// Al entrar al dossier la música suena sola'
+assert t.count(_ad) == 1
+t = t.replace(_ad, (_ADOPTAR % 'musFuente()') + _ad)
 tpl64 = base64.b64encode(t.encode('utf-8')).decode()
 md = open(S + '/auto/ejemplo.md').read()
 assert '</script' not in md
@@ -70,6 +90,8 @@ rep(_ol, """  let lofiAB = await new Promise(ok => { idb().then(db => { const q 
   if (lofiAB) {
     try {
       const bytes = new Uint8Array(lofiAB);""")
+h = _compartir(h, None)
+rep("if (REG && REG.mus && REG.mus.on) setTimeout(", (_ADOPTAR % 'musCfg().fuente') + "if (REG && REG.mus && REG.mus.on) setTimeout(")
 for _f in ['sw.js', 'Abrir en local.bat', 'servidor-local.ps1']:
     open(DEST + '/' + _f, 'wb').write(open(S + '/web/' + _f, 'rb').read())
 _vw = open(S + '/auto/viewer.html').read()
@@ -187,5 +209,6 @@ h = h[:a] + "dirHandle = VROOT; actualizarPlantillas().catch(() => 0).then(() =>
 
 # --- módulo nuevo, dentro del bloque principal ---
 rep("renderMode(); route();", open(S + '/auto/auto.js').read() + "\nrenderMode(); route();")
-open(OUT, 'w').write(h)
+open(os.path.join(DEST, 'app.html'), 'w').write(h)
+open(OUT, 'w').write(open(S + '/web/marco.html').read())
 print('ok', len(h))

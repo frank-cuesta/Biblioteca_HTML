@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca</title>
+<meta name="theme-color" content="#f7f4ee">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script>
+/* Marco de la app: la música (y luego el pomodoro) viven aquí y no se cortan al cambiar de sección.
+   Si por un enlace viejo este marco termina dentro de sí mismo, se cambia por la biblioteca. */
+if (window.parent !== window) location.replace('app.html' + location.search + location.hash);
+window.__autodidactaMarco = true;
+</script>
+<style>
+html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
+#vista { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: transparent; }
+.sec { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 24px; background: #f7f4ee; color: #1f1d1a;
+  font: 18px/1.6 Lora, Georgia, 'Times New Roman', serif; opacity: 0; transition: opacity .35s ease; }
+.sec.ver { opacity: 1; pointer-events: auto; }
+.sec:not(.ver) { pointer-events: none; }
+.sec[hidden] { display: none; }
+.sec .caja { max-width: 520px; text-align: center; }
+.sec .eti { font: 600 12px/1 system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #8a3324; margin: 0 0 14px; }
+.sec h1 { font-size: clamp(40px, 7vw, 64px); line-height: 1.05; margin: 0 0 14px; font-weight: 700; }
+.sec p { margin: 0 0 28px; font-style: italic; color: #5c554b; }
+.sec button { font: 600 15px/1 system-ui, sans-serif; padding: 13px 22px; border-radius: 999px; border: 1px solid #1f1d1a; background: transparent; color: inherit; cursor: pointer; }
+.sec button:hover { background: #1f1d1a; color: #f7f4ee; }
+@media (prefers-color-scheme: dark) { html, body, .sec { background: #1d1a17; } .sec { color: #efe8dc; } .sec p { color: #b9ae9c; } .sec button { border-color: #efe8dc; } .sec button:hover { background: #efe8dc; color: #1d1a17; } }
+</style>
+</head>
+<body>
+<iframe id="vista" title="Biblioteca" allow="autoplay; clipboard-read; clipboard-write; microphone; fullscreen" allowfullscreen></iframe>
+<section class="sec" id="sec" hidden aria-live="polite"><div class="caja"><p class="eti" id="secEti"></p><h1 id="secTit"></h1><p id="secTxt"></p><button type="button" id="secVolver">Volver a la biblioteca</button></div></section>
+<script>
+(function () {
+  var vista = document.getElementById('vista'), sec = document.getElementById('sec');
+  var SECCIONES = {
+    notas: { eti: 'Próximamente', tit: 'Notas', txt: 'Aquí vivirá tu bloc de notas: ideas, clases y dictado por voz.' },
+    cafeteria: { eti: 'Próximamente', tit: 'Cafetería', txt: 'Un lugar para descansar entre lecturas: cartas, minijuegos y café.' }
+  };
+  // Dirección del marco → página que va dentro
+  function destino() {
+    var q = new URLSearchParams(location.search), leer = q.get('leer');
+    if (leer) return { tipo: 'dossier', url: 'app.html?leer=' + encodeURIComponent(leer) };
+    var h = location.hash || '';
+    var m = h.match(/^#\/dossier\/(.+)$/);
+    if (m) return { tipo: 'dossier', url: 'app.html?leer=' + encodeURIComponent(decodeURIComponent(m[1])) };
+    m = h.match(/^#\/(notas|cafeteria)\b/);
+    if (m) return { tipo: m[1] };
+    var inner = h.match(/^#\/home(#.*)?$/);
+    return { tipo: 'home', url: 'app.html' + (inner && inner[1] ? inner[1] : '') };
+  }
+  // Página de adentro → dirección del marco (sin crear pasos extra en el historial)
+  function rutaDe(win) {
+    try {
+      var l = win.location, leer = new URLSearchParams(l.search).get('leer');
+      if (leer) return '#/dossier/' + encodeURIComponent(leer);
+      return '#/home';
+    } catch (e) { return null; }
+  }
+  function mostrarSeccion(id) {
+    var d = SECCIONES[id]; if (!d) return;
+    document.getElementById('secEti').textContent = d.eti;
+    document.getElementById('secTit').textContent = d.tit;
+    document.getElementById('secTxt').textContent = d.txt;
+    sec.hidden = false; requestAnimationFrame(function () { sec.classList.add('ver'); });
+    document.title = d.tit + ' · Biblioteca';
+  }
+  function ocultarSeccion() { if (sec.hidden) return; try { document.activeElement && document.activeElement.blur(); vista.focus(); } catch (e) {} try { document.title = vista.contentDocument.title || 'Biblioteca'; } catch (e) {} sec.classList.remove('ver'); setTimeout(function () { if (!sec.classList.contains('ver')) sec.hidden = true; }, 350); }
+  function actual() { try { var l = vista.contentWindow.location; return l.pathname.split('/').pop() + l.search; } catch (e) { return ''; } }
+  function ir() {
+    var d = destino();
+    if (d.tipo === 'notas' || d.tipo === 'cafeteria') {
+      if (!vista.getAttribute('src')) vista.src = 'app.html';
+      mostrarSeccion(d.tipo); return;
+    }
+    ocultarSeccion();
+    var quiere = d.url.replace(/#.*$/, '');
+    if (!vista.getAttribute('src')) { vista.src = d.url; return; }
+    if (actual() !== quiere) vista.contentWindow.location.replace(d.url);
+  }
+  // Un enlace viejo con ?leer= se convierte a la dirección nueva
+  if (new URLSearchParams(location.search).get('leer')) {
+    var d0 = destino(); history.replaceState(null, '', location.pathname + '#/dossier/' + encodeURIComponent(new URLSearchParams(location.search).get('leer')));
+    vista.src = d0.url;
+  } else ir();
+  vista.addEventListener('load', function () {
+    var r = rutaDe(vista.contentWindow);
+    var enSeccion = /^#\/(notas|cafeteria)\b/.test(location.hash);
+    if (r && !enSeccion && location.hash !== r) history.replaceState(null, '', location.pathname + r);
+    try { if (!enSeccion) document.title = vista.contentDocument.title || 'Biblioteca'; } catch (e) {}
+    try { vista.contentWindow.focus(); } catch (e) {}
+  });
+  // El título de adentro cambia con las vistas de la biblioteca: se copia al marco
+  setInterval(function () { if (!sec.hidden) return; try { var t = vista.contentDocument.title; if (t && t !== document.title) document.title = t; } catch (e) {} }, 1000);
+  addEventListener('hashchange', ir);
+  document.getElementById('secVolver').addEventListener('click', function () { location.hash = '#/home'; });
+  window.__marco = { ir: function (r) { location.hash = r; } };
+})();
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+</script>
+</body>
+</html>

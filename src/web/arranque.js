@@ -1,6 +1,19 @@
 
 /* ===== Arranque web: música por archivos, service worker y almacenamiento persistente ===== */
 (function () {
+  // ¿Esta página vive dentro del marco de la app (index.html)? Entonces la música es del marco: no se corta al cambiar de sección
+  var enMarco = false; try { enMarco = window.parent !== window && !!window.parent.__autodidactaMarco; } catch (e) {}
+  window.__enMarco = enMarco;
+  window.__AC = function () { return enMarco ? (window.parent.AudioContext || window.parent.webkitAudioContext) : null; };
+  window.__musCompartida = function (o) {
+    if (!enMarco) return o;
+    var P = window.parent, m = P.__MUS;
+    if (!m) { P.__MUS = o; return o; }
+    m.raf = 0; m.loading = false; m.temp = null; m.__adoptada = true;
+    Object.keys(o).forEach(function (k) { if (!(k in m)) m[k] = o[k]; });
+    return m;
+  };
+  window.__ir = function (ruta) { try { if (enMarco) { window.parent.location.hash = ruta; return; } } catch (e) {} location.href = 'index.html' + ruta; };
   // Pistas del reproductor: se bajan una sola vez (y el service worker las guarda); la promesa se comparte
   var P = {};
   window.__pistaBytes = function (id) {
