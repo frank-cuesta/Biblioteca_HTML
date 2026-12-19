@@ -28,6 +28,7 @@ Una app web estática (`index.html` de ~0,9 MB más recursos aparte) para estudi
 - `pomodoro-fondos.js` va junto al `index.html` (fondos del pomodoro; el dossier lo carga con `async`).
 - **Música en archivos aparte** (desde el 2026-12-18): `build.py` escribe `musica/lofi.flac` (lofi del home, sacado del `<script id="lofiData">` de la base) y `musica/{lluvia,lampara,ciudad,zen,cafe}.mp3` (de `src/musica/pistas_data.js`); en la página solo queda la lista `window.__PISTAS = {id: {l, u}}`. `src/web/arranque.js` define `window.__pistaBytes(id)` y baja todo en segundo plano tras la carga.
 - **Service worker** `sw.js` (de `src/web/`): la página se pide primero a internet (siempre la versión nueva) y lo demás sale de lo guardado y se actualiza por detrás. Funciona sin conexión tras la primera visita. Si cambias su lógica, sube `CACHE`.
+- **Dictado local** (desde el 2026-12-19): `src/notas/voz-worker.js` → `voz-worker.js` (Whisper con transformers.js). En Cloudflare los modelos se piden a `/hf/…`, que atiende `src/web/worker.js` → `worker.js` (proxy a Hugging Face, porque Hugging Face bloquea `*.workers.dev`). Ajustes en `localStorage['autodidacta-voz-v1']` `{forzar?, listos:{modelo:ts}, gpuFallo?}`.
 - `build.py` también copia a la raíz `Abrir en local.bat` + `servidor-local.ps1` (servidor local en PowerShell, sin instalar nada).
 - Abrir `index.html` con doble clic (`file://`) ya no está soportado: la música no carga. Se prueba con el `.bat` o en GitHub Pages.
 

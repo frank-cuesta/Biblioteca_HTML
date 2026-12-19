@@ -153,3 +153,15 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **Audiolibro de las notas:** al tocar los audífonos se entra directo a «elegir el fragmento»: la frase bajo el mouse se sombrea y un clic empieza a leer desde ahí, frase por frase y resaltando la que suena. Como las notas no tienen pasador, se omitió la opción «desde el pasador». Usa la voz y la velocidad guardadas del audiolibro del dossier. Si se escribe mientras lee, se detiene.
 - **Renglones:** las rayas (y Cornell) del editor se corrieron para que la letra se apoye sobre la línea en vez de quedar atravesada.
 - **Dictado:** antes de dictar se pide el micrófono al navegador (Edge a veces no lo pide desde el reconocimiento de voz) y, si el idioma del navegador no se admite, se prueba con es-ES, es-MX y es.
+
+## 2026-12-19 — Dictado en el propio equipo (Whisper), sin depender del navegador
+
+- **Por qué:** el dictado del navegador (Web Speech API) no sirve para Frank. Opera no trae el servicio, y Edge lo tiene roto desde la versión 147 (error de red; Microsoft lo reconoce en su foro). Solo Chrome funcionaba.
+- **Qué:** el micrófono del bloc usa ahora Whisper con transformers.js 4.3.2 (desde jsDelivr), dentro de un Web Worker (`voz-worker.js`). La voz nunca sale del computador; solo se descarga el modelo la primera vez, con una ventana que muestra cuánto falta, y queda guardado en el navegador (Cache Storage `transformers-cache`).
+- **Modelos:** con tarjeta gráfica compatible (WebGPU con shader-f16) se usa el **preciso**, `onnx-community/whisper-large-v3-turbo` q4f16 (≈566 MB). Sin ella, el **ligero**, `onnx-community/whisper-small` q8 por el procesador (≈252 MB). Si el preciso falla al prepararse (y no es un fallo de red), se pasa solo al ligero.
+- **Cómo escucha:** detección de voz propia por energía con un piso de ruido que se adapta. Cada pausa de ~0,85 s (o 25 s seguidos) cierra un trozo, que se transcribe y se escribe en orden donde está el cursor. Se descartan las «alucinaciones» típicas de Whisper en silencio («Gracias por ver», «Subtítulos…»).
+- **Precarga:** con el modelo ya descargado, se prepara al abrir una nota, para que el dictado arranque rápido.
+- **Hugging Face no acepta páginas `*.workers.dev` (CORS).** Por eso, en Cloudflare los modelos pasan por `/hf/…`, que atiende `worker.js` (el único código del lado de Cloudflare, limitado a los modelos Whisper de onnx-community y al audio de ejemplo). En GitHub Pages y en local se baja directo de Hugging Face. `wrangler.jsonc` ahora tiene `main: worker.js` y `run_worker_first: ["/hf/*"]`.
+- **Prueba (navegador integrado, pestaña oculta):** el preciso descargó en ~60 s y transcribió el audio de ejemplo (11 s, en inglés) en ~18 s ya caliente; el ligero tardó ~17 s. Falta medirlo en una pestaña visible en el equipo de Frank.
+- **Modo administrador:** modelo automático, forzar preciso o ligero, probar con un audio de ejemplo y borrar el modelo descargado.
+- Esta misma base (trabajador + modelo local) servirá para «grabar clase/entrevista».
