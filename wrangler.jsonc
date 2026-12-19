@@ -1,8 +1,10 @@
 // Configuración de Cloudflare (Workers con archivos estáticos).
 // La rama main se publica en biblioteca-html.f-d-cuesta-n.workers.dev; las demás ramas, como vistas previas.
+// worker.js solo atiende /hf/… (descarga de los modelos de voz); todo lo demás son los archivos estáticos.
 {
   "name": "biblioteca-html",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./" },
+  "main": "worker.js",
+  "assets": { "directory": "./", "binding": "ASSETS", "run_worker_first": ["/hf/*"] },
   "previews": {}
 }

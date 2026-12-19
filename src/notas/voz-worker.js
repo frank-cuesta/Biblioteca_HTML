@@ -6,6 +6,7 @@ env.allowLocalModels = false;
 let asr = null, cargando = null;
 
 async function cargar(d) {
+  if (d.host) env.remoteHost = d.host;
   if (asr) return asr;
   if (cargando) return cargando;
   cargando = pipeline('automatic-speech-recognition', d.modelo, {

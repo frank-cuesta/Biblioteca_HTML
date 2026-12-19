@@ -7,3 +7,4 @@ wrangler.jsonc
 .assetsignore
 Abrir en local.bat
 servidor-local.ps1
+worker.js

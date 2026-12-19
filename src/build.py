@@ -102,6 +102,7 @@ rep("if (REG && REG.mus && REG.mus.on) setTimeout(", (_ADOPTAR % 'musCfg().fuent
 _nt = open(S + '/notas/notas.html').read(); _nt = _nt.replace('</head>', open(S + '/auto/estilo.css').read() + '</head>', 1); _i = _nt.rindex('</body>'); _nt = _nt[:_i] + open(S + '/auto/estilo.js').read() + _nt[_i:]; _i = _nt.rindex('</body>')
 open(DEST + '/notas.html', 'w').write(_nt[:_i] + open(S + '/web/listo.html').read() + _nt[_i:])
 open(DEST + '/voz-worker.js', 'w').write(open(S + '/notas/voz-worker.js').read())
+open(DEST + '/worker.js', 'w').write(open(S + '/web/worker.js').read())
 for _f in ['sw.js', 'Abrir en local.bat', 'servidor-local.ps1']:
     open(DEST + '/' + _f, 'wb').write(open(S + '/web/' + _f, 'rb').read())
 _vw = open(S + '/auto/viewer.html').read()

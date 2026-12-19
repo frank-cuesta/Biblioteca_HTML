@@ -391,6 +391,8 @@ body.au-elige .ed-txt{cursor:crosshair}
     preciso: { modelo: 'onnx-community/whisper-large-v3-turbo', device: 'webgpu', dtype: { encoder_model: 'q4f16', decoder_model_merged: 'q4f16' }, mb: 565, nombre: 'preciso' },
     ligero: { modelo: 'onnx-community/whisper-small', device: 'wasm', dtype: 'q8', mb: 250, nombre: 'ligero' }
   };
+  // En GitHub Pages y en local se baja directo de Hugging Face; en Cloudflare pasa por /hf/ (Hugging Face no acepta *.workers.dev)
+  var HF = /github\.io$|^localhost$|^127\.|^$/.test(location.hostname) ? 'https://huggingface.co/' : location.origin + '/hf/';
   function vozCfg() { try { return JSON.parse(localStorage.getItem(VOZ_K) || '{}'); } catch (e) { return {}; } }
   function vozSet(c) { try { localStorage.setItem(VOZ_K, JSON.stringify(c)); } catch (e) {} }
   var gpuF16 = null;
@@ -413,6 +415,7 @@ body.au-elige .ed-txt{cursor:crosshair}
       else if (d.t === 'error') {
         if (d.id) { VZ.res[d.id] = ''; volcar(); }
         if (!VZ.listo) {
+          if (/fetch|network|red|404|403/i.test(d.m)) { chip('No pude descargar el modelo de voz. Revisa tu conexión a internet e inténtalo de nuevo.', 9000); cerrarDescarga(); VZ.w.terminate(); VZ.w = null; dictParar(); return; }
           if (m === MODELOS.preciso) { // si la tarjeta gráfica no pudo, se pasa al ligero
             var c2 = vozCfg(); c2.forzar = 'ligero'; c2.gpuFallo = d.m; vozSet(c2);
             chip('La tarjeta gráfica no pudo con el modelo preciso; probaré con el ligero.', 6000); VZ.w.terminate(); VZ.w = null; cerrarDescarga(); dictParar(); return;
@@ -422,7 +425,7 @@ body.au-elige .ed-txt{cursor:crosshair}
       }
     };
     VZ.w.onerror = function (e) { cerrarDescarga(); VZ.w = null; chip('No pude abrir el dictado' + (e.message ? ' (' + esc(e.message) + ')' : ': revisa tu conexión a internet para la primera descarga') + '.', 8000); dictParar(); };
-    VZ.w.postMessage({ t: 'cargar', modelo: m.modelo, device: m.device, dtype: m.dtype });
+    VZ.w.postMessage({ t: 'cargar', modelo: m.modelo, device: m.device, dtype: m.dtype, host: HF });
     return VZ.w;
   }
   function bytesBajados() { var l = 0, t = 0; Object.keys(VZ.archivos).forEach(function (k) { if (!/\.onnx/.test(k) && VZ.archivos[k].t < 2e6) return; l += VZ.archivos[k].l; t += VZ.archivos[k].t; }); return { l: l, t: Math.max(t, VZ.m ? VZ.m.mb * 1e6 * .95 : 0) }; }
@@ -498,7 +501,7 @@ body.au-elige .ed-txt{cursor:crosshair}
     var len = 0; blqs.forEach(function (b) { len += b.length; }); var a = new Float32Array(len), o = 0; blqs.forEach(function (b) { a.set(b, o); o += b.length; });
     if (MIC && MIC.sr !== 16000) a = remuestrear(a, MIC.sr);
     var id = VZ.sig++; VZ.pend++; if (dictando) chip('Escribiendo… <span class="vz-niv"></span>');
-    VZ.w.postMessage({ t: 'oir', id: id, audio: a, modelo: VZ.m.modelo, device: VZ.m.device, dtype: VZ.m.dtype }, [a.buffer]);
+    VZ.w.postMessage({ t: 'oir', id: id, audio: a, modelo: VZ.m.modelo, device: VZ.m.device, dtype: VZ.m.dtype, host: HF }, [a.buffer]);
   }
   function remuestrear(a, sr) { var r = 16000 / sr, n = Math.floor(a.length * r), o = new Float32Array(n); for (var i = 0; i < n; i++) { var x = i / r, k = Math.floor(x), f = x - k; o[i] = (a[k] || 0) * (1 - f) + (a[k + 1] || 0) * f; } return o; }
   // Los textos se escriben en orden, donde está el cursor
@@ -550,10 +553,10 @@ body.au-elige .ed-txt{cursor:crosshair}
   window.__vozProbar = function () {
     modeloElegido().then(function (m) {
       chip('Probando el modelo ' + m.nombre + '…'); trabajador(m);
-      fetch('https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/jfk.wav').then(function (r) { return r.arrayBuffer(); }).then(function (buf) { return new OfflineAudioContext(1, 16000, 16000).decodeAudioData(buf); }).then(function (ab) {
+      fetch(HF + 'datasets/Xenova/transformers.js-docs/resolve/main/jfk.wav').then(function (r) { return r.arrayBuffer(); }).then(function (buf) { return new OfflineAudioContext(1, 16000, 16000).decodeAudioData(buf); }).then(function (ab) {
         var a = ab.getChannelData(0).slice(0), t0 = performance.now(), id = 'p' + Date.now();
         var w = VZ.w, h = function (e) { if (e.data.id !== id) return; w.removeEventListener('message', h); var s = ((performance.now() - t0) / 1000).toFixed(1); if (e.data.t === 'texto') chip('Modelo ' + m.nombre + ' (' + m.device + ') · ' + s + ' s · «' + esc(e.data.texto.trim()) + '»', 20000); else chip('Falló: ' + esc(e.data.m), 15000); };
-        w.addEventListener('message', h); w.postMessage({ t: 'oir', id: id, audio: a, modelo: m.modelo, device: m.device, dtype: m.dtype }, [a.buffer]);
+        w.addEventListener('message', h); w.postMessage({ t: 'oir', id: id, audio: a, modelo: m.modelo, device: m.device, dtype: m.dtype, host: HF }, [a.buffer]);
       }).catch(function (e) { chip('No pude bajar el audio de ejemplo: ' + esc(String(e)), 8000); });
     });
   };
