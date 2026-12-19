@@ -54,7 +54,12 @@ if (MUS.__adoptada && MUS.on) setTimeout(async () => {
 }, 0);
 """
 t = _compartir(t, None)
-_i = t.rindex('</body>'); t = t[:_i] + open(S + '/web/listo.html').read() + t[_i:]
+_idx = """<script>
+/* El bloc de notas necesita saber qué dossier es cada nota general: título y dirección de este dossier */
+try { (function () { var I = JSON.parse(localStorage.getItem('autodidacta-dossiers-idx') || '{}') || {}, h = document.querySelector('header.cover h1'), sm = document.querySelector('meta[name="serie"]'); var K = window.__KEY; if (!K) return; I[K] = { ruta: window.__RUTA || (I[K] && I[K].ruta) || '', titulo: (h ? h.textContent.replace(/\\s+/g, ' ').trim() : '') || document.title, serie: sm ? sm.content : '', t: Date.now() }; localStorage.setItem('autodidacta-dossiers-idx', JSON.stringify(I)); })(); } catch (e) {}
+</script>
+"""
+_i = t.rindex('</body>'); t = t[:_i] + _idx + open(S + '/web/listo.html').read() + t[_i:]
 _ad = '// Al entrar al dossier la música suena sola'
 assert t.count(_ad) == 1
 t = t.replace(_ad, (_ADOPTAR % 'musFuente()') + _ad)
@@ -94,6 +99,8 @@ rep(_ol, """  let lofiAB = await new Promise(ok => { idb().then(db => { const q 
 h = _compartir(h, None)
 _i = h.rindex('</body>'); h = h[:_i] + open(S + '/web/listo.html').read() + h[_i:]
 rep("if (REG && REG.mus && REG.mus.on) setTimeout(", (_ADOPTAR % 'musCfg().fuente') + "if (REG && REG.mus && REG.mus.on) setTimeout(")
+_nt = open(S + '/notas/notas.html').read(); _i = _nt.rindex('</body>')
+open(DEST + '/notas.html', 'w').write(_nt[:_i] + open(S + '/web/listo.html').read() + _nt[_i:])
 for _f in ['sw.js', 'Abrir en local.bat', 'servidor-local.ps1']:
     open(DEST + '/' + _f, 'wb').write(open(S + '/web/' + _f, 'rb').read())
 _vw = open(S + '/auto/viewer.html').read()
