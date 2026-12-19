@@ -461,6 +461,7 @@ body.pm-open .musvol{left:auto;right:-6px;margin-left:0}
 @keyframes genLate{50%{box-shadow:0 0 0 6px rgba(179,38,30,.18)}}
 .drawer #general{min-height:180px}
 .drawer .gen-dict{font-size:14px;font-style:italic;color:var(--quiet);margin:0 0 6px}
+.drawer .gen-dl{display:flex;gap:8px;margin-top:8px;font-style:normal}.drawer .gen-dl button{font:600 13px/1 system-ui,sans-serif;padding:8px 14px;border-radius:999px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}.drawer .gen-dl button:first-child{background:var(--accent,#8a3b2e);border-color:transparent;color:#fff}
 </style>
 </head>
 <body>
@@ -1317,29 +1318,64 @@ function ajustarPanel() {
 addEventListener('resize', ajustarPanel); ajustarPanel(); setTimeout(ajustarPanel, 600);
 // ===== Notas generales: dictar por voz y abrir en el bloc de notas =====
 (function () {
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, activo = false, ta = $('general'), b = $('genDictar'), info = $('genDict');
+  // Dictado en vivo con el motor de Earshot (voz/): el mismo modelo del bloc, guardado una sola vez en este navegador
+  var ta = $('general'), b = $('genDictar'), info = $('genDict'), activo = false, V = { asr: null, carga: null, ses: null, fijas: 0 }, VK = 'autodidacta-dictado-v1';
+  var HF = /github\.io$|^localhost$|^127\.|^$/.test(location.hostname) ? 'https://huggingface.co/' : location.origin + '/hf/';
+  var DIR = HF + 'rjwittams/cohere-transcribe-2-nano-onnx-q4/resolve/main/', VOZ = new URL('voz/', location.href).href;
+  function listo() { try { return !!JSON.parse(localStorage.getItem(VK) || '{}').listo; } catch (e) { return false; } }
+  function decir(h) { info.innerHTML = h; info.hidden = !h; }
+  function esc2(t) { return String(t).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function motor(prog) {
+    if (V.asr) return Promise.resolve(V.asr); if (V.carga) return V.carga;
+    V.carga = Promise.all([import(VOZ + 'engine.js'), import(VOZ + 'live.js')]).then(function (ms) { V.E = ms[0]; V.L = ms[1]; return V.E.openModels(); })
+      .then(function (m) { return V.E.Speech.load(m, { base: VOZ, dir: DIR, device: 'auto', onProgress: prog }); })
+      .then(function (sp) { V.asr = sp; V.carga = null; try { var c = JSON.parse(localStorage.getItem(VK) || '{}'); c.listo = c.listo || Date.now(); localStorage.setItem(VK, JSON.stringify(c)); } catch (e) {} return sp; }, function (e) { V.carga = null; throw e; });
+    return V.carga;
+  }
+  function prog(g, t) { if (!activo && !V.carga) return; decir(t && g >= t ? 'Preparando el dictado…' : 'Descargando el dictado · ' + Math.round(g / 1e6) + (t ? ' de ' + Math.round(t / 1e6) : '') + ' MB'); }
   function insertar(t) {
-    var a = ta.selectionStart, z = ta.selectionEnd, v = ta.value, antes = v.slice(0, a), sep = antes && !/\s$/.test(antes) ? ' ' : '';
+    t = (t || '').replace(/\s+/g, ' ').trim(); if (!t) return;
+    var a = ta.selectionStart, z = ta.selectionEnd, v = ta.value, antes = v.slice(0, a), ult = antes.replace(/\s+$/, '').slice(-1);
+    if (!ult || /[.!?…\n]/.test(ult)) t = t.charAt(0).toUpperCase() + t.slice(1);
+    var sep = antes && !/\s$/.test(antes) ? ' ' : '';
     ta.value = antes + sep + t + v.slice(z); var p = (antes + sep + t).length; ta.selectionStart = ta.selectionEnd = p;
     ta.dispatchEvent(new Event('input', { bubbles: true }));
   }
-  function parar() { activo = false; b.classList.remove('on'); info.hidden = true; try { rec && rec.stop(); } catch (e) {} }
-  b.addEventListener('click', function () {
-    if (!SR) { toast('Tu navegador no permite dictar. Prueba con Chrome o Edge.'); return; }
-    if (activo) { parar(); return; }
-    rec = new SR(); rec.lang = navigator.language || 'es-CO'; rec.continuous = true; rec.interimResults = true;
-    rec.onresult = function (e) { var tmp = ''; for (var i = e.resultIndex; i < e.results.length; i++) { var r = e.results[i]; if (r.isFinal) insertar(r[0].transcript.trim()); else tmp += r[0].transcript; } info.textContent = tmp ? '… ' + tmp : 'Te escucho…'; };
-    rec.onerror = function (e) { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { toast('Necesito permiso para usar el micrófono.'); parar(); } };
-    rec.onend = function () { if (activo) { try { rec.start(); } catch (e) { parar(); } } };
-    try { rec.start(); activo = true; b.classList.add('on'); info.hidden = false; info.textContent = 'Te escucho…'; ta.focus(); } catch (e) { toast('No pude encender el micrófono.'); }
+  function actualizar(u) {
+    for (; V.fijas < u.finals.length; V.fijas++) insertar(u.finals[V.fijas].text);
+    if (activo) decir(u.tentative ? '… ' + esc2(u.tentative) : 'Te escucho…');
+  }
+  function parar() {
+    if (!activo) return; activo = false; b.classList.remove('on');
+    var s2 = V.ses; V.ses = null;
+    if (s2) { decir('Escribiendo lo último…'); s2.stop().then(function (r) { actualizar({ finals: r.finals, tentative: '' }); decir(''); }, function () { decir(''); }); } else decir('');
+  }
+  function empezar() {
+    activo = true; b.classList.add('on'); V.fijas = 0; ta.focus(); decir('Te escucho…');
+    var ses = new V.L.LiveSession(V.asr, { language: 'es', onUpdate: actualizar }); V.ses = ses;
+    Promise.resolve(ses.start()).catch(function (er) { V.ses = null; activo = false; b.classList.remove('on'); decir(''); toast(er && er.name === 'NotAllowedError' ? 'Necesito permiso para usar el micrófono.' : 'No pude usar el micrófono.'); });
+  }
+  info.addEventListener('click', function (e) {
+    var d = e.target.closest('[data-dict]'); if (!d) return;
+    if (d.dataset.dict === 'no') { decir(''); return; }
+    activo = true; b.classList.add('on'); decir('Descargando el dictado…');
+    motor(prog).then(function () { activo = false; b.classList.remove('on'); decir(''); empezar(); }, function (er) { activo = false; b.classList.remove('on'); decir(''); toast('No pude preparar el dictado.'); console.warn(er); });
   });
+  b.addEventListener('click', function () {
+    if (activo) { parar(); return; }
+    if (!navigator.mediaDevices || typeof AudioWorkletNode === 'undefined') { toast('Este navegador no permite usar el micrófono aquí.'); return; }
+    if (V.asr) { empezar(); return; }
+    if (V.carga) { decir('Preparando el dictado…'); return; }
+    if (listo()) { activo = true; b.classList.add('on'); decir('Preparando el dictado…'); motor(prog).then(function () { activo = false; empezar(); }, function () { activo = false; b.classList.remove('on'); decir(''); toast('No pude preparar el dictado.'); }); return; }
+    decir('Para dictar, la app descarga <b>una sola vez</b> un modelo de voz de unos 313 MB que trabaja en tu equipo (tu voz no sale de él). <span class="gen-dl"><button type="button" data-dict="si">Descargar</button><button type="button" data-dict="no">Ahora no</button></span>');
+  });
+  window.addEventListener('pagehide', parar);
   $('genBloc').addEventListener('click', function () {
     if (typeof save === 'function') save();
     try { sessionStorage.setItem('autodidacta-abrir-nota', 'd:' + KEY); } catch (e) {}
     try { if (window.parent !== window && window.parent.__autodidactaMarco) { window.parent.location.hash = '#/notas'; return; } } catch (e) {}
     location.href = 'notas.html';
   });
-  window.addEventListener('pagehide', parar);
 })();
 /*__DESCANSO__*/
 

@@ -98,6 +98,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes micLate{50%{box-shadow:0 0 0 7px rgba(179,38,30,.2)}}
 .dict{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:35;max-width:min(680px,90vw);padding:8px 16px;border-radius:999px;background:var(--card);border:1px solid var(--rule);box-shadow:var(--shadow);font-size:15px;font-style:italic;color:var(--quiet);display:none}
 .dict.ver{display:block}
+.nt,.tile{position:relative}
+.borra{position:absolute;top:8px;right:8px;z-index:2;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--rule);color:var(--quiet);opacity:0;transition:opacity .15s,color .15s,border-color .15s;cursor:pointer}
+.borra svg{width:16px;height:16px}
+.nt:hover .borra,.tile:hover .borra,.borra:focus-visible{opacity:1}
+.borra:hover{color:#b3261e;border-color:#b3261e}
+body.eligiendo .borra{display:none}
+.saliendo{transition:opacity .22s,transform .22s;opacity:0;transform:scale(.97)}
 .dict .vz-niv{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:8px;vertical-align:middle;transition:transform .08s}
 .ed-txt .dict-tmp{color:var(--quiet);font-style:italic}
 .vz-fondo{position:fixed;inset:0;z-index:60;background:rgba(20,18,15,.38);display:grid;place-items:center;animation:vzIn .2s ease}
@@ -270,7 +277,7 @@ body.pm-open #estBtn,body.pm-open #clVitBtn{display:none!important}
     <button class="modo" id="edModo"></button>
     <button class="rb mic" id="edMic" title="Dictar: habla y se escribe" aria-label="Dictar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
     <button class="btn-conv" id="edConv" title="Convertir esta nota en un dossier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/></svg><span>Convertir en dossier</span></button>
-    <button class="rb borrar" id="edBorrar" title="Borrar nota" aria-label="Borrar nota"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></div>
+    <button class="rb borrar" id="edBorrar" hidden title="Borrar nota" aria-label="Borrar nota"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></div>
   </div>
   <div class="estilos" id="estilos"><h4>Estilo de hoja</h4><div class="eg">
     <button data-hoja="rayas"><span class="mu h-rayas"></span>Rayas</button><button data-hoja="cuadricula"><span class="mu h-cuadricula"></span>Cuadriculada</button>
@@ -357,8 +364,9 @@ body.pm-open #estBtn,body.pm-open #clVitBtn{display:none!important}
     c.innerHTML = grupos.map(function (g) {
       var items = porNombre[g].map(function (n) {
         var tx = textoDe(n).trim();
-        if (AJ.vista === 'cuad') return '<button class="tile" data-id="' + esc(n.id) + '"><div class="hoja h-' + AJ.hoja + '"><div class="tx">' + (n.tipo === 'dossier' ? '' : '<b>' + esc(n.titulo || 'Sin título') + '</b>') + esc(tx.slice(0, 400)) + '</div>' + logoHTML(n, 'mini') + '</div><p class="ti">' + esc(n.tipo === 'dossier' ? n.titulo : (n.titulo || 'Nota libre')) + '</p><p class="fe">' + fecha(n.editada) + '</p></button>';
-        return '<button class="nt" data-id="' + esc(n.id) + '">' + logoHTML(n, 'logo') + '<span class="cuerpo"><span class="ey">' + (n.tipo === 'dossier' ? 'Notas del dossier' + (n.serie ? ' · ' + esc(n.serie) : '') : 'Nota libre') + '</span><p class="ti">' + esc(n.tipo === 'dossier' ? n.titulo : (n.titulo || 'Sin título')) + '</p><p class="sn">' + esc(tx.slice(0, 260)) + '</p><span class="fe">' + fecha(n.editada) + '</span></span></button>';
+        var tacho = n.tipo === 'libre' ? '<span class="borra" role="button" tabindex="0" title="Borrar nota" aria-label="Borrar nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></span>' : '';
+        if (AJ.vista === 'cuad') return '<button class="tile" data-id="' + esc(n.id) + '">' + tacho + '<div class="hoja h-' + AJ.hoja + '"><div class="tx">' + (n.tipo === 'dossier' ? '' : '<b>' + esc(n.titulo || 'Sin título') + '</b>') + esc(tx.slice(0, 400)) + '</div>' + logoHTML(n, 'mini') + '</div><p class="ti">' + esc(n.tipo === 'dossier' ? n.titulo : (n.titulo || 'Nota libre')) + '</p><p class="fe">' + fecha(n.editada) + '</p></button>';
+        return '<button class="nt" data-id="' + esc(n.id) + '">' + tacho + logoHTML(n, 'logo') + '<span class="cuerpo"><span class="ey">' + (n.tipo === 'dossier' ? 'Notas del dossier' + (n.serie ? ' · ' + esc(n.serie) : '') : 'Nota libre') + '</span><p class="ti">' + esc(n.tipo === 'dossier' ? n.titulo : (n.titulo || 'Sin título')) + '</p><p class="sn">' + esc(tx.slice(0, 260)) + '</p><span class="fe">' + fecha(n.editada) + '</span></span></button>';
       }).join('');
       return '<section class="grupo"><h3>' + esc(g) + '</h3><div class="' + (AJ.vista === 'cuad' ? 'cuad' : 'lista') + '">' + items + '</div></section>';
     }).join('');
@@ -374,7 +382,6 @@ body.pm-open #estBtn,body.pm-open #clVitBtn{display:none!important}
     $('edTxt').innerHTML = htmlDe(n);
     pintarEstilos();
     $('edBan').classList.toggle('ver', esD);
-    $('edBorrar').hidden = esD;
     if (esD) { $('edLogo').outerHTML = logoHTML(n, 'logo" id="edLogo'); $('edBanTx').innerHTML = 'Esta es la nota general de <b>' + esc(n.titulo) + '</b>: es la misma que ves en «Mis notas» dentro del dossier.'; }
     meta(); $('ed').classList.add('ver'); setTimeout(vozPrecargar, 800);
     setTimeout(function () { (esD || n.titulo ? $('edTxt') : $('edTitulo')).focus(); }, 60);
@@ -403,6 +410,8 @@ body.pm-open #estBtn,body.pm-open #clVitBtn{display:none!important}
   $('edIr').addEventListener('click', function (e) { e.preventDefault(); if (!actual || !actual.ruta) return; guardar(); try { window.parent.location.hash = '#/dossier/' + encodeURIComponent(actual.ruta); } catch (er) {} });
   $('nueva').addEventListener('click', function () { var now = Date.now(); abrir({ id: 'n' + now.toString(36) + Math.random().toString(36).slice(2, 6), tipo: 'libre', titulo: '', texto: '', creada: now, editada: now }); });
   $('contenido').addEventListener('click', function (e) {
+    var bo = e.target.closest('.borra');
+    if (bo) { e.preventDefault(); e.stopPropagation(); var card = bo.closest('[data-id]'), id = card && card.dataset.id; if (!id || !confirm('¿Borrar esta nota? No se puede deshacer.')) return; card.classList.add('saliendo'); setTimeout(function () { borrarLibre(id).then(cargar); }, 220); return; }
     var b = e.target.closest('[data-id]'); if (!b) return;
     if (eligiendo) { b.classList.toggle('sel'); contarSel(); return; }
     var n = TODAS.filter(function (x) { return x.id === b.dataset.id; })[0]; if (n) abrir(n);
