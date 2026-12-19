@@ -12,7 +12,13 @@ Una app web estática (`index.html` de ~0,9 MB más recursos aparte) para estudi
 
 ## Cómo se arma
 
-`index.html` **no se edita a mano**: se arma con `python3 src/build.py` a partir de las piezas de `src/` (ver `src/README.md`, que describe cada archivo).
+`index.html` y `app.html` **no se editan a mano**: se arman con `python3 src/build.py` a partir de las piezas de `src/` (ver `src/README.md`, que describe cada archivo).
+
+**Marco de la app (desde la entrega 2, rama `pruebas`):**
+- `index.html` es el **marco** (`src/web/marco.html`): un `<iframe id="vista">` a pantalla completa más el enrutador por hash: `#/home` → `app.html`, `#/dossier/<ruta codificada>` → `app.html?leer=<ruta>`, `#/notas` y `#/cafeteria` → secciones del marco (por ahora «Próximamente»). Los enlaces viejos `index.html?leer=…` se convierten solos. Si el marco termina dentro de sí mismo, se cambia por `app.html`.
+- `app.html` es la biblioteca (lo que antes era `index.html`); los dossiers se siguen abriendo dentro de ella con `?leer=`.
+- **Música compartida:** el objeto `MUS` de la biblioteca y del dossier vive en el marco (`window.parent.__MUS`, vía `window.__musCompartida` en `src/web/arranque.js`) y el `AudioContext` se crea con el constructor del marco (`window.__AC`), así que sigue sonando al cambiar de página dentro del iframe. Al llegar a una página, si la pista que suena no es la suya, cambia con fundido (`_ADOPTAR` en `build.py`).
+- `window.__ir('#/notas')` navega entre secciones desde dentro del iframe. Cloudflare acorta `app.html` a `/app`: el marco compara direcciones sin `.html`.
 
 - Si cambias la plantilla de los dossiers (`src/auto/plantilla_base.html`, o lo que se inyecta en ella: `descanso.*`, `cartas.*`, `pistas.js`), **sube `TPLV` en `src/auto/auto.js`** para que los dossiers guardados se actualicen.
 - `src/llaveros/motor.js` lleva su CSS dentro de una cadena JS: respeta sus comillas y saltos de línea.
