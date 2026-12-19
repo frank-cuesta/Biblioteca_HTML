@@ -42,3 +42,5 @@
     setTimeout(function () { (window.requestIdleCallback || setTimeout)(go); }, 4000);
   });
 })();
+// Limpieza: Whisper se descartó (2026-12-19). Borra el modelo que se haya descargado en este navegador.
+try { if (localStorage.getItem('autodidacta-voz-v1') !== null || !localStorage.getItem('autodidacta-whisper-limpio')) { localStorage.removeItem('autodidacta-voz-v1'); if (window.caches) caches.delete('transformers-cache').then(function () { try { localStorage.setItem('autodidacta-whisper-limpio', '1'); } catch (e) {} }); } } catch (e) {}
