@@ -165,3 +165,10 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **Prueba (navegador integrado, pestaña oculta):** el preciso descargó en ~60 s y transcribió el audio de ejemplo (11 s, en inglés) en ~18 s ya caliente; el ligero tardó ~17 s. Falta medirlo en una pestaña visible en el equipo de Frank.
 - **Modo administrador:** modelo automático, forzar preciso o ligero, probar con un audio de ejemplo y borrar el modelo descargado.
 - Esta misma base (trabajador + modelo local) servirá para «grabar clase/entrevista».
+
+## 2026-12-19 — Whisper descartado para el dictado
+
+- Frank probó los dos modelos (preciso y ligero) en Opera: ambos funcionan, pero tardan más de un minuto en escribir lo dicho, sin importar cuánto se hable. Whisper procesa siempre bloques de 30 s y está hecho para audio ya grabado, no para tiempo real. Decisión de Frank: **Whisper queda descartado por completo** (tampoco se usará para «grabar clase»).
+- Se quitó el código de Whisper (`voz-worker.js`, la ventana de descarga y los botones del administrador). El micrófono del bloc queda oculto hasta elegir el nuevo modelo. Al abrir la app, `arranque.js` borra la caché `transformers-cache` y `autodidacta-voz-v1`, para liberar lo que se haya descargado.
+- `worker.js` (el puente `/hf/` en Cloudflare) se mantiene, porque cualquier modelo de Hugging Face lo necesitará desde `*.workers.dev`. Habrá que ampliar su lista de rutas permitidas al nuevo modelo.
+- **Siguiente candidato:** el que usa Earshot (rjwittams/earshot), que es Cohere Transcribe 2 nano (Apache 2.0, español, en vivo, por WebGPU), con WeSpeaker para separar hablantes. Otras opciones evaluadas: Moonshine (español, liviano, pero con licencia comunitaria y sin hablantes), el reconocimiento local de Chrome y Edge (`processLocally`, que probablemente no exista en Opera) y Vosk (liviano, menos preciso). Frank va a probar Earshot en Opera antes de decidir.
