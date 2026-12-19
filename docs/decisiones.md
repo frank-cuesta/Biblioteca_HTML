@@ -2,6 +2,11 @@
 
 Cada decisión con su fecha y su porqué. Lo más reciente arriba.
 
+## 2026-12-18 · Base, entrega 2 de 3: marco con secciones (en `pruebas`)
+- `index.html` = marco con iframe y direcciones por hash; `app.html` = la biblioteca. La música vive en el marco: no se corta al pasar del home al dossier, entre dossiers o a Notas/Cafetería (si la pista cambia, hay fundido).
+- Notas y Cafetería existen como secciones «Próximamente», con botones en el administrador («Secciones nuevas»).
+- Sigue la entrega 3: el pomodoro pasa al marco, con su indicador (boceto 1) y el botón de fondos en el modo descanso.
+
 ## 2026-12-18 · Entornos: producción en GitHub Pages, pruebas en Cloudflare
 - Frank quiere trabajar como los proyectos serios: entorno de producción y entorno de pruebas separados, pensando en los usuarios futuros.
 - Otro repositorio en la misma cuenta no separa los datos (mismo origen `frank-cuesta.github.io`); por eso las pruebas van en Cloudflare (otro origen). No se creó una organización de GitHub porque el producto aún no tiene nombre.
