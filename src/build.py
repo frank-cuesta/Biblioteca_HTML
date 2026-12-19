@@ -32,6 +32,11 @@ i_ = t.rindex('</body>'); t = t[:i_] + open(S + '/auto/estilo.js').read() + t[i_
 i_ = t.rindex('</body>'); t = t[:i_] + open(S + '/auto/pistas.js').read() + t[i_:]
 t = t.replace("'biblioteca-ajustes-v1'", "'autodidacta-ajustes-v1'").replace("'biblioteca-url'", "'autodidacta-url'").replace("'pomodoro-ajustes-v1'", "'autodidacta-pomodoro-v1'")
 t = t.replace('Abre la biblioteca una vez para enlazarla con este bot', 'Abre la biblioteca una vez para enlazarla con este bot')
+_oldp = "const P = window.__PISTAS[pid], s = atob(P.d), bytes = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);"
+assert t.count(_oldp) == 1
+t = t.replace(_oldp, "const P = window.__PISTAS[pid], bytes = new Uint8Array(await (window.__pistaBytes ? window.__pistaBytes(pid) : fetch(P.u).then(r => r.arrayBuffer())));")
+assert t.count('<script src="pomodoro-fondos.js"></script>') == 1
+t = t.replace('<script src="pomodoro-fondos.js"></script>', '<script src="pomodoro-fondos.js" async></script>')  # los fondos (3 MB) no frenan la apertura del dossier
 tpl64 = base64.b64encode(t.encode('utf-8')).decode()
 md = open(S + '/auto/ejemplo.md').read()
 assert '</script' not in md
@@ -43,8 +48,34 @@ for k in ['biblioteca-dossiers-base-v1', 'biblioteca-dossiers-indice-v1', 'bibli
 # --- cabeza: lector + estilos ---
 import json as _j
 _col = '<script>\n' + open(S + '/llaveros/datos.js').read() + '\nvar COL_ESTADO = ' + _j.dumps(_j.load(open(S + '/llaveros/estado.json'))) + ';\n' + open(S + '/llaveros/motor.js').read() + '\n</script>\n'
-_pis = '<script>\n' + open(S + '/musica/pistas_data.js').read() + '</script>\n'
-rep('<meta charset="utf-8">', '<meta charset="utf-8">\n' + _col + _pis + open(S + '/auto/viewer.html').read(), 1)
+# ---- La música va en archivos aparte (musica/), no incrustada: la página abre liviana ----
+DEST = os.path.dirname(os.path.abspath(OUT)); os.makedirs(DEST + '/musica', exist_ok=True)
+_pd = open(S + '/musica/pistas_data.js').read()
+_i = _pd.index('window.__PISTAS = ') + len('window.__PISTAS = '); _jj = _pd.index(';\n', _i)
+_meta = {}
+for _k, _v in _j.loads(_pd[_i:_jj]).items():
+    open(DEST + '/musica/' + _k + '.mp3', 'wb').write(base64.b64decode(_v['d']))
+    _meta[_k] = {'l': _v['l'], 'u': 'musica/' + _k + '.mp3'}
+_pis = '<script>\n' + _pd[:_i] + _j.dumps(_meta) + _pd[_jj:] + open(S + '/web/arranque.js').read() + '\n</script>\n'
+_m = re.search(r'<script id="lofiData" type="application/octet-stream">([^<]*)</script>\n?', h)
+open(DEST + '/musica/lofi.flac', 'wb').write(base64.b64decode(_m.group(1).strip()))
+h = h[:_m.start()] + h[_m.end():]
+_ol = """  const el = document.getElementById('lofiData');
+  if (el) {
+    try {
+      const s = atob(el.textContent.trim()), bytes = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);"""
+rep("  if (!document.getElementById('lofiData') && document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));\n", '')
+rep(_ol, """  let lofiAB = await new Promise(ok => { idb().then(db => { const q = db.transaction('h').objectStore('h').get(LOFI_KEY); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }).catch(() => ok(null)); });
+  if (!lofiAB) { try { const r = await fetch('musica/lofi.flac'); if (r.ok) lofiAB = await r.arrayBuffer(); } catch (e) {} }
+  if (lofiAB) {
+    try {
+      const bytes = new Uint8Array(lofiAB);""")
+for _f in ['sw.js', 'Abrir en local.bat', 'servidor-local.ps1']:
+    open(DEST + '/' + _f, 'wb').write(open(S + '/web/' + _f, 'rb').read())
+_vw = open(S + '/auto/viewer.html').read()
+assert _vw.count("'<script src=\"pomodoro-fondos.js\"><\\/script>'") == 1, _vw.count("'<script src=\"pomodoro-fondos.js\"><\\/script>'")
+_vw = _vw.replace("'<script src=\"pomodoro-fondos.js\"><\\/script>'", "'<script src=\"pomodoro-fondos.js\" async><\\/script>'")
+rep('<meta charset="utf-8">', '<meta charset="utf-8">\n' + _col + _pis + _vw, 1)
 i = h.index('</head>'); h = h[:i] + open(S + '/auto/auto.css').read() + h[i:]
 h = re.sub(r'<title>[^<]*</title>', '<title>Biblioteca</title>', h, count=1)
 

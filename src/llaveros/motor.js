@@ -98,6 +98,17 @@
 @keyframes clTiembla{20%{transform:rotate(-5deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
 @keyframes clTiembla2{15%{transform:translate(-6px,0) rotate(-6deg)}30%{transform:translate(6px,-6px) rotate(6deg)}45%{transform:translate(-5px,0) rotate(-4deg)}60%{transform:translate(5px,-4px) rotate(4deg)}75%{transform:translate(-3px,0)}}
 .cl-grieta{opacity:0;transition:opacity .3s}.cl-escena.grieta .cl-grieta{opacity:1}
+.cl-box.img{margin-bottom:56px}
+.cl-box.img::before{content:"";position:absolute;left:8%;right:8%;bottom:-14px;height:26px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent);z-index:0}
+.cl-box.img .cl-pz,.cl-box.img .cl-tapa>img{position:absolute;display:block;max-width:none;user-select:none;pointer-events:none}
+.cl-box.img .cl-tapa{position:absolute;bottom:auto;z-index:4;transform-origin:50% 100%}
+.cl-box.img .cl-lazo{z-index:5;transform-origin:50% 55%}
+.cl-box.img .cl-cinta.v{z-index:2;transform-origin:50% 0}
+.cl-box.img .cl-cinta.h1{transform-origin:100% 50%}.cl-box.img .cl-cinta.h2{transform-origin:0 50%}
+.cl-grieta2{position:absolute;left:5%;right:5%;height:5px;border-radius:5px;background:#fff6d8;box-shadow:0 0 14px 5px var(--cl),0 0 40px 12px var(--cl);opacity:0;transition:opacity .35s;z-index:3}
+.cl-escena.grieta .cl-grieta2{opacity:1}
+.cl-escena:has(.cl-box.img) .cl-sale{bottom:205px;z-index:3}
+.cl-cajab.ico img.cl-ico{width:80%;height:80%;margin:10%;object-fit:contain;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
 .cl-sale{position:absolute;left:50%;bottom:130px;width:230px;height:230px;margin-left:-115px;opacity:0;transform:translateY(40px) scale(.3);transition:transform 1s cubic-bezier(.2,1.3,.4,1),opacity .5s;z-index:3}
 .cl-sale img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 24px var(--cl));animation:clSwing 2.6s ease-in-out infinite;transform-origin:50% 4%}
 .cl-escena.sube .cl-sale{opacity:1;transform:translateY(-200px) scale(1)}
@@ -349,7 +360,7 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
   function cartaHTML(d, info, nuevo) {
     var R = RAR[d.r], boc = ESTADO[d.id] !== 'final';
     return '<div class="cl-vel ' + d.r + '">' +
-      '<div class="cl-va"><div class="cl-cone"></div>' + (d.r === 'l' ? '<div class="cl-vrays"></div>' : '') + '<div class="cl-ped"></div><button type="button" class="cl-vimg" data-sp="' + d.sp + '" title="Tócalo"><img src="' + img(d.id) + '" alt="Llavero: ' + esc(d.n) + '"></button>' + (boc ? '<span class="cl-boc">Boceto</span>' : '') + '</div>' +
+      '<div class="cl-va"><div class="cl-cone"></div>' + (d.r === 'l' ? '<div class="cl-vrays"></div>' : '') + '<div class="cl-ped"></div><button type="button" class="cl-vimg" data-sp="' + d.sp + '" title="Tócalo"><img src="' + img(d.id) + '" alt="Llavero: ' + esc(d.n) + '"></button>' + '</div>' +
       '<div class="cl-vt">' + (nuevo ? '<span class="cl-vnuevo">¡Nuevo!</span>' : '') + '<div class="cl-vrz"><i></i>' + R.n + ' · ' + R.metal + '</div><h2>' + esc(d.n) + '</h2><div class="cl-vmeta">' + esc(d.tema) + (d.a ? ' · ' + esc(d.a) : '') + '</div><p class="cl-vsub">' + esc(d.sub) + '</p><p class="cl-vdesc">' + d.desc + '</p>' +
       '<div class="cl-vdato"><small>' + (d.r === 'l' ? 'La leyenda' : '¿Sabías que…?') + '</small><p>' + esc(d.dato) + '</p></div>' +
       '<div class="cl-vpie"><button type="button" class="cl-vson" data-sp="' + d.sp + '">🔊 ' + esc(d.son) + '</button>' + (info ? '<span>Encontrado en <b>' + esc(info.dt || 'tu biblioteca') + '</b> · ' + fecha(info.ts) + '</span>' : '') + '</div></div></div>';
@@ -377,6 +388,25 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
   }
 
   // ---------- la caja de regalo ----------
+  // cajas de regalo esmaltadas: piezas en capas para animarlas (cuerpo, cinta, tapa con sus dos cintas y moño)
+  var CAJAS = {"c": {"w": 340, "h": 333, "cu": [18.6, 138.7, 303.0, 194.5], "cv": [150.3, 154.3, 39.5, 172.5], "ta": [0.0, 62.1, 340.0, 95.5], "h1": [4.1, 105.0, 166.0, 32.5], "h2": [170.0, 103.9, 166.0, 35.5], "lz": [69.0, 0.0, 202.5, 124.5]}, "r": {"w": 340, "h": 362, "cu": [5.1, 156.8, 330.0, 205.0], "cv": [150.6, 173.7, 38.0, 181.5], "ta": [0.0, 70.8, 340.0, 106.0], "h1": [3.9, 101.2, 166.0, 38.0], "h2": [169.7, 103.4, 166.0, 33.5], "lz": [75.3, 0.0, 189.5, 114.5]}, "e": {"w": 340, "h": 319, "cu": [12.7, 127.7, 315.0, 192.0], "cv": [150.6, 142.8, 38.5, 170.0], "ta": [0.0, 55.7, 340.0, 90.5], "h1": [3.6, 91.4, 166.5, 38.0], "h2": [170.0, 92.0, 166.5, 37.0], "lz": [76.8, 0.0, 187.0, 112.0]}, "l": {"w": 340, "h": 275, "cu": [12.2, 126.8, 316.0, 148.0], "cv": [160.6, 138.5, 19.0, 131.0], "ta": [0.0, 54.9, 340.0, 86.5], "h1": [3.8, 94.9, 166.0, 27.5], "h2": [170.0, 94.9, 166.0, 27.5], "lz": [68.1, 0.0, 204.5, 110.0]}};
+  function cajaHTML(r) {
+    var D = CAJAS[r] || CAJAS.c, src = function (k) { return BASE + 'llaveros/cajas/caja_' + r + '_' + k + '.webp'; };
+    var pos = function (a, ox, oy) { return 'left:' + (a[0] - (ox || 0)) + 'px;top:' + (a[1] - (oy || 0)) + 'px;width:' + a[2] + 'px;height:' + a[3] + 'px'; };
+    var g = ['ta', 'h1', 'h2'].map(function (k) { return D[k]; }), gx = Math.min.apply(0, g.map(function (a) { return a[0]; })), gy = Math.min.apply(0, g.map(function (a) { return a[1]; }));
+    var gw = Math.max.apply(0, g.map(function (a) { return a[0] + a[2]; })) - gx, gh = Math.max.apply(0, g.map(function (a) { return a[1] + a[3]; })) - gy;
+    var seam = D.ta[1] + D.ta[3] - 4;
+    return '<div class="cl-box img" style="width:' + D.w + 'px;height:' + D.h + 'px">' +
+      '<img class="cl-pz" alt="" src="' + src('cu') + '" style="' + pos(D.cu) + '">' +
+      '<img class="cl-pz cl-cinta v" alt="" src="' + src('cv') + '" style="' + pos(D.cv) + '">' +
+      '<i class="cl-grieta2" style="top:' + seam + 'px"></i>' +
+      '<div class="cl-tapa" style="left:' + gx + 'px;top:' + gy + 'px;width:' + gw + 'px;height:' + gh + 'px">' +
+        '<img alt="" src="' + src('ta') + '" style="' + pos(D.ta, gx, gy) + '">' +
+        '<img class="cl-cinta h1" alt="" src="' + src('h1') + '" style="' + pos(D.h1, gx, gy) + '">' +
+        '<img class="cl-cinta h2" alt="" src="' + src('h2') + '" style="' + pos(D.h2, gx, gy) + '">' +
+      '</div>' +
+      '<img class="cl-pz cl-lazo" alt="" src="' + src('lz') + '" style="' + pos(D.lz) + '"></div>';
+  }
   var CAJA_SVG = function (r) {
     var oro = r === 'l' ? '#f2cf73' : '#c99a3a', cinta = { c: '#b9c2cc', r: '#b9773f', e: '#8e5ad0', l: '#d6453b' }[r];
     return {
@@ -412,7 +442,7 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
     opt = opt || {}; var d = BY[id]; if (!d) return; css();
     var R = RAR[r], ov = overlay('cl-caja-ov'), C = CAJA_SVG(r);
     ov.style.setProperty('--cl', R.cl);
-    ov.insertAdjacentHTML('beforeend', '<canvas></canvas><div class="cl-escena ' + r + '"><div class="cl-luz"></div><div class="cl-brillo"></div><div class="cl-box"><div class="cl-base">' + C.base + '</div><div class="cl-tapa">' + C.tapa + '</div></div><div class="cl-sale"><img src="' + img(id) + '" alt=""></div><div class="cl-leyenda">' + (r === 'l' ? 'Algo legendario despertó…' : r === 'e' ? 'Algo épico estaba guardado aquí…' : r === 'r' ? 'Algo poco común…' : 'Una pequeña sorpresa…') + '</div></div><div class="cl-flash"></div><button type="button" class="cl-saltar">Saltar animación</button>');
+    ov.insertAdjacentHTML('beforeend', '<canvas></canvas><div class="cl-escena ' + r + '"><div class="cl-luz"></div><div class="cl-brillo"></div>' + cajaHTML(r) + '<div class="cl-sale"><img src="' + img(id) + '" alt=""></div><div class="cl-leyenda">' + (r === 'l' ? 'Algo legendario despertó…' : r === 'e' ? 'Algo épico estaba guardado aquí…' : r === 'r' ? 'Algo poco común…' : 'Una pequeña sorpresa…') + '</div></div><div class="cl-flash"></div><button type="button" class="cl-saltar">Saltar animación</button>');
     var esc_ = ov.querySelector('.cl-escena'), box = ov.querySelector('.cl-box'), fl = ov.querySelector('.cl-flash'), cv = ov.querySelector('canvas');
     var pt = particulas(cv, r), T = [], fin = false;
     function at(ms, fn) { T.push(setTimeout(fn, reduce ? Math.min(ms, 300) : ms)); }
@@ -468,10 +498,10 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
     var ov = overlay();
     function redibujar() {
       var dz = dzCfg(), s = load(), n = Object.keys(s.comp).length, fin = DATA.filter(function (d) { return ESTADO[d.id] === 'final'; }).length;
-      var cat = ['l', 'e', 'r', 'c'].map(function (r) { return '<h3 style="color:' + RAR[r].col + '">' + RAR[r].n + ' · ' + RAR[r].metal + '</h3><div class="cat">' + DATA.filter(function (d) { return d.r === r; }).map(function (d) { return '<div class="ci ' + (s.own[d.id] ? 'si' : 'no') + '" data-tog="' + d.id + '" style="--c:' + RAR[r].col + '" title="Clic: tener / quitar · Doble clic: ver carta"><span class="tag ' + (ESTADO[d.id] === 'final' ? 'f' : '') + '">' + (ESTADO[d.id] === 'final' ? 'final' : 'boceto') + '</span><img src="' + img(d.id) + '" alt="" loading="lazy">' + esc(d.id.slice(0, 2) + ' ' + d.n) + '</div>'; }).join('') + '</div>'; }).join('');
+      var cat = ['l', 'e', 'r', 'c'].map(function (r) { return '<h3 style="color:' + RAR[r].col + '">' + RAR[r].n + ' · ' + RAR[r].metal + '</h3><div class="cat">' + DATA.filter(function (d) { return d.r === r; }).map(function (d) { return '<div class="ci ' + (s.own[d.id] ? 'si' : 'no') + '" data-tog="' + d.id + '" style="--c:' + RAR[r].col + '" title="Clic: tener / quitar · Doble clic: ver carta"><img src="' + img(d.id) + '" alt="" loading="lazy">' + esc(d.id.slice(0, 2) + ' ' + d.n) + '</div>'; }).join('') + '</div>'; }).join('');
       ov.querySelector('.cl-adm').innerHTML = '<h2>Modo administrador</h2><p>Solo para pruebas de la beta. Lo que cambies aquí afecta a este navegador.</p>' +
         '<h3>Probar la caja de regalo</h3><div class="rb">' + ['c', 'r', 'e', 'l'].map(function (r) { return '<button data-prueba="' + r + '" style="--c:' + RAR[r].col + '">' + RAR[r].n + '</button>'; }).join('') + '</div><p style="color:#7a6e60;margin:8px 0 0;font-size:13.5px">Muestra la animación con un llavero al azar de esa rareza (no lo agrega a tus llaveros).</p>' +
-        '<h3>Tus llaveros (' + Object.keys(s.own).length + ' de ' + DATA.length + ' · ' + fin + ' con imagen final)</h3><div class="fila"><button class="b p" data-a="vitrina">Ver mis llaveros</button><button class="b" data-a="todos">Desbloquear todos</button><button class="b r" data-a="ninguno">Quitar todos</button></div>' +
+        '<h3>Tus llaveros (' + Object.keys(s.own).length + ' de ' + DATA.length + ')</h3><div class="fila"><button class="b p" data-a="vitrina">Ver mis llaveros</button><button class="b" data-a="todos">Desbloquear todos</button><button class="b r" data-a="ninguno">Quitar todos</button></div>' +
         '<h3>Dossiers completos (para los legendarios)</h3><div class="fila"><button class="b" data-a="menos">−</button><span class="num">' + n + '</span><button class="b" data-a="mas">+</button><span style="color:#7a6e60">El próximo legendario llega en el dossier n.º ' + (Math.floor(n / 7) + 1) * 7 + '.</span></div>' +
         '<h3>Botón de tus llaveros</h3><div class="fila"><label class="tg"><input type="checkbox" data-a="verboton" ' + (s.admin ? 'checked' : '') + '> Mostrarlo desde el inicio (si no, aparece al abrir la primera caja)</label></div>' + '<h3>Cajas en los dossiers</h3><div class="fila"><label class="tg"><input type="checkbox" data-a="prueba" ' + (s.prueba ? 'checked' : '') + '> Modo prueba: la caja aparece al terminar la parte 1</label><button class="b" data-a="cajas">Reiniciar las cajas de todos los dossiers</button></div>' +
         '<h3>Descanso del pomodoro</h3><div class="fila"><button class="b" data-a="dz-invitacion">Ver la invitación al descanso</button><button class="b" data-a="dz-entrar">Entrar al descanso ahora</button><button class="b" data-a="dz-fin">Ver «¿Volvemos a leer?»</button><button class="b" data-a="dz-protector">Ver el protector</button><button class="b" data-a="dz-respirar">Ver la respiración</button><button class="b" data-a="dz-cartas">Ver las cartas</button></div><p style="color:#7a6e60;margin:8px 0 10px;font-size:13.5px">' + (window.__descansoAdmin ? 'Se abren aquí mismo, en el pomodoro de este dossier.' : 'Abren el dossier de ejemplo y muestran esa pantalla del pomodoro.') + '</p><div class="fila"><label class="tg"><input type="checkbox" data-a="dz-prueba30" ' + (dz.prueba30 ? 'checked' : '') + '> Descanso de prueba de 30 segundos</label><label class="tg"><input type="checkbox" data-a="dz-protector5" ' + (dz.protector5 ? 'checked' : '') + '> Protector a los 5 segundos</label><label class="tg"><input type="checkbox" data-a="dz-cartasTodas" ' + (dz.cartasTodas ? 'checked' : '') + '> Cartas de todas las partes (aunque no estén terminadas)</label><button class="b r" data-a="dz-cartasReset">Apagar todas las estrellas de las cartas</button></div><div class="fila" style="margin-top:10px"><span style="color:#7a6e60">Botón «Descanso»: <b>' + (dz.desbloqueado ? 'desbloqueado' : 'bloqueado') + '</b></span><button class="b" data-a="dz-desbloquear">Desbloquear</button><button class="b r" data-a="dz-bloquear">Volver a bloquear</button></div>' +
@@ -551,7 +581,7 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
     if (chk) {
       var fila = document.createElement('div'); fila.className = 'cl-fila nohl hl-ui'; chk.parentNode.insertBefore(fila, chk); fila.appendChild(chk);
       btn = document.createElement('button'); btn.type = 'button'; btn.className = 'cl-cajab'; btn.setAttribute('aria-label', 'Una caja misteriosa');
-      btn.innerHTML = '<svg viewBox="0 0 74 74"><rect x="14" y="30" width="46" height="30" rx="4" fill="#8a5a32" stroke="#2e1a0a" stroke-width="2.5"/><rect x="11" y="22" width="52" height="12" rx="3" fill="#a8743f" stroke="#2e1a0a" stroke-width="2.5"/><rect x="33" y="22" width="8" height="38" fill="#d6453b"/><path d="M37 22c-8-12-20-8-16-2 3 4 12 3 16 2zM37 22c8-12 20-8 16-2-3 4-12 3-16 2z" fill="#d6453b" stroke="#2e1a0a" stroke-width="1.5"/><circle cx="37" cy="44" r="4" fill="#f2cf73" stroke="#2e1a0a" stroke-width="1.5"/></svg>';
+      btn.innerHTML = '<img class="cl-ico" alt="" src="' + BASE + 'llaveros/cajas/caja_' + (c.r || 'c') + '_icono.webp">'; btn.classList.add('ico');
       fila.appendChild(btn);
       new MutationObserver(pintarCaja).observe(chk, { attributes: true, attributeFilter: ['class'] });
       btn.addEventListener('click', function () {
