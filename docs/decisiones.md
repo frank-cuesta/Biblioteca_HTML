@@ -2,6 +2,17 @@
 
 Cada decisión con su fecha y su porqué. Lo más reciente arriba.
 
+## 2026-12-19 · Ajustes al bloc tras la primera revisión (en `pruebas`)
+- Frank: el bloc está en «pre-alfa»; cada versión debe acercarse a la final. Pedirá rediseños con bocetos en imagen.
+- **Acceso desde el home:** botones flotantes «Notas» y «Cafetería» abajo a la derecha.
+- **Música en notas:** sigue la que venía sonando; si no suena nada, arranca la pista del dossier. (Quizá en el futuro tenga música propia.) Bug corregido: `pagehide` suspendía el `AudioContext` compartido y la música se callaba al cambiar de sección; ahora solo se suspende fuera del marco. El botón de música, si «suena» pero el navegador la tiene en pausa, la despierta en vez de apagarla.
+- **Notas:** sin menú de tres puntos; vista (lista/cuadrícula) como botón pequeño; «Modo oscuro» como el botón de siempre; estilo de hoja **dentro de la nota** (botón de estilos, la paleta). En el editor, los botones de siempre: audiolibro (lee la nota con la voz del navegador), música, estilos y modo.
+- **Barra de formato fija abajo** (como Samsung Notes) en vez de flotante: la flotante era difícil de usar. Atajos Ctrl+B/I/U (configuración inglesa, la que prefiere Frank).
+- **Wikimedia descartado**: traía imágenes poco relacionadas. Se quitó del bloc y del dossier.
+- **Crear dossier desde notas:** bloque visible arriba, con animación, que dice cuántas notas van en el prompt, con «Ver notas», «+ Agregar más» (vuelve al bloc con esas notas ya elegidas) y «Quitar notas» (revertir).
+- **Dictado:** no le funcionó a Frank. Opera (su navegador) no incluye el servicio de voz de la Web Speech API; ahora el bloc muestra la causa del error. Pendiente probar en Chrome/Edge.
+- **Panel «Mis notas»:** se abre solo hasta el borde del texto (si hay al menos 300 px libres); en pantallas angostas cubre.
+
 ## 2026-12-19 · Bloc completo de una vez (bocetos 2 a 5 + Wikimedia, en `pruebas`)
 - Frank pidió ver todo implementado junto para detectar errores y pedir rediseños con imágenes.
 - **Editor:** formato con `execCommand` (negrita, cursiva, subrayado, título, listas, 6 colores de resaltado, quitar formato) en una barra flotante que aparece **debajo** de la selección; se guarda `html` + `texto` (el texto plano sirve para buscar, para las vistas y para el panel del dossier). En el dossier: `state.generalHtml` (si el texto se edita en el panel del dossier, se pierde el formato: `generalHtml = null`).

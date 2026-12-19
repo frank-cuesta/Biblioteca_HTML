@@ -11,7 +11,7 @@ Cada idea: qué es, qué necesita y en qué fase iría. Las que tienen versión 
 | Teorías relacionadas con lo que anotas (como Claude en conversación) | API de IA | 2 | — |
 | Detectar temas en una grabación | Modelo local o API | 2 | — |
 | Distinguir voces (diarización) | Modelo local (WeSpeaker, tipo Earshot) | 1 (final) si las pruebas salen bien | — |
-| Imagen de referencia + explicación breve («¿ligamento medial, qué es?»): la IA busca (no genera) una lámina libre y escribe 2 líneas | API de IA + búsqueda en Wikimedia | 2 | Sí: botón «Buscar imagen» que abre Wikimedia Commons |
+| Imagen de referencia + explicación breve («¿ligamento medial, qué es?»): la IA busca (no genera) una lámina libre y escribe 2 líneas | API de IA + buscador de imágenes | 2 | No (Wikimedia se probó y se descartó: resultados poco relacionados) |
 | Transformar ideas en dibujos/esquemas | API de IA | 3 | — |
 | Escritura a mano (lápiz/dedo) | Solo trabajo (canvas) | 2 | — |
 | Columna de preguntas Cornell → flashcards | Opcional IA | 2 | — |
