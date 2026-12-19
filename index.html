@@ -69,7 +69,8 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
     document.title = d.tit + ' · Biblioteca';
   }
   function ocultarSeccion() { if (sec.hidden) return; try { document.activeElement && document.activeElement.blur(); vista.focus(); } catch (e) {} try { document.title = vista.contentDocument.title || 'Biblioteca'; } catch (e) {} sec.classList.remove('ver'); setTimeout(function () { if (!sec.classList.contains('ver')) sec.hidden = true; }, 350); }
-  function actual() { try { var l = vista.contentWindow.location; return l.pathname.split('/').pop() + l.search; } catch (e) { return ''; } }
+  function norm(u) { return u.replace(/\.html(?=$|\?)/, ''); } // Cloudflare quita el .html de las direcciones
+  function actual() { try { var l = vista.contentWindow.location; return norm(l.pathname.split('/').pop() + l.search); } catch (e) { return ''; } }
   function ir() {
     var d = destino();
     if (d.tipo === 'notas' || d.tipo === 'cafeteria') {
@@ -77,7 +78,7 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
       mostrarSeccion(d.tipo); return;
     }
     ocultarSeccion();
-    var quiere = d.url.replace(/#.*$/, '');
+    var quiere = norm(d.url.replace(/#.*$/, ''));
     if (!vista.getAttribute('src')) { vista.src = d.url; return; }
     if (actual() !== quiere) vista.contentWindow.location.replace(d.url);
   }
