@@ -2,6 +2,10 @@
 
 Cada decisión con su fecha y su porqué. Lo más reciente arriba.
 
+## 2026-12-19 · Ajustes al pomodoro global
+- Zoom del indicador al pomodoro (la pastilla crece hasta la pantalla con el título; se levanta sobre el pomodoro ya abierto). A Frank le encantó: **no cambiarlo**.
+- **Todo descanso va dentro del modo descanso**: `start('descanso')` sin modo descanso redirige a `zenEntrar`. Se quitó «Ahora no» de la invitación «¿Entramos al modo descanso?».
+
 ## 2026-12-19 · Telón y entrega 3: pomodoro global (en `pruebas`)
 - **Telón** en vez de View Transitions: el dossier se arma después de cargar (IndexedDB + document.write), así que View Transitions tomaría la foto de la página vacía; además no es seguro dentro del iframe. El telón mantiene la portada desplegada (al abrir) o el color del círculo (al volver) hasta que la página nueva avisa que se dibujó; desvanecido de 0,32 s. View Transitions queda para la fase 2, cuando el dossier se dibuje en la misma página.
 - **Pomodoro global:** uno solo para toda la app; sigue al saltar entre dossiers y en el home; indicador abajo al centro (terracota en enfoque, verde en descanso) con campana al terminar; aviso al volver tras cerrar o recargar la pestaña; la cafetería se cierra con pomodoro activo (en foco o en descanso) con botón «Terminar pomodoro y entrar». La sesión se guarda en el dossier donde termina.
