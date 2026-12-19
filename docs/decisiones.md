@@ -2,6 +2,16 @@
 
 Cada decisión con su fecha y su porqué. Lo más reciente arriba.
 
+## 2026-12-19 · Boceto 2: bloc de notas (en `pruebas`)
+- `#/notas` carga `notas.html` (de `src/notas/notas.html`) dentro del marco: la música y el pomodoro siguen.
+- Lista agrupada por fechas (esta semana, este mes, por mes) con logo de la colección para las notas de dossier; cuadrícula tipo hoja; botón flotante para nota libre; tres puntos con modo claro/oscuro (comparte `dossier-modo`), vista y estilo de hoja (rayas, cuadriculada, Cornell, en blanco: uno general, en `autodidacta-notas-ajustes-v1`); búsqueda.
+- Notas libres en IndexedDB `autodidacta-notas` (store `notas`: `{id, titulo, texto, creada, editada}`).
+- La nota general de cada dossier se lee y se escribe en su estado (`localStorage[KEY].general`): es la misma del panel «Mis notas». Cada dossier se registra en `autodidacta-dossiers-idx` (KEY → ruta, título, serie) al abrirse; el logo sale de `autodidacta-reversos-v1`.
+- El editor es provisional (texto simple); el editor con la experiencia del dossier es el boceto 3. Administrador: «Crear notas libres de ejemplo» / «Borrar las notas libres».
+
+## 2026-12-19 · Main recibió la base completa
+- Frank revisó pruebas y pidió subir todo: `main` = marco, música compartida, telón, pomodoro global y ajustes.
+
 ## 2026-12-19 · Ajustes al pomodoro global
 - Zoom del indicador al pomodoro (la pastilla crece hasta la pantalla con el título; se levanta sobre el pomodoro ya abierto). A Frank le encantó: **no cambiarlo**.
 - **Todo descanso va dentro del modo descanso**: `start('descanso')` sin modo descanso redirige a `zenEntrar`. Se quitó «Ahora no» de la invitación «¿Entramos al modo descanso?».
