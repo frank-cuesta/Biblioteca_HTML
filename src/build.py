@@ -214,7 +214,7 @@ rep("function render() {", "function render() {\n  try { guardarInsignias(); } c
 rep("if (location.protocol === 'file:') { try { localStorage.setItem('biblioteca-url', location.href.split('#')[0]); } catch (e) {} }",
     "try { localStorage.setItem('autodidacta-url', location.href.split('#')[0].split('?')[0]); } catch (e) {}")
 a = h.index("getHandle().then(async h => {"); b = h.index("\n});", a) + 4
-h = h[:a] + "dirHandle = VROOT; actualizarPlantillas().catch(() => 0).then(() => syncNow(true)).then(() => { renderView(); abrirCrearDesdeRuta(); if (!perfil()) encAbrir(); else if (!guia().ejemplo) instalarEjemplo().then(renderView); });" + h[b:]
+h = h[:a] + "dirHandle = VROOT; actualizarPlantillas().catch(() => 0).then(() => syncNow(true)).then(() => { renderView(); abrirCrearDesdeRuta(); abrirCrearDesdeNotas(); if (!perfil()) encAbrir(); else if (!guia().ejemplo) instalarEjemplo().then(renderView); });" + h[b:]
 
 # --- módulo nuevo, dentro del bloque principal ---
 rep("renderMode(); route();", open(S + '/auto/auto.js').read() + "\nrenderMode(); route();")

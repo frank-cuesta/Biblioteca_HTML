@@ -448,6 +448,19 @@ body.pm-open .musvol{left:auto;right:-6px;margin-left:0}
 .musvol .mv-n:hover{opacity:1;background:color-mix(in srgb,currentColor 10%,transparent)}
 .musvol .mv-n.ed{opacity:1;background:color-mix(in srgb,currentColor 14%,transparent);box-shadow:0 0 0 1.5px color-mix(in srgb,currentColor 45%,transparent)}
 </style>
+<style>
+/* Panel «Mis notas»: más espacio para escribir y solo lo esencial arriba */
+.drawer{width:520px}
+#dlMd,#dlJson,#impJson,#clearAll,#undoBtn,#redoBtn{display:none!important}
+.drawer .gen-h{display:flex;align-items:center;gap:6px}
+.drawer .gen-h h4{flex:1}
+.drawer .gen-b{width:34px;height:34px;border-radius:50%;border:1px solid var(--rule);background:var(--paper);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.drawer .gen-b:hover{border-color:var(--ink)}
+.drawer .gen-b.on{background:#b3261e;border-color:#b3261e;color:#fff;animation:genLate 1.4s ease-in-out infinite}
+@keyframes genLate{50%{box-shadow:0 0 0 6px rgba(179,38,30,.18)}}
+.drawer #general{min-height:180px}
+.drawer .gen-dict{font-size:14px;font-style:italic;color:var(--quiet);margin:0 0 6px}
+</style>
 </head>
 <body>
 <main class="page">
@@ -462,6 +475,7 @@ body.pm-open .musvol{left:auto;right:-6px;margin-left:0}
 <button class="sw naranja" data-c="naranja" title="Resaltar en naranja"></button>
 <button class="sw morado" data-c="morado" title="Resaltar en morado"></button>
 <button class="txt" id="hlComment">Comentar</button>
+<button class="txt" id="hlImg" title="Buscar imágenes de esto en Wikimedia Commons">Imagen</button>
 </div>
 <div class="hl-pop hl-ui nohl study" id="hlPop">
 <div class="q" id="popQuote"></div>
@@ -502,12 +516,13 @@ body.pm-open .musvol{left:auto;right:-6px;margin-left:0}
 <input type="file" id="impFile" accept=".json,application/json" hidden></div>
 </div>
 <div class="dbody">
-<h4>Notas generales</h4>
+<div class="gen-h"><h4>Notas generales</h4><button type="button" class="gen-b" id="genDictar" title="Dictar: habla y se escribe" aria-label="Dictar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button type="button" class="gen-b" id="genBloc" title="Abrir en tu bloc de notas" aria-label="Abrir en tu bloc de notas"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8 8M10 5H5v14h14v-5"/></svg></button></div>
+<div class="gen-dict" id="genDict" hidden></div>
 <textarea id="general" rows="5" placeholder="Ideas sueltas, dudas, conexiones con otras clases…"></textarea>
 <div class="status" id="generalMeta"></div>
 <h4>Resaltados y comentarios</h4>
 <div id="list"></div>
-<p class="hint">Tus notas se guardan solas en este navegador. Si cambias de equipo o de navegador, descarga el respaldo .json y luego impórtalo allá.</p>
+<p class="hint">Tus notas se guardan solas en este navegador. El respaldo de toda tu biblioteca está en el menú de la biblioteca.</p>
 </div>
 </aside>
 <script src="pomodoro-fondos.js"></script>
@@ -656,6 +671,9 @@ $('pen').addEventListener('click', function () { pen.on = !pen.on; savePen(); re
 $('pen').addEventListener('mousedown', function (e) { e.preventDefault(); });
 Array.prototype.forEach.call(bar.querySelectorAll('.sw'), function (b) { b.addEventListener('click', function () { create(b.getAttribute('data-c'), false); }); });
 $('hlComment').addEventListener('click', function () { create('amarillo', true); });
+// Buscar imagen: abre Wikimedia Commons (imágenes con licencia libre) con lo seleccionado
+$('hlImg').addEventListener('mousedown', function (e) { e.preventDefault(); });
+$('hlImg').addEventListener('click', function () { var t = window.getSelection().toString().replace(/\s+/g, ' ').trim().slice(0, 120); if (!t) return; window.open('https://commons.wikimedia.org/w/index.php?search=' + encodeURIComponent(t) + '&title=Special:MediaSearch&type=image', '_blank', 'noopener'); });
 var pop = $('hlPop');
 var noteCommitted = false;
 function openPop(h, m) {
@@ -777,7 +795,7 @@ renderCount();
 }
 $('fab').addEventListener('click', function () { $('drawer').classList.toggle('open'); });
 $('drawerClose').addEventListener('click', function () { $('drawer').classList.remove('open'); });
-$('general').addEventListener('input', function () { var now = Date.now(); if (!state.generalMeta) state.generalMeta = { c: now }; state.generalMeta.e = now; state.general = this.value; renderGeneralMeta(); markDirty(); });
+$('general').addEventListener('input', function () { var now = Date.now(); if (!state.generalMeta) state.generalMeta = { c: now }; state.generalMeta.e = now; state.general = this.value; state.generalHtml = null; renderGeneralMeta(); markDirty(); });
 function toMarkdown() {
 var L = [];
 L.push('# Mis notas — ' + DOC_TITLE);
@@ -1290,6 +1308,33 @@ window.__pomoSync = function () { RUN = runLeer(); if (RUN && RUN.fin) finish(fa
 window.__abrirPomodoro = function () { try { sessionStorage.removeItem('autodidacta-abrir-pomodoro'); } catch (err) {} openOv(); if (typeof zenActivo === 'function' && zenActivo() && window.__dossierMusicaTemporal) window.__dossierMusicaTemporal('zen', true); };
 window.addEventListener('storage', function (e) { if (e.key === PMR) { RUN = runLeer(); loop(); } });
 try { if (sessionStorage.getItem('autodidacta-abrir-pomodoro')) { sessionStorage.removeItem('autodidacta-abrir-pomodoro'); setTimeout(function () { openOv(); if (typeof zenActivo === 'function' && zenActivo() && window.__dossierMusicaTemporal) window.__dossierMusicaTemporal('zen', true); }, 0); } } catch (err) {}
+
+// ===== Notas generales: dictar por voz y abrir en el bloc de notas =====
+(function () {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, activo = false, ta = $('general'), b = $('genDictar'), info = $('genDict');
+  function insertar(t) {
+    var a = ta.selectionStart, z = ta.selectionEnd, v = ta.value, antes = v.slice(0, a), sep = antes && !/\s$/.test(antes) ? ' ' : '';
+    ta.value = antes + sep + t + v.slice(z); var p = (antes + sep + t).length; ta.selectionStart = ta.selectionEnd = p;
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  function parar() { activo = false; b.classList.remove('on'); info.hidden = true; try { rec && rec.stop(); } catch (e) {} }
+  b.addEventListener('click', function () {
+    if (!SR) { toast('Tu navegador no permite dictar. Prueba con Chrome o Edge.'); return; }
+    if (activo) { parar(); return; }
+    rec = new SR(); rec.lang = navigator.language || 'es-CO'; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = function (e) { var tmp = ''; for (var i = e.resultIndex; i < e.results.length; i++) { var r = e.results[i]; if (r.isFinal) insertar(r[0].transcript.trim()); else tmp += r[0].transcript; } info.textContent = tmp ? '… ' + tmp : 'Te escucho…'; };
+    rec.onerror = function (e) { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { toast('Necesito permiso para usar el micrófono.'); parar(); } };
+    rec.onend = function () { if (activo) { try { rec.start(); } catch (e) { parar(); } } };
+    try { rec.start(); activo = true; b.classList.add('on'); info.hidden = false; info.textContent = 'Te escucho…'; ta.focus(); } catch (e) { toast('No pude encender el micrófono.'); }
+  });
+  $('genBloc').addEventListener('click', function () {
+    if (typeof save === 'function') save();
+    try { sessionStorage.setItem('autodidacta-abrir-nota', 'd:' + KEY); } catch (e) {}
+    try { if (window.parent !== window && window.parent.__autodidactaMarco) { window.parent.location.hash = '#/notas'; return; } } catch (e) {}
+    location.href = 'notas.html';
+  });
+  window.addEventListener('pagehide', parar);
+})();
 /*__DESCANSO__*/
 
 // ===== Audiolibro (beta): narración con voces del sistema, frase por frase, resaltando lo que se lee =====

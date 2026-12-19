@@ -96,6 +96,39 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ed-txt{outline:none;min-height:60vh;font-size:18px;line-height:30px;white-space:pre-wrap;word-wrap:break-word}
 .ed-pap.h-cornell .ed-txt{padding-left:30%}
 .ed-txt:empty::before{content:attr(data-ph);color:var(--quiet);font-style:italic}
+/* editor con la experiencia del dossier */
+.ed-txt{white-space:normal}
+.ed-txt h2{font-size:26px;line-height:30px;margin:0 0 30px;font-weight:700}
+.ed-txt h3{font-size:21px;line-height:30px;margin:0;font-weight:600}
+.ed-txt p,.ed-txt div{margin:0}
+.ed-txt ul,.ed-txt ol{margin:0;padding-left:28px}
+.ed-txt mark,.ed-txt span[style*="background"]{border-radius:3px;padding:0 1px;color:inherit}
+.fbar{position:fixed;z-index:40;display:flex;align-items:center;gap:2px;padding:6px;border-radius:14px;background:#1f1d1a;color:#f4efe6;box-shadow:0 14px 36px rgba(0,0,0,.3);opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .14s,transform .14s}
+.fbar.ver{opacity:1;transform:none;pointer-events:auto}
+.fbar button{border:0;background:none;color:inherit;min-width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font:600 14px/1 system-ui,sans-serif;padding:0 7px}
+.fbar button:hover{background:rgba(255,255,255,.12)}
+.fbar .sep{width:1px;height:20px;background:rgba(255,255,255,.18);margin:0 4px}
+.fbar .sw{min-width:0;width:22px;height:22px;border-radius:50%;padding:0;margin:0 2px;border:2px solid rgba(255,255,255,.25)}
+.fbar .sw:hover{transform:scale(1.12);background:var(--c)}
+.fbar svg{width:17px;height:17px}
+.mic.on{background:#b3261e!important;border-color:#b3261e!important;color:#fff;animation:micLate 1.4s ease-in-out infinite}
+@keyframes micLate{50%{box-shadow:0 0 0 7px rgba(179,38,30,.2)}}
+.dict{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:35;max-width:min(680px,90vw);padding:8px 16px;border-radius:999px;background:var(--card);border:1px solid var(--rule);box-shadow:var(--shadow);font-size:15px;font-style:italic;color:var(--quiet);display:none}
+.dict.ver{display:block}
+.btn-conv{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--rule);background:var(--card);font:600 14px/1 system-ui,sans-serif;white-space:nowrap}
+.btn-conv:hover{border-color:var(--ink-2)}
+.btn-conv svg{width:17px;height:17px;color:var(--accent)}
+/* modo elegir notas para convertir en dossier */
+.eligiendo .nt,.eligiendo .tile{position:relative}
+.eligiendo [data-id]::after{content:"";position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;border:2px solid var(--rule);background:var(--card)}
+.eligiendo [data-id].sel::after{border-color:var(--accent);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E") center/14px no-repeat}
+.eligiendo [data-id].sel .nt,.eligiendo .nt.sel,.eligiendo .tile.sel .hoja{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.selbar{position:fixed;left:50%;bottom:22px;z-index:12;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 20px;border-radius:999px;background:#1f1d1a;color:#f4efe6;box-shadow:0 14px 36px rgba(0,0,0,.3);transition:opacity .2s,transform .2s;font:500 14px/1 system-ui,sans-serif}
+.selbar.ver{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.selbar button{border:0;border-radius:999px;padding:11px 16px;font:600 14px/1 system-ui,sans-serif;background:rgba(255,255,255,.1);color:inherit}
+.selbar button.pri{background:#d4907f;color:#1f1d1a}
+.selbar button:disabled{opacity:.4;cursor:default}
+.eligiendo .fab{display:none}
 .borrar{border-color:transparent;background:none}
 .borrar:hover{color:#b3261e;border-color:var(--rule)}
 @media (max-width:640px){.wrap{padding:16px 16px 120px}.menu{right:16px}.nt{padding:12px;gap:12px}.logo{width:52px;height:52px}.cuad{grid-template-columns:repeat(2,1fr);gap:12px}.fab{right:18px;bottom:22px}}
@@ -106,6 +139,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="top">
     <button class="rb" id="casa" title="Volver a la biblioteca" aria-label="Volver a la biblioteca"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 9.5V19h11V9.5"/></svg></button>
     <h1>Tu bloc</h1>
+    <button class="btn-conv" id="bConv" title="Elige una o varias notas y conviértelas en un dossier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Convertir en dossier</button>
     <button class="rb" id="bBuscar" title="Buscar" aria-label="Buscar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
     <button class="rb" id="bMenu" title="Más opciones" aria-label="Más opciones" aria-haspopup="true"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="18.5" r="1.8"/></svg></button>
   </div>
@@ -132,12 +166,23 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="ed-top">
     <button class="rb" id="edVolver" title="Volver a tus notas" aria-label="Volver a tus notas"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="tt"><input id="edTitulo" placeholder="Título" aria-label="Título de la nota"><small id="edMeta"></small></div>
+    <button class="rb mic" id="edMic" title="Dictar: habla y se escribe" aria-label="Dictar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+    <button class="btn-conv" id="edConv" title="Convertir esta nota en un dossier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/></svg>Convertir en dossier</button>
     <button class="rb borrar" id="edBorrar" title="Borrar nota" aria-label="Borrar nota"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>
   </div>
   <div class="ed-ban" id="edBan"><span class="logo" id="edLogo"></span><span id="edBanTx"></span><a href="#" id="edIr">Abrir el dossier →</a></div>
   <div class="ed-hoja"><div class="ed-pap" id="edPap"><div class="ed-txt" id="edTxt" contenteditable="true" spellcheck="true" data-ph="Escribe aquí lo que piensas…"></div></div></div>
 </div>
 
+<div class="fbar" id="fbar" role="toolbar" aria-label="Formato">
+  <button data-cmd="bold" title="Negrita (Ctrl+B)"><b>B</b></button><button data-cmd="italic" title="Cursiva (Ctrl+I)"><i style="font-family:Georgia,serif">I</i></button><button data-cmd="underline" title="Subrayado (Ctrl+U)"><u>S</u></button>
+  <span class="sep"></span><button data-cmd="titulo" title="Título">T</button><button data-cmd="insertUnorderedList" title="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg></button><button data-cmd="insertOrderedList" title="Lista numerada">1.</button>
+  <span class="sep"></span>
+  <button class="sw" data-color="#fff1a8" style="--c:#fff1a8;background:#fff1a8" title="Amarillo"></button><button class="sw" data-color="#c9f0c2" style="--c:#c9f0c2;background:#c9f0c2" title="Verde"></button><button class="sw" data-color="#c7e3ff" style="--c:#c7e3ff;background:#c7e3ff" title="Azul"></button><button class="sw" data-color="#ffd0e2" style="--c:#ffd0e2;background:#ffd0e2" title="Rosa"></button><button class="sw" data-color="#ffd3a8" style="--c:#ffd3a8;background:#ffd3a8" title="Naranja"></button><button class="sw" data-color="#e3d1ff" style="--c:#e3d1ff;background:#e3d1ff" title="Morado"></button>
+  <span class="sep"></span><button data-cmd="limpiar" title="Quitar formato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 5h12M12 5l-3 14M15 15l5 5M20 15l-5 5"/></svg></button><button data-cmd="imagen" title="Buscar imágenes de esto en Wikimedia Commons">Imagen</button>
+</div>
+<div class="dict" id="dict"></div>
+<div class="selbar" id="selbar"><span id="selN">Elige las notas</span><button type="button" id="selNo">Cancelar</button><button type="button" class="pri" id="selSi" disabled>Armar prompt →</button></div>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -158,20 +203,26 @@ button{font:inherit;color:inherit;cursor:pointer}
   function borrarLibre(id) { return db().then(function (d) { return new Promise(function (ok) { var t = d.transaction('notas', 'readwrite'); t.objectStore('notas').delete(id); t.oncomplete = ok; t.onerror = ok; }); }); }
 
   // ---- Notas de los dossiers: la nota general de cada dossier (la misma del panel «Mis notas») ----
-  function dossiers() {
+  function dossiers(todas) {
     var idx = {}, rev = { s: {}, p: {} }, out = [];
     try { idx = JSON.parse(localStorage.getItem('autodidacta-dossiers-idx') || '{}') || {}; } catch (e) {}
     try { rev = JSON.parse(localStorage.getItem('autodidacta-reversos-v1') || '{"s":{},"p":{}}'); } catch (e) {}
     Object.keys(idx).forEach(function (k) {
       var st = null; try { st = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
-      if (!st || !(st.general || '').trim()) return;
+      if (!st || (!todas && !(st.general || '').trim())) return;
       var info = idx[k], sid = rev.p && rev.p[info.ruta], ser = sid && rev.s[sid];
       var gm = st.generalMeta || {};
-      out.push({ id: 'd:' + k, tipo: 'dossier', key: k, ruta: info.ruta, titulo: info.titulo || 'Dossier', serie: ser ? ser.name : '', logo: ser ? ser.svg : '', color: ser ? ser.bg : '', texto: st.general, creada: gm.c || Date.parse(st.updated) || Date.now(), editada: gm.e || Date.parse(st.updated) || Date.now() });
+      var gen = st.general || '', html = st.generalHtml && aTexto(st.generalHtml) === gen ? st.generalHtml : deTexto(gen);
+      out.push({ id: 'd:' + k, tipo: 'dossier', key: k, ruta: info.ruta, titulo: info.titulo || 'Dossier', serie: ser ? ser.name : '', logo: ser ? ser.svg : '', color: ser ? ser.bg : '', texto: gen, html: html, creada: gm.c || Date.parse(st.updated) || Date.now(), editada: gm.e || Date.parse(st.updated) || Date.now() });
     });
     return out;
   }
-  function textoDe(n) { return n.tipo === 'dossier' ? n.texto : (n.texto || ''); }
+  function textoDe(n) { return n.texto || ''; }
+  // texto ↔ formato: el texto plano se guarda siempre, para buscar, para las vistas y para el panel del dossier
+  function deTexto(t) { return esc(t || '').split('\n').map(function (l) { return '<div>' + (l || '<br>') + '</div>'; }).join(''); }
+  var TMP = document.createElement('div');
+  function aTexto(h) { TMP.innerHTML = h || ''; TMP.querySelectorAll('div,p,h2,h3,li').forEach(function (b) { b.insertAdjacentText('afterend', '\n'); }); TMP.querySelectorAll('br').forEach(function (b) { b.replaceWith('\n'); }); return TMP.textContent.replace(/\n{3,}/g, '\n\n').replace(/\n+$/, ''); }
+  function htmlDe(n) { return n.html || deTexto(n.texto); }
 
   // ---- Grupos por fecha: esta semana, este mes y luego por mes ----
   var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -216,7 +267,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     actual = n;
     var esD = n.tipo === 'dossier';
     $('edTitulo').value = esD ? n.titulo : (n.titulo || ''); $('edTitulo').readOnly = esD;
-    $('edTxt').textContent = textoDe(n);
+    $('edTxt').innerHTML = htmlDe(n);
     $('edPap').className = 'ed-pap h-' + AJ.hoja;
     $('edBan').classList.toggle('ver', esD);
     $('edBorrar').hidden = esD;
@@ -227,14 +278,14 @@ button{font:inherit;color:inherit;cursor:pointer}
   function meta() { if (!actual) return; var c = new Date(actual.creada), e = new Date(actual.editada); $('edMeta').textContent = (actual.tipo === 'dossier' ? 'Nota del dossier' : 'Nota libre') + ' · creada el ' + c.toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }) + ' · editada ' + e.toLocaleString('es-CO', { weekday: 'long', hour: '2-digit', minute: '2-digit' }); }
   function guardar() {
     if (!actual) return;
-    var now = Date.now(), tx = $('edTxt').innerText.replace(/\n$/, '');
+    var now = Date.now(), html = $('edTxt').innerHTML, tx = aTexto(html);
     if (actual.tipo === 'dossier') {
-      try { var st = JSON.parse(localStorage.getItem(actual.key) || 'null'); if (st) { st.general = tx; st.generalMeta = st.generalMeta || { c: now }; st.generalMeta.e = now; st.updated = new Date().toISOString(); localStorage.setItem(actual.key, JSON.stringify(st)); } } catch (e) {}
-      actual.texto = tx; actual.editada = now;
+      try { var st = JSON.parse(localStorage.getItem(actual.key) || 'null'); if (st) { st.general = tx; st.generalHtml = html; st.generalMeta = st.generalMeta || { c: now }; st.generalMeta.e = now; st.updated = new Date().toISOString(); localStorage.setItem(actual.key, JSON.stringify(st)); } } catch (e) {}
+      actual.texto = tx; actual.html = html; actual.editada = now;
     } else {
-      actual.titulo = $('edTitulo').value.trim(); actual.texto = tx; actual.editada = now;
+      actual.titulo = $('edTitulo').value.trim(); actual.texto = tx; actual.html = html; actual.editada = now;
       if (!actual.titulo && !tx.trim()) return; // una nota vacía no se guarda
-      var copia = { id: actual.id, titulo: actual.titulo, texto: actual.texto, creada: actual.creada, editada: actual.editada };
+      var copia = { id: actual.id, titulo: actual.titulo, texto: actual.texto, html: actual.html, creada: actual.creada, editada: actual.editada };
       guardarLibre(copia);
     }
     meta();
@@ -242,12 +293,71 @@ button{font:inherit;color:inherit;cursor:pointer}
   function programar() { clearTimeout(tGuardar); tGuardar = setTimeout(guardar, 400); }
   $('edTxt').addEventListener('input', programar); $('edTitulo').addEventListener('input', programar);
   $('edTxt').addEventListener('paste', function (e) { e.preventDefault(); var t = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertText', false, t); });
-  function cerrar() { clearTimeout(tGuardar); guardar(); $('ed').classList.remove('ver'); actual = null; cargar(); }
+  function cerrar() { dictParar(); fbar.classList.remove('ver'); clearTimeout(tGuardar); guardar(); $('ed').classList.remove('ver'); actual = null; cargar(); }
   $('edVolver').addEventListener('click', cerrar);
   $('edBorrar').addEventListener('click', function () { if (!actual || actual.tipo !== 'libre') return; if (!confirm('¿Borrar esta nota? No se puede deshacer.')) return; var id = actual.id; actual = null; $('ed').classList.remove('ver'); borrarLibre(id).then(cargar); });
   $('edIr').addEventListener('click', function (e) { e.preventDefault(); if (!actual || !actual.ruta) return; guardar(); try { window.parent.location.hash = '#/dossier/' + encodeURIComponent(actual.ruta); } catch (er) {} });
   $('nueva').addEventListener('click', function () { var now = Date.now(); abrir({ id: 'n' + now.toString(36) + Math.random().toString(36).slice(2, 6), tipo: 'libre', titulo: '', texto: '', creada: now, editada: now }); });
-  $('contenido').addEventListener('click', function (e) { var b = e.target.closest('[data-id]'); if (!b) return; var n = TODAS.filter(function (x) { return x.id === b.dataset.id; })[0]; if (n) abrir(n); });
+  $('contenido').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-id]'); if (!b) return;
+    if (eligiendo) { b.classList.toggle('sel'); contarSel(); return; }
+    var n = TODAS.filter(function (x) { return x.id === b.dataset.id; })[0]; if (n) abrir(n);
+  });
+
+  // ---- Barra flotante de formato: aparece DEBAJO de lo seleccionado ----
+  var fbar = $('fbar'), ed = $('edTxt');
+  function rangoEnEditor() { var s = getSelection(); if (!s.rangeCount || s.isCollapsed) return null; var r = s.getRangeAt(0); return ed.contains(r.commonAncestorContainer) ? r : null; }
+  document.addEventListener('selectionchange', function () {
+    var r = rangoEnEditor(); if (!r) { fbar.classList.remove('ver'); return; }
+    var b = r.getBoundingClientRect(), w = fbar.offsetWidth || 420, x = Math.max(10, Math.min(innerWidth - w - 10, b.left + b.width / 2 - w / 2)), y = b.bottom + 10;
+    if (y + 50 > innerHeight) y = Math.max(10, b.top - 54);
+    fbar.style.left = x + 'px'; fbar.style.top = y + 'px'; fbar.classList.add('ver');
+  });
+  fbar.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  fbar.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; var c = b.dataset.cmd;
+    if (b.dataset.color) { document.execCommand('styleWithCSS', false, true); document.execCommand('hiliteColor', false, b.dataset.color); }
+    else if (c === 'titulo') { var blk = getSelection().anchorNode; while (blk && blk !== ed && !/^(H2|H3|DIV|P|LI)$/.test(blk.nodeName)) blk = blk.parentNode; document.execCommand('formatBlock', false, blk && blk.nodeName === 'H2' ? 'div' : 'h2'); }
+    else if (c === 'limpiar') { document.execCommand('removeFormat'); document.execCommand('styleWithCSS', false, true); document.execCommand('hiliteColor', false, 'transparent'); }
+    else if (c === 'imagen') { var t = getSelection().toString().replace(/\s+/g, ' ').trim().slice(0, 120); if (t) window.open('https://commons.wikimedia.org/w/index.php?search=' + encodeURIComponent(t) + '&title=Special:MediaSearch&type=image', '_blank', 'noopener'); return; }
+    else document.execCommand(c);
+    programar();
+  });
+  ed.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && /^[biu]$/i.test(e.key)) setTimeout(programar, 0); });
+
+  // ---- Dictado: hablas y se escribe donde está el cursor (dictado del navegador; el audio no se guarda) ----
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, dictando = false, dictEl = $('dict');
+  function dictParar() { dictando = false; $('edMic').classList.remove('on'); dictEl.classList.remove('ver'); try { rec && rec.stop(); } catch (e) {} }
+  $('edMic').addEventListener('click', function () {
+    if (!SR) { alert('Tu navegador no permite dictar. Prueba con Chrome o Edge.'); return; }
+    if (dictando) { dictParar(); return; }
+    if (!rangoEnEditor() && document.activeElement !== ed) { ed.focus(); var rg = document.createRange(); rg.selectNodeContents(ed); rg.collapse(false); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); }
+    rec = new SR(); rec.lang = navigator.language || 'es-CO'; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = function (e) {
+      var tmp = '';
+      for (var i = e.resultIndex; i < e.results.length; i++) { var r = e.results[i]; if (r.isFinal) { ed.focus(); var t = r[0].transcript.trim(); if (t) { document.execCommand('insertText', false, t.charAt(0).toUpperCase() + t.slice(1) + '. '); programar(); } } else tmp += r[0].transcript; }
+      dictEl.textContent = tmp ? '… ' + tmp : 'Te escucho…';
+    };
+    rec.onerror = function (e) { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { alert('Necesito permiso para usar el micrófono.'); dictParar(); } };
+    rec.onend = function () { if (dictando) { try { rec.start(); } catch (er) { dictParar(); } } };
+    try { rec.start(); dictando = true; $('edMic').classList.add('on'); dictEl.textContent = 'Te escucho…'; dictEl.classList.add('ver'); } catch (e) { alert('No pude encender el micrófono.'); }
+  });
+
+  // ---- Convertir en dossier: una o varias notas van al «Crear dossier» de la biblioteca ----
+  var eligiendo = false;
+  function contarSel() { var n = document.querySelectorAll('#contenido [data-id].sel').length; $('selN').textContent = n ? (n === 1 ? '1 nota elegida' : n + ' notas elegidas') : 'Elige las notas'; $('selSi').disabled = !n; }
+  function modoElegir(on) { eligiendo = on; document.body.classList.toggle('eligiendo', on); $('selbar').classList.toggle('ver', on); if (!on) document.querySelectorAll('#contenido .sel').forEach(function (x) { x.classList.remove('sel'); }); contarSel(); }
+  function convertir(notas) {
+    if (!notas.length) return;
+    var texto = notas.map(function (n) { return '### ' + (n.titulo || 'Nota') + ' (' + fecha(n.editada) + ')\n' + textoDe(n).trim(); }).join('\n\n');
+    var tema = notas.length === 1 ? (notas[0].titulo || '') : '';
+    try { sessionStorage.setItem('autodidacta-desde-notas', JSON.stringify({ tema: tema, texto: texto, n: notas.length })); } catch (e) {}
+    try { window.parent.location.hash = '#/home'; } catch (e) { location.href = 'index.html'; }
+  }
+  $('bConv').addEventListener('click', function () { modoElegir(!eligiendo); });
+  $('selNo').addEventListener('click', function () { modoElegir(false); });
+  $('selSi').addEventListener('click', function () { var ids = Array.prototype.map.call(document.querySelectorAll('#contenido [data-id].sel'), function (x) { return x.dataset.id; }); convertir(TODAS.filter(function (n) { return ids.indexOf(n.id) >= 0; })); });
+  $('edConv').addEventListener('click', function () { if (!actual) return; guardar(); if (!textoDe(actual).trim()) { alert('Escribe algo en la nota antes de convertirla.'); return; } convertir([actual]); });
 
   // ---- Barra superior, búsqueda y menú ----
   $('casa').addEventListener('click', function () { try { window.parent.location.hash = '#/home'; } catch (e) { location.href = 'index.html'; } });
@@ -266,10 +376,14 @@ button{font:inherit;color:inherit;cursor:pointer}
     if (b.dataset.hoja) AJ.hoja = b.dataset.hoja;
     ajGuardar(); pintarMenu(); pintar();
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if ($('ed').classList.contains('ver')) cerrar(); else $('menu').classList.remove('ver'); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if ($('ed').classList.contains('ver')) cerrar(); else if (eligiendo) modoElegir(false); else $('menu').classList.remove('ver'); } });
   addEventListener('pagehide', function () { if (actual) guardar(); });
   window.addEventListener('storage', function () { if (!actual) cargar(); });
-  cargar();
+  cargar().then(function () {
+    var id = null; try { id = sessionStorage.getItem('autodidacta-abrir-nota'); sessionStorage.removeItem('autodidacta-abrir-nota'); } catch (e) {}
+    if (!id) return;
+    var n = TODAS.concat(dossiers(true)).filter(function (x) { return x.id === id; })[0]; if (n) abrir(n);
+  });
 })();
 </script>
 </body>

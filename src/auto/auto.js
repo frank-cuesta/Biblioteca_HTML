@@ -146,7 +146,7 @@ function romanoN(r) { const V = { I: 1, V: 5, X: 10, L: 50, C: 100 }; r = r.toUp
 
 // Arma el HTML completo del dossier: el contenido de la IA + todas las herramientas de la plantilla.
 // Versión de la plantilla: al subirla, los dossiers guardados se «revisten» solos con las herramientas nuevas
-const TPLV = '27';
+const TPLV = '28';
 function revestir(html, mainNuevo) {
   const m = html.match(/<main class="page">\n?([\s\S]*?)\n?<\/main>/), k = html.match(/var KEY = '([^']+)'/); if (!m || !k) return null;
   const metas = html.match(/<meta name="(?:tipo|resumen|serie|gancho|generado|ejemplo)" content="[^"]*">/g) || [];
@@ -253,6 +253,7 @@ const EXT = { corto: [3, '350 a 500', 1, 2], medio: [5, '500 a 700', 2, 4], larg
 function armarPrompt(o) {
   const ext = EXT[o.extension] || EXT.medio, nombre = AJ.nombre || '';
   const bib = (o.bib || []).length ? `\n\nBIBLIOGRAFÍA DE REFERENCIA\nBasa el dossier principalmente en estos documentos que te comparto. Cítalos en APA cuando los uses y agrégalos a las referencias:\n` + o.bib.map((b, i) => `<<< DOCUMENTO ${i + 1}: ${b.nombre}${b.recortado ? ' (extracto)' : ''}\n${b.texto}\n>>>`).join('\n') : '';
+  const misNotas = (o.misNotas || '').trim() ? `\n\nMIS NOTAS (ideas, clases, entrevistas o reflexiones que tomé)\nConvierte estas notas en un dossier: ordénalas, explica a fondo los conceptos que aparecen, corrige lo que esté impreciso, complétalas con las teorías y autores que se relacionan con ellas y responde las preguntas que dejé abiertas.\n<<<\n${o.misNotas.trim()}\n>>>` : '';
   const notas = o.notas ? `\n\nCONTEXTO: MIS NOTAS DE UN DOSSIER ANTERIOR\nQuiero ampliar lo que ya leí. Estas son mis notas (resaltados, comentarios y respuestas). Úsalas para profundizar en lo que me interesó, resolver mis dudas y no repetir lo que ya está claro:\n<<<\n${o.notas}\n>>>` : '';
   const extra = (o.extra || '').trim() ? `\n\nINDICACIONES ADICIONALES (inclúyelas en el dossier):\n<<<\n${o.extra.trim()}\n>>>` : '';
   const pf = perfil() || {}, FORM = { colegio: 'estudiante de colegio', tecnico: 'formación técnica o tecnológica', pregrado: 'estudiante universitario de pregrado', profesional: 'profesional graduado', posgrado: 'formación de posgrado (especialización, maestría o doctorado)' };
@@ -262,7 +263,7 @@ function armarPrompt(o) {
 TEMA: ${o.tema}
 PROPÓSITO: lo quiero aprender ${PARA[o.para] || PARA.curiosidad}. ${PARA_FOCO[o.para] || PARA_FOCO.curiosidad}
 NIVEL: ${NIVEL[o.nivel] || NIVEL.algo}${quien}
-EXTENSIÓN: ${ext[0]} partes, de ${ext[1]} palabras cada una. Cada parte debe poder leerse en una sola sesión de estudio.${o.coleccion ? `\nCOLECCIÓN: ${o.coleccion}` : ''}${extra}${bib}${notas}
+EXTENSIÓN: ${ext[0]} partes, de ${ext[1]} palabras cada una. Cada parte debe poder leerse en una sola sesión de estudio.${o.coleccion ? `\nCOLECCIÓN: ${o.coleccion}` : ''}${extra}${misNotas}${bib}${notas}
 
 CÓMO ESCRIBIR
 - Explica cada concepto con profundidad y contexto, no lo resumas en una línea. Usa ejemplos concretos.
@@ -515,7 +516,7 @@ async function agregarBib(f) {
 }
 function crdAbrir(paso) {
   const p = perfil() || {};
-  CRD.o = Object.assign({ tema: '', para: p.para || 'curiosidad', nivel: p.nivel || 'algo', extension: p.tiempo === '15' ? 'corto' : p.tiempo === '45' || p.tiempo === '60' ? 'largo' : 'medio', coleccion: '', base: '' }, CRD.o.tema ? CRD.o : {});
+  CRD.o = Object.assign({ tema: '', para: p.para || 'curiosidad', nivel: p.nivel || 'algo', extension: p.tiempo === '15' ? 'corto' : p.tiempo === '45' || p.tiempo === '60' ? 'largo' : 'medio', coleccion: '', base: '' }, CRD.o.tema || CRD.o.misNotas ? CRD.o : {});
   if (!CRD.o.tema && !userDs(items).length && p.tema) CRD.o.tema = p.tema;
   CRD.o.extra = CRD.o.extra || ''; CRD.o.bib = CRD.o.bib || [];
   CRD.paso = paso || 1; crdRender(); $('crd').showModal();
@@ -534,6 +535,7 @@ function crdRender() {
       <div class="cr-bib">${(o.bib || []).map((b, i) => `<span class="cr-file"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 2.8h8l4 4v14.4H6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 2.8v4h4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span><b>${esc(b.nombre)}</b><small>${fmtNum(b.texto.length)} caracteres${b.recortado ? ' · se usará un extracto' : ''}</small></span><button type="button" data-bibx="${i}" aria-label="Quitar">✕</button></span>`).join('')}<button type="button" class="cr-add" id="crBibAdd">${CRD.leyendo ? 'Leyendo…' : '+ Agregar PDF o Word'}</button><input type="file" id="crBibFile" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden></div></div>
     <div class="cr-2"><label class="cr-f"><span>Colección <small>(opcional)</small><i class="cr-q" tabindex="0" data-tip="Agrupa los dossiers de un mismo tema, como los tomos de una serie. Si escribes una que ya existe, el dossier entra ahí y se lee en orden con los demás. Si la dejas vacía, la IA propone un nombre.">?</i></span><select id="crColSel"><option value="">La IA propone una</option>${cols.map(c => `<option value="${esc(c)}"${o.colSel === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}<option value="__nueva"${o.colSel === '__nueva' ? ' selected' : ''}>Nueva colección…</option></select>${o.colSel === '__nueva' ? `<input id="crCol" class="cr-colnew" type="text" maxlength="40" placeholder="Nombre de la nueva colección" value="${esc(o.colNew || '')}">` : ''}</label>
     <label class="cr-f"><span>Ampliar a partir de mis notas <small>(opcional)</small><i class="cr-q" tabindex="0" data-tip="Le pasa a la IA tus resaltados, comentarios y respuestas de un dossier que ya leíste. Así el nuevo profundiza en lo que te interesó y resuelve tus dudas, en lugar de repetir lo que ya sabes.">?</i></span><select id="crBase"><option value="">No, empezar de cero</option>${ds.filter(x => x.n && (x.n.hl || x.n.ans || x.n.gen)).map(x => `<option value="${esc(x.path)}"${o.base === x.path ? ' selected' : ''}>${esc(x.title)} · ${pl(x.n.hl + x.n.ans + (x.n.gen ? 1 : 0), 'nota', 'notas')}</option>`).join('')}</select></label></div>
+    ${o.misNotas ? `<p class="cr-help cr-misnotas">Incluye tus notas del bloc: <i>${esc(o.misNotas.slice(0, 140))}${o.misNotas.length > 140 ? '…' : ''}</i></p>` : ''}
     <div class="cr-foot"><p id="crHint">${o.tema.trim() ? 'Listo. Copia el prompt y pégalo en Claude, ChatGPT o la IA que prefieras.' : 'Escribe arriba el tema para continuar.'}</p><button type="button" class="btn pri cr-next" id="crCopy"${o.tema.trim() ? '' : ' disabled'}>Copiar prompt <span aria-hidden="true">→</span></button></div>`
   : `<p class="cr-help">Cuando tu IA termine, copia <b>toda</b> su respuesta y pégala aquí. La biblioteca arma el dossier con todas sus herramientas.</p>
     <textarea id="crPaste" placeholder="Pega aquí la respuesta completa de tu IA…" spellcheck="false"></textarea>
@@ -683,6 +685,13 @@ function abrirCrearDesdeRuta() {
   crdAbrir(1); toast('Tus notas de «' + it.title + '» ya están incluidas. Ajusta el tema si quieres.');
 }
 addEventListener('hashchange', abrirCrearDesdeRuta);
+// «Convertir en dossier» desde el bloc de notas: abre «Crear dossier» con las notas ya incluidas en el prompt
+function abrirCrearDesdeNotas() {
+  let d = null; try { d = JSON.parse(sessionStorage.getItem('autodidacta-desde-notas') || 'null'); sessionStorage.removeItem('autodidacta-desde-notas'); } catch (e) {}
+  if (!d || !d.texto) return;
+  CRD.o = { tema: d.tema || '', extra: '', base: '', bib: [], misNotas: d.texto };
+  crdAbrir(1); toast(d.n > 1 ? 'Tus ' + d.n + ' notas ya están incluidas en el prompt. Escribe o ajusta el tema.' : 'Tu nota ya está incluida en el prompt. Escribe o ajusta el tema.');
+}
 
 // ----- Insignias: el pasador de cada dossier usa el ícono de su colección -----
 function guardarInsignias() {
