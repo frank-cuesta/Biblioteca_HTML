@@ -194,3 +194,11 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - Frank considera que el dictado en vivo le da un gran valor agregado a la app y que el modelo Nano (≈313 MB) pesa menos que el de Whisper. Con eso, la base técnica de la fase 1 queda completa.
 - Grabar clases o entrevistas, separar hablantes (WeSpeaker) y transcribir audios largos quedan **pospuestos** hasta después del rediseño. El motor copiado en `voz/` ya trae lo necesario (`speaker.js`, `transcribe` por bloques), así que retomarlo no exige cambiar de modelo.
 - Siguiente paso: el rediseño por bocetos en imágenes.
+
+## 2026-12-19 — Competencia de bocetos del bloc: gana A (Estante), con elementos de C (Pluma)
+
+- Se presentaron tres propuestas completas en imágenes (en `docs/bocetos-bloc/`), todas con los mismos requisitos: el Cuaderno como columna vertebral, el Hilo como capa, la captura rápida sin bandeja, el dictado en vivo, los tipos de hoja, los estilos de lectura, la música y «Convertir en dossier».
+  - **A · Estante:** estante de cuadernos con llaveros en el lomo, cuaderno a doble página con hoja Cornell, recortes del dossier y «Encuadernar en dossier».
+  - **B · Telar:** dossier y cuaderno lado a lado, unidos por hilos visibles; mapa por partes y «Tejer un dossier».
+  - **C · Pluma:** el bloc abre escribiendo en la hoja de hoy, con un diario por cuaderno; hilos como etiquetas con «/», preguntas «?» que vuelven como repaso, «Destilar en dossier» y versión para celular.
+- **Veredicto de Frank: gana A (Estante).** Además, C tiene elementos que conviene unir a A. Frank traerá sus conclusiones finales, con las imágenes anotadas, para hacer el boceto final o implementar directamente.
