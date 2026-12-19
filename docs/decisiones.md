@@ -172,3 +172,12 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - Se quitó el código de Whisper (`voz-worker.js`, la ventana de descarga y los botones del administrador). El micrófono del bloc queda oculto hasta elegir el nuevo modelo. Al abrir la app, `arranque.js` borra la caché `transformers-cache` y `autodidacta-voz-v1`, para liberar lo que se haya descargado.
 - `worker.js` (el puente `/hf/` en Cloudflare) se mantiene, porque cualquier modelo de Hugging Face lo necesitará desde `*.workers.dev`. Habrá que ampliar su lista de rutas permitidas al nuevo modelo.
 - **Siguiente candidato:** el que usa Earshot (rjwittams/earshot), que es Cohere Transcribe 2 nano (Apache 2.0, español, en vivo, por WebGPU), con WeSpeaker para separar hablantes. Otras opciones evaluadas: Moonshine (español, liviano, pero con licencia comunitaria y sin hablantes), el reconocimiento local de Chrome y Edge (`processLocally`, que probablemente no exista en Opera) y Vosk (liviano, menos preciso). Frank va a probar Earshot en Opera antes de decidir.
+
+## 2026-12-19 — Dictado en vivo con el motor de Earshot
+
+- Frank probó Earshot (rjwittams/earshot) en Opera: transcribió su español bien y en vivo con Cohere Transcribe 2 Nano en la tarjeta gráfica (313 MB, cargado en 12,6 s). Decisión: **prueba 1 = Earshot nano**; si falla en la app, prueba 2 = Moonshine; si también falla, el dictado pasa a la fase 2.
+- Se copió el motor compilado de Earshot (Apache 2.0, con su LICENSE y un LEEME con el commit) en `src/voz/` → `voz/`: 18 módulos (~120 KB) y los assets (filtros mel, tokenizadores y `bench.wav` para la prueba del administrador). Solo se descargan al usar el dictado. ONNX Runtime Web 1.31.1 llega desde jsDelivr.
+- En el bloc: el primer clic en el micrófono abre la ventana de descarga (≈313 MB, una sola vez; el motor lo guarda en OPFS). Luego, al hablar, lo que se va oyendo aparece en gris donde está el cursor y se fija al terminar cada frase. El gris no se guarda en la nota. Con el modelo ya descargado, se prepara al abrir una nota.
+- El puente `/hf/` de `worker.js` ahora solo permite `rjwittams/cohere-transcribe-2-nano-onnx-q4`. El service worker no guarda `/hf/` (para no duplicar el modelo) y subió a `autodidacta-v2`.
+- Prueba en el navegador integrado (pestaña oculta), con el audio de ejemplo: descarga y preparación en ~45 s, y luego el texto apareció en vivo, frase por frase, mientras sonaba el audio.
+- Administrador: «Probar con un audio de ejemplo» y «Borrar el modelo descargado».
