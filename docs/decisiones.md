@@ -2,6 +2,14 @@
 
 Cada decisión con su fecha y su porqué. Lo más reciente arriba.
 
+## 2026-12-19 · Bloc completo de una vez (bocetos 2 a 5 + Wikimedia, en `pruebas`)
+- Frank pidió ver todo implementado junto para detectar errores y pedir rediseños con imágenes.
+- **Editor:** formato con `execCommand` (negrita, cursiva, subrayado, título, listas, 6 colores de resaltado, quitar formato) en una barra flotante que aparece **debajo** de la selección; se guarda `html` + `texto` (el texto plano sirve para buscar, para las vistas y para el panel del dossier). En el dossier: `state.generalHtml` (si el texto se edita en el panel del dossier, se pierde el formato: `generalHtml = null`).
+- **Dictado** (Web Speech API, idioma del navegador, no guarda audio) en el editor del bloc y en «Notas generales» del dossier.
+- **Convertir en dossier:** botón en el bloc (elegir una o varias notas) y en el editor; guarda `sessionStorage['autodidacta-desde-notas']` y abre «Crear dossier» en la biblioteca con las notas dentro del prompt (sección «MIS NOTAS», `o.misNotas` en `armarPrompt`).
+- **Buscar imagen:** botón «Imagen» en la barra flotante del bloc y en la barra de selección del dossier → Wikimedia Commons (búsqueda de imágenes).
+- **Panel «Mis notas»:** 520 px; arriba solo «Copiar para Claude» (los demás botones siguen en el código, ocultos); «Notas generales» con dictar y «Abrir en tu bloc» (abre esa nota en el editor del bloc).
+
 ## 2026-12-19 · Boceto 2: bloc de notas (en `pruebas`)
 - `#/notas` carga `notas.html` (de `src/notas/notas.html`) dentro del marco: la música y el pomodoro siguen.
 - Lista agrupada por fechas (esta semana, este mes, por mes) con logo de la colección para las notas de dossier; cuadrícula tipo hoja; botón flotante para nota libre; tres puntos con modo claro/oscuro (comparte `dossier-modo`), vista y estilo de hoja (rayas, cuadriculada, Cornell, en blanco: uno general, en `autodidacta-notas-ajustes-v1`); búsqueda.
