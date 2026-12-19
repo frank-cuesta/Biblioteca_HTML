@@ -931,13 +931,14 @@ state.tiempo = state.tiempo || { total: 0, dias: {} };
 state.tiempo.total += dt; var k = dKey(now); state.tiempo.dias[k] = (state.tiempo.dias[k] || 0) + dt; state.tiempo.ultimo = now; dirty = true;
 }, 5000);
 // ===== Pomodoro (beta): ventana tipo Focus To-Do, tonos suaves, sesiones guardadas en el documento =====
-var PMK = 'pomodoro-ajustes-v1', PMR = 'pomodoro-run-' + KEY;
+var PMK = 'pomodoro-ajustes-v1', PMR = 'autodidacta-pomodoro-run'; // un solo pomodoro para toda la app (el marco lo muestra fuera del dossier)
 var PM = (function () { var d = { dur: 30, desc: 5, autoNext: false, autoDesc: false, sinDesc: false, vol: 70, tonoT: 'campanita', tonoD: 'cuenco', modo: 'cuenta', fondo: 'bosque' }; try { var s = JSON.parse(localStorage.getItem(PMK) || '{}'); for (var k in s) d[k] = s[k]; } catch (err) {} return d; })();
 function pmSave() { try { localStorage.setItem(PMK, JSON.stringify(PM)); } catch (err) {} }
 var RUN = null; // { fase: 'foco'|'descanso', modo: 'cuenta'|'libre', t0, dur, bmIni }
 var NEXT = 'foco'; // qué arranca el botón cuando no hay nada corriendo
-try { RUN = JSON.parse(localStorage.getItem(PMR) || 'null'); } catch (err) {}
-function runSave() { try { if (RUN) localStorage.setItem(PMR, JSON.stringify(RUN)); else localStorage.removeItem(PMR); } catch (err) {} }
+function runLeer() { var r = null; try { r = JSON.parse(localStorage.getItem(PMR) || 'null'); } catch (err) {} return r && r.cerrado ? null : r; } // si se cerró la pestaña, espera a que la persona decida en el marco
+RUN = runLeer();
+function runSave() { try { if (RUN) { var prev = null; try { prev = JSON.parse(localStorage.getItem(PMR) || 'null'); } catch (e2) {} if (prev && prev.cerrado && prev.t0 === RUN.t0) RUN.cerrado = prev.cerrado; if (!RUN.ruta) RUN.ruta = window.__RUTA || ''; if (!RUN.titulo) RUN.titulo = (document.querySelector('header.cover h1') || {}).textContent || document.title; localStorage.setItem(PMR, JSON.stringify(RUN)); } else localStorage.removeItem(PMR); } catch (err) {} }
 var SVGI = {
   tomate: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8.5c-6.6 0-11 4.3-11 10 0 5.6 4.7 9.5 11 9.5s11-3.9 11-9.5c0-5.7-4.4-10-11-10z" fill="#b4533c"/><path d="M9.5 15c1.2-2.2 3.2-3.4 5.4-3.7" stroke="#e7a184" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".8"/><path d="M16 9.5c-1.3-1.9-3.8-2.6-6-1.8 2 .6 3.1 1.6 3.7 2.8M16 9.5c1.3-1.9 3.8-2.6 6-1.8-2 .6-3.1 1.6-3.7 2.8M16 9.5V4.5" stroke="#6b7a3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>',
@@ -1129,13 +1130,14 @@ function act() {
 document.addEventListener('visibilitychange', function () { if (!document.hidden) act(); else if (RUN) runSave(); });
 function start(fase, zen, min) {
   var desc = fase === 'descanso';
-  RUN = { fase: desc ? 'descanso' : 'foco', modo: desc ? 'cuenta' : PM.modo, t0: Date.now(), dur: (desc ? (min || PM.desc) : PM.dur) * 60000, bmIni: desc ? null : bmNow() };
+  RUN = { fase: desc ? 'descanso' : 'foco', modo: desc ? 'cuenta' : PM.modo, t0: Date.now(), dur: (desc ? (min || PM.desc) : PM.dur) * 60000, bmIni: desc ? null : bmNow(), k: KEY, ruta: window.__RUTA || '' };
   if (desc && zen) { RUN.zen = true; if (zenPrueba()) RUN.dur = 30000; }
   NEXT = 'foco'; runSave(); loop();
 }
 function finish(complete) {
   var r = RUN; if (!r) return;
-  var fin = complete && r.modo === 'cuenta' ? r.t0 + r.dur : Date.now();
+  var fin = r.fin ? r.fin : (complete && r.modo === 'cuenta' ? r.t0 + r.dur : Date.now());
+  if (r.k && r.k !== KEY) r.bmIni = null; // empezó en otro dossier: el avance del pasador no aplica aquí
   RUN = null; runSave();
   if (r.fase === 'foco') {
     tone(PM.tonoT);
@@ -1272,8 +1274,20 @@ $('pmGo').addEventListener('click', function () { if (RUN) finish(false); else s
 document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if (sum.classList.contains('open')) { sum.classList.remove('open'); return; } if (dlg.classList.contains('open')) { closeDlg(); return; } if (ov.classList.contains('open')) closeOv(); });
 uLoad().then(function () { if (ov.classList.contains('open')) paintBg(); });
 // Si había una sesión corriendo al recargar, sigue; si terminó mientras estaba cerrado, se cierra en su punto exacto
-if (RUN) { if (RUN.modo === 'cuenta' && Date.now() - RUN.t0 >= RUN.dur) setTimeout(function () { finish(true); }, 600); }
+if (RUN) { if (RUN.fin) setTimeout(function () { finish(false); }, 600); else if (RUN.modo === 'cuenta' && Date.now() - RUN.t0 >= RUN.dur) setTimeout(function () { finish(true); }, 600); }
 loop();
+// Pomodoros que se dieron por terminados fuera de este dossier (desde el marco): se guardan aquí al abrirlo
+function pmPendientes() {
+  var L = []; try { L = JSON.parse(localStorage.getItem('autodidacta-pomodoro-pendientes') || '[]') || []; } catch (err) {}
+  var mios = L.filter(function (r) { return r.k === KEY || r.ruta === window.__RUTA; }); if (!mios.length || RUN) return;
+  try { localStorage.setItem('autodidacta-pomodoro-pendientes', JSON.stringify(L.filter(function (r) { return mios.indexOf(r) < 0; }))); } catch (err) {}
+  mios.forEach(function (r) { if (r.fase !== 'foco') return; RUN = r; finish(false); });
+}
+setTimeout(pmPendientes, 900);
+// El marco avisa cuando la persona decidió qué hacer con un pomodoro que quedó abierto al cerrar la pestaña
+window.__pomoSync = function () { RUN = runLeer(); if (RUN && RUN.fin) finish(false); else if (RUN && RUN.modo === 'cuenta' && Date.now() - RUN.t0 >= RUN.dur) finish(true); else loop(); };
+window.addEventListener('storage', function (e) { if (e.key === PMR) { RUN = runLeer(); loop(); } });
+try { if (sessionStorage.getItem('autodidacta-abrir-pomodoro')) { sessionStorage.removeItem('autodidacta-abrir-pomodoro'); setTimeout(openOv, 450); } } catch (err) {}
 /*__DESCANSO__*/
 
 // ===== Audiolibro (beta): narración con voces del sistema, frase por frase, resaltando lo que se lee =====

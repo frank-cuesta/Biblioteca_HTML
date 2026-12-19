@@ -30,8 +30,9 @@ var zsub = document.createElement('div'); zsub.className = 'zn-sub'; ov.querySel
 var zalt = document.createElement('button'); zalt.type = 'button'; zalt.className = 'zn-alt'; zalt.innerHTML = '⏱ Poner un tiempo'; $('pmGo').insertAdjacentElement('afterend', zalt);
 var zbtns = document.createElement('div'); zbtns.className = 'zn-btns'; $('pmGo').parentNode.insertBefore(zbtns, $('pmGo')); zbtns.appendChild($('pmGo')); zbtns.appendChild(zalt);
 var zacts = document.createElement('div'); zacts.className = 'zn-acts';
-zacts.innerHTML = [['respirar', 'aire', 'Respirar'], ['flash', 'cartas', 'Cartas'], ['gato', 'gato', 'Gato'], ['escuchar', 'oir', 'Solo escuchar'], ['todas', 'mas', 'Ver todas']].map(function (a) {
-  var ok = a[0] === 'respirar' || a[0] === 'flash' || a[0] === 'escuchar' || a[0] === 'todas';
+ZSV.fondo = ZSV.fondo || SVGI.fondo;
+zacts.innerHTML = [['respirar', 'aire', 'Respirar'], ['flash', 'cartas', 'Cartas'], ['gato', 'gato', 'Gato'], ['escuchar', 'oir', 'Solo escuchar'], ['fondo', 'fondo', 'Fondo'], ['todas', 'mas', 'Ver todas']].map(function (a) {
+  var ok = a[0] !== 'gato';
   return '<button type="button" class="zn-a' + (ok ? '' : ' pronto') + '" data-z="' + a[0] + '"><span>' + ZSV[a[1]] + '</span>' + a[2] + (ok ? '' : '<em>pronto</em>') + '</button>';
 }).join('');
 ov.querySelector('.pm-modes').insertAdjacentElement('afterend', zacts);
@@ -158,6 +159,7 @@ function zenAccion(z, b) {
   if (b && b.classList.contains('pronto')) { toast('Llega muy pronto.'); return; }
   zside.classList.remove('ver'); ov.classList.remove('zen-side');
   if (z === 'flash') { if (window.__cartas) window.__cartas.abrir(b); return; }
+  if (z === 'fondo') { openFondo(); return; }
   if (z === 'respirar') zenRespirar();
   else if (z === 'escuchar') zenInmersa('escuchar');
   else if (z === 'volver') zenEnfocar();

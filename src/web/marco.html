@@ -30,12 +30,42 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
 .sec p { margin: 0 0 28px; font-style: italic; color: #5c554b; }
 .sec button { font: 600 15px/1 system-ui, sans-serif; padding: 13px 22px; border-radius: 999px; border: 1px solid #1f1d1a; background: transparent; color: inherit; cursor: pointer; }
 .sec button:hover { background: #1f1d1a; color: #f7f4ee; }
+
+/* Pomodoro fuera del dossier: indicador pequeño siempre visible */
+#pomoPill { position: fixed; left: 50%; bottom: 18px; z-index: 6; transform: translateX(-50%) translateY(12px); opacity: 0; pointer-events: none;
+  display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px 9px 10px; border-radius: 999px; border: 0; cursor: pointer;
+  background: rgba(31,29,26,.92); color: #f4efe6; box-shadow: 0 10px 30px rgba(0,0,0,.28); font: 500 14px/1 system-ui, sans-serif;
+  transition: opacity .3s ease, transform .3s ease; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+#pomoPill.ver { opacity: 1; transform: translateX(-50%); pointer-events: auto; }
+#pomoPill .pp-ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #b4533c; }
+#pomoPill.rest .pp-ic { background: #4f7a5a; }
+#pomoPill .pp-ic svg { width: 15px; height: 15px; }
+#pomoPill .pp-f { opacity: .75; }
+#pomoPill b { font: 600 15px/1 Lora, Georgia, serif; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+#pomoPill.fin { animation: ppLate 1.4s ease-in-out infinite; }
+#pomoPill.fin b { display: none; }
+@keyframes ppLate { 0%, 100% { box-shadow: 0 10px 30px rgba(0,0,0,.28), 0 0 0 0 rgba(180,83,60,.55); } 50% { box-shadow: 0 10px 30px rgba(0,0,0,.28), 0 0 0 10px rgba(180,83,60,0); } }
+/* Aviso al volver con un pomodoro que quedó abierto */
+#pomoAviso { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; padding: 24px; background: rgba(20,18,16,.55); }
+#pomoAviso[hidden] { display: none; }
+#pomoAviso .pa { max-width: 440px; width: 100%; background: #f7f4ee; color: #1f1d1a; border-radius: 18px; padding: 30px 28px 24px; box-shadow: 0 30px 80px rgba(0,0,0,.35); text-align: center; font: 17px/1.55 Lora, Georgia, serif; }
+#pomoAviso .pa-ic { width: 54px; height: 54px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; background: #b4533c; }
+#pomoAviso .pa-ic svg { width: 28px; height: 28px; }
+#pomoAviso h2 { margin: 0 0 8px; font-size: 24px; line-height: 1.2; }
+#pomoAviso p { margin: 0 0 22px; color: #5c554b; }
+#pomoAviso .pa-b { display: flex; flex-direction: column; gap: 10px; }
+#pomoAviso button { font: 600 15px/1 system-ui, sans-serif; padding: 14px 18px; border-radius: 999px; cursor: pointer; border: 1px solid #1f1d1a; background: transparent; color: #1f1d1a; }
+#pomoAviso button.pri { background: #1f1d1a; color: #f7f4ee; }
+.sec .sec-acc { margin-right: 10px; background: #1f1d1a; color: #f7f4ee; }
+.sec .sec-acc[hidden] { display: none; }
 </style>
 </head>
 <body>
 <iframe id="vista" title="Biblioteca" allow="autoplay; clipboard-read; clipboard-write; microphone; fullscreen" allowfullscreen></iframe>
 <div id="telon" aria-hidden="true"></div>
-<section class="sec" id="sec" hidden aria-live="polite"><div class="caja"><p class="eti" id="secEti"></p><h1 id="secTit"></h1><p id="secTxt"></p><button type="button" id="secVolver">Volver a la biblioteca</button></div></section>
+<button type="button" id="pomoPill" aria-live="polite"><span class="pp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 9.5v4.3l2.6 1.6M9.5 3h5M12 3v3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span><span class="pp-f"></span><b class="pp-t"></b></button>
+<div id="pomoAviso" hidden role="dialog" aria-modal="true" aria-labelledby="paTit"><div class="pa"><div class="pa-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 9.5v4.3l2.6 1.6M9.5 3h5M12 3v3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div><h2 id="paTit">Tu pomodoro quedó abierto</h2><p id="paTxt"></p><div class="pa-b"><button type="button" class="pri" id="paSeguir">Continuar pomodoro</button><button type="button" id="paTerminar">Darlo por terminado</button></div></div></div>
+<section class="sec" id="sec" hidden aria-live="polite"><div class="caja"><p class="eti" id="secEti"></p><h1 id="secTit"></h1><p id="secTxt"></p><button type="button" class="sec-acc" id="secAccion" hidden></button><button type="button" id="secVolver">Volver a la biblioteca</button></div></section>
 <script>
 (function () {
   var vista = document.getElementById('vista'), sec = document.getElementById('sec');
@@ -65,6 +95,13 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
   }
   function mostrarSeccion(id) {
     var d = SECCIONES[id]; if (!d) return;
+    var acc = document.getElementById('secAccion'); acc.hidden = true; acc.onclick = null;
+    var r = null; try { r = JSON.parse(localStorage.getItem('autodidacta-pomodoro-run') || 'null'); } catch (e) {}
+    if (id === 'cafeteria' && r && !r.cerrado && !r.fin) {
+      d = { eti: 'Pomodoro en curso', tit: 'Cafetería', txt: 'La cafetería abre cuando termines tu pomodoro: no es tiempo de enfoque ni de descanso.' };
+      acc.textContent = 'Terminar pomodoro y entrar'; acc.hidden = false;
+      acc.onclick = function () { var r2 = window.__pomoMarco.leer(); if (r2) window.__pomoMarco.terminar(r2); mostrarSeccion('cafeteria'); };
+    }
     document.getElementById('secEti').textContent = d.eti;
     document.getElementById('secTit').textContent = d.tit;
     document.getElementById('secTxt').textContent = d.txt;
@@ -154,6 +191,70 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
   setInterval(function () { if (!sec.hidden) return; try { var t = vista.contentDocument.title; if (t && t !== document.title) document.title = t; } catch (e) {} }, 1000);
   addEventListener('hashchange', ir);
   document.getElementById('secVolver').addEventListener('click', function () { location.hash = '#/home'; });
+
+  // ===== Pomodoro global: uno solo para toda la app; el dossier lo maneja y el marco lo muestra en las demás secciones =====
+  var PMR = 'autodidacta-pomodoro-run', PEND = 'autodidacta-pomodoro-pendientes';
+  var pill = document.getElementById('pomoPill'), aviso = document.getElementById('pomoAviso'), avisado = null;
+  function pLeer() { try { return JSON.parse(localStorage.getItem(PMR) || 'null'); } catch (e) { return null; } }
+  function pGuardar(r) { try { if (r) localStorage.setItem(PMR, JSON.stringify(r)); else localStorage.removeItem(PMR); } catch (e) {} }
+  function mmss(ms) { ms = Math.max(0, ms); var t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, x = t % 60; return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (x < 10 ? '0' : '') + x; }
+  function activo(r) { return !!r && !r.cerrado && !r.fin; }
+  function vencido(r, ahora) { return r.modo === 'cuenta' && (ahora || Date.now()) - r.t0 >= r.dur; }
+  function enDossier() { return /^#\/dossier\//.test(location.hash); }
+  function rutaAdentro() { try { return vista.contentWindow.__RUTA || ''; } catch (e) { return ''; } }
+  function sincAdentro() { try { if (vista.contentWindow.__pomoSync) vista.contentWindow.__pomoSync(); } catch (e) {} }
+  // Termina el pomodoro desde el marco: si su dossier está abierto lo cierra ahí (con su resumen); si no, queda pendiente para cuando se abra
+  function terminarFuera(r, fin) {
+    delete r.cerrado; r.fin = fin || Date.now();
+    if (r.ruta && rutaAdentro() === r.ruta) { pGuardar(r); sincAdentro(); return; }
+    pGuardar(null);
+    if (r.fase === 'foco') { var L = []; try { L = JSON.parse(localStorage.getItem(PEND) || '[]') || []; } catch (e) {} L.push(r); try { localStorage.setItem(PEND, JSON.stringify(L)); } catch (e) {} }
+    sincAdentro();
+  }
+  function campana(desc) {
+    try {
+      var ctx = (window.__MUS && window.__MUS.ctx) || (window.__ctxCampana = window.__ctxCampana || new (window.AudioContext || window.webkitAudioContext)());
+      if (ctx.state === 'suspended') ctx.resume();
+      var t = ctx.currentTime, notas = desc ? [523.25, 392] : [659.25, 880, 1318.5];
+      notas.forEach(function (f, i) { var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t + i * .18); g.gain.linearRampToValueAtTime(.22, t + i * .18 + .02); g.gain.exponentialRampToValueAtTime(.0008, t + i * .18 + 1.6); o.connect(g); g.connect(ctx.destination); o.start(t + i * .18); o.stop(t + i * .18 + 1.7); });
+    } catch (e) {}
+  }
+  function pintarPill() {
+    var r = pLeer(), sec = /^#\/(notas|cafeteria)\b/.test(location.hash);
+    if (!activo(r) || (enDossier() && !sec) || !aviso.hidden) { pill.classList.remove('ver'); return; }
+    var ahora = Date.now(), rest = r.fase === 'descanso', fin = vencido(r, ahora);
+    pill.classList.add('ver'); pill.classList.toggle('rest', rest); pill.classList.toggle('fin', fin);
+    pill.querySelector('.pp-f').textContent = fin ? (rest ? 'Terminó tu descanso · volver a leer' : 'Terminó tu enfoque · ir a descansar') : (rest ? 'Descanso' : (r.modo === 'cuenta' ? 'Enfoque' : 'Enfoque libre'));
+    pill.querySelector('.pp-t').textContent = r.modo === 'cuenta' ? mmss(r.dur - (ahora - r.t0)) : mmss(ahora - r.t0);
+    pill.title = (r.titulo ? r.titulo + ' · ' : '') + 'Volver al pomodoro';
+    if (fin && avisado !== r.t0) { avisado = r.t0; campana(rest); }
+  }
+  pill.addEventListener('click', function () {
+    var r = pLeer(); if (!r) return;
+    try { sessionStorage.setItem('autodidacta-abrir-pomodoro', '1'); } catch (e) {}
+    if (r.ruta) location.hash = '#/dossier/' + encodeURIComponent(r.ruta); else location.hash = '#/home';
+  });
+  setInterval(pintarPill, 500);
+  // Al cerrar o recargar: se anota cuándo se fue, para preguntar al volver
+  addEventListener('pagehide', function () { var r = pLeer(); if (activo(r) && !vencido(r)) { r.cerrado = Date.now(); pGuardar(r); } });
+  addEventListener('beforeunload', function (e) { var r = pLeer(); if (activo(r) && !vencido(r)) { e.preventDefault(); e.returnValue = ''; } });
+  // Al volver: «Saliste cuando el pomodoro iba en X»
+  function revisarCierre() {
+    var r = pLeer(); if (!r || !r.cerrado) return;
+    if (vencido(r, r.cerrado)) { delete r.cerrado; pGuardar(r); sincAdentro(); return; }
+    var el = r.cerrado - r.t0, fase = r.fase === 'descanso' ? 'tu descanso' : 'tu enfoque';
+    document.getElementById('paTxt').innerHTML = 'Saliste cuando ' + fase + ' iba en <b>' + mmss(el) + '</b>' + (r.modo === 'cuenta' ? ' de ' + mmss(r.dur) : '') + (r.titulo ? ', leyendo <i>' + r.titulo.replace(/</g, '&lt;') + '</i>' : '') + '. ¿Lo retomas donde quedó o lo das por terminado?';
+    aviso.hidden = false; document.getElementById('paSeguir').focus();
+  }
+  document.getElementById('paSeguir').addEventListener('click', function () {
+    var r = pLeer(); aviso.hidden = true; if (!r || !r.cerrado) return;
+    var pausa = Date.now() - r.cerrado; r.t0 += pausa; if (r.last) r.last += pausa; delete r.cerrado; pGuardar(r); sincAdentro();
+  });
+  document.getElementById('paTerminar').addEventListener('click', function () {
+    var r = pLeer(); aviso.hidden = true; if (!r || !r.cerrado) return; terminarFuera(r, r.cerrado);
+  });
+  revisarCierre();
+  window.__pomoMarco = { leer: pLeer, guardar: pGuardar, terminar: terminarFuera, revisar: revisarCierre };
   window.__marco = { ir: function (r) { location.hash = r; } };
 })();
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
