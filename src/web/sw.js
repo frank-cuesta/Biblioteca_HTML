@@ -2,7 +2,7 @@
    - La página (index.html) se pide primero a internet, para que siempre llegue la versión nueva;
      sin conexión se usa la guardada.
    - Lo demás (música, imágenes, fondos) sale al instante de lo guardado y se actualiza por detrás. */
-const CACHE = 'autodidacta-v1';
+const CACHE = 'autodidacta-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
@@ -12,6 +12,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin || req.headers.has('range')) return;
+  if (url.pathname.startsWith('/hf/')) return; // el modelo de voz lo guarda el propio motor (OPFS); no duplicarlo aquí
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(res => {
       if (res.ok) { const c = res.clone(); caches.open(CACHE).then(ca => ca.put(new Request(url.pathname), c)); }
