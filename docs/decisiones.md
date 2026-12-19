@@ -2,6 +2,11 @@
 
 Cada decisión con su fecha y su porqué. Lo más reciente arriba.
 
+## 2026-12-19 · Telón y entrega 3: pomodoro global (en `pruebas`)
+- **Telón** en vez de View Transitions: el dossier se arma después de cargar (IndexedDB + document.write), así que View Transitions tomaría la foto de la página vacía; además no es seguro dentro del iframe. El telón mantiene la portada desplegada (al abrir) o el color del círculo (al volver) hasta que la página nueva avisa que se dibujó; desvanecido de 0,32 s. View Transitions queda para la fase 2, cuando el dossier se dibuje en la misma página.
+- **Pomodoro global:** uno solo para toda la app; sigue al saltar entre dossiers y en el home; indicador abajo al centro (terracota en enfoque, verde en descanso) con campana al terminar; aviso al volver tras cerrar o recargar la pestaña; la cafetería se cierra con pomodoro activo (en foco o en descanso) con botón «Terminar pomodoro y entrar». La sesión se guarda en el dossier donde termina.
+- Botón **Fondo** en la barra del modo descanso.
+
 ## 2026-12-18 · Base, entrega 2 de 3: marco con secciones (en `pruebas`)
 - `index.html` = marco con iframe y direcciones por hash; `app.html` = la biblioteca. La música vive en el marco: no se corta al pasar del home al dossier, entre dossiers o a Notas/Cafetería (si la pista cambia, hay fundido).
 - Notas y Cafetería existen como secciones «Próximamente», con botones en el administrador («Secciones nuevas»).
