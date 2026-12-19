@@ -16,6 +16,9 @@ window.__autodidactaMarco = true;
 <style>
 html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
 #vista { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: transparent; }
+#telon { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: #f7f4ee; }
+#telon.puesto { opacity: 1; pointer-events: auto; }
+#telon.sale { transition: opacity .32s ease; }
 .sec { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 24px; background: #f7f4ee; color: #1f1d1a;
   font: 18px/1.6 Lora, Georgia, 'Times New Roman', serif; opacity: 0; transition: opacity .35s ease; }
 .sec.ver { opacity: 1; pointer-events: auto; }
@@ -31,6 +34,7 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
 </head>
 <body>
 <iframe id="vista" title="Biblioteca" allow="autoplay; clipboard-read; clipboard-write; microphone; fullscreen" allowfullscreen></iframe>
+<div id="telon" aria-hidden="true"></div>
 <section class="sec" id="sec" hidden aria-live="polite"><div class="caja"><p class="eti" id="secEti"></p><h1 id="secTit"></h1><p id="secTxt"></p><button type="button" id="secVolver">Volver a la biblioteca</button></div></section>
 <script>
 (function () {
@@ -97,19 +101,54 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
       return c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c) ? c : null;
     } catch (e) { return null; }
   }
+  // Copia visual de un elemento de la página de adentro, con sus estilos ya calculados
+  function foto(el, w) {
+    var c = el.cloneNode(false);
+    if (el.nodeType === 1) {
+      var cs = w.getComputedStyle(el), t = '';
+      for (var i = 0; i < cs.length; i++) { var k = cs[i]; if (k.indexOf('transition') === 0 || k.indexOf('animation') === 0) continue; t += k + ':' + cs.getPropertyValue(k) + ';'; }
+      c.removeAttribute('class'); c.removeAttribute('id'); c.style.cssText = t;
+      for (var n = el.firstChild; n; n = n.nextSibling) c.appendChild(n.nodeType === 1 ? foto(n, w) : n.cloneNode(true));
+    }
+    return c;
+  }
   function pintar(c) { if (c) { document.documentElement.style.background = c; document.body.style.background = c; } }
+  // Telón: al salir de una página se cubre la pantalla con el color que se veía, y se levanta cuando la nueva avisa que ya se dibujó
+  var telon = document.getElementById('telon'), tTelon = 0, QUIETO = matchMedia('(prefers-reduced-motion: reduce)');
+  function ponerTelon(c) {
+    if (c) telon.style.background = c;
+    telon.classList.remove('sale'); telon.classList.add('puesto');
+    clearTimeout(tTelon); tTelon = setTimeout(quitarTelon, 3000); // por si la página nueva nunca avisa
+  }
+  function quitarTelon() {
+    clearTimeout(tTelon); if (!telon.classList.contains('puesto')) return;
+    if (!QUIETO.matches) telon.classList.add('sale');
+    telon.classList.remove('puesto');
+    setTimeout(function () { if (!telon.classList.contains('puesto')) telon.textContent = ''; }, 400);
+  }
+  window.__telonListo = function () { requestAnimationFrame(function () { requestAnimationFrame(quitarTelon); }); };
   vista.addEventListener('load', function () {
     try {
       var w = vista.contentWindow, doc = vista.contentDocument;
       pintar(colorDe(doc));
-      w.addEventListener('pagehide', function () { pintar(colorDe(doc)); });
-      w.addEventListener('beforeunload', function () { pintar(colorDe(doc)); });
+      // solo al irse de verdad (beforeunload): el dossier se arma con document.write y eso dispara pagehide sin cambiar de página
+      var alSalir = function () {
+        var c = null;
+        try { var f = JSON.parse(localStorage.getItem('biblioteca-regreso') || 'null'); if (f && Date.now() - f.t < 3000 && f.color) c = f.color; } catch (e) {} // volver al home: el color del círculo que cubre el dossier
+        // abrir un dossier: la hoja que se desplegó (con el título) se queda en el telón hasta que el dossier se dibuja
+        telon.textContent = '';
+        var hoja = doc.querySelector('.sheet');
+        if (!c && hoja) { try { telon.appendChild(foto(hoja, doc.defaultView)); c = doc.defaultView.getComputedStyle(hoja).backgroundColor; } catch (e) {} }
+        c = c || colorDe(doc); pintar(c); ponerTelon(c);
+      };
+      w.addEventListener('beforeunload', alSalir);
     } catch (e) {}
     var r = rutaDe(vista.contentWindow);
     var enSeccion = /^#\/(notas|cafeteria)\b/.test(location.hash);
     if (r && !enSeccion && location.hash !== r) history.replaceState(null, '', location.pathname + r);
     try { if (!enSeccion) document.title = vista.contentDocument.title || 'Biblioteca'; } catch (e) {}
     try { vista.contentWindow.focus(); } catch (e) {}
+    clearTimeout(tTelon); tTelon = setTimeout(quitarTelon, 1500);
   });
   // El título de adentro cambia con las vistas de la biblioteca: se copia al marco
   setInterval(function () { if (!sec.hidden) return; try { var t = vista.contentDocument.title; if (t && t !== document.title) document.title = t; } catch (e) {} }, 1000);

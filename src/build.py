@@ -54,6 +54,7 @@ if (MUS.__adoptada && MUS.on) setTimeout(async () => {
 }, 0);
 """
 t = _compartir(t, None)
+_i = t.rindex('</body>'); t = t[:_i] + open(S + '/web/listo.html').read() + t[_i:]
 _ad = '// Al entrar al dossier la música suena sola'
 assert t.count(_ad) == 1
 t = t.replace(_ad, (_ADOPTAR % 'musFuente()') + _ad)
@@ -91,6 +92,7 @@ rep(_ol, """  let lofiAB = await new Promise(ok => { idb().then(db => { const q 
     try {
       const bytes = new Uint8Array(lofiAB);""")
 h = _compartir(h, None)
+_i = h.rindex('</body>'); h = h[:_i] + open(S + '/web/listo.html').read() + h[_i:]
 rep("if (REG && REG.mus && REG.mus.on) setTimeout(", (_ADOPTAR % 'musCfg().fuente') + "if (REG && REG.mus && REG.mus.on) setTimeout(")
 for _f in ['sw.js', 'Abrir en local.bat', 'servidor-local.ps1']:
     open(DEST + '/' + _f, 'wb').write(open(S + '/web/' + _f, 'rb').read())

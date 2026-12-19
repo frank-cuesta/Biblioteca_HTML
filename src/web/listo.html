@@ -1,0 +1,5 @@
+<script>
+/* Avisa al marco que esta página ya se dibujó (levanta el telón de la transición) */
+(function () { function listo() { try { if (window.parent !== window && window.parent.__telonListo) window.parent.__telonListo(); } catch (e) {} }
+  if (document.readyState === 'complete') listo(); else addEventListener('load', listo); addEventListener('pageshow', function (e) { if (e.persisted) listo(); }); })();
+</script>
