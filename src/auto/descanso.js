@@ -196,7 +196,7 @@ function zenInvita() {
   var card = sum.querySelector('.pm-card'); if (!card || card.querySelector('.zi')) return;
   var sk = $('pmSkip'); if (sk) sk.hidden = true;
   var min = zenPrueba() ? 0.5 : (PM.desc || 5);
-  card.insertAdjacentHTML('beforeend', '<div class="zi"><div class="zi-ic">' + ZSV.hoja + '</div><div><b>¿Entramos al modo descanso?</b><small>' + (min < 1 ? '30 segundos' : min + ' minutos') + ' para respirar, estirarte o consentir al gato. La música cambia a «El lugar más tranquilo».</small></div></div><div class="zi-btns"><button type="button" class="pm-b pri" data-zi="si">Entrar al descanso</button><button type="button" class="pm-b" data-zi="no">Ahora no</button></div>');
+  card.insertAdjacentHTML('beforeend', '<div class="zi"><div class="zi-ic">' + ZSV.hoja + '</div><div><b>¿Entramos al modo descanso?</b><small>' + (min < 1 ? '30 segundos' : min + ' minutos') + ' para respirar, estirarte o consentir al gato. La música cambia a «El lugar más tranquilo».</small></div></div><div class="zi-btns"><button type="button" class="pm-b pri" data-zi="si">Entrar al descanso</button></div>');
   card.querySelector('.zi-btns').addEventListener('click', function (e) {
     var b = e.target.closest('[data-zi]'); if (!b) return; sum.classList.remove('open');
     if (b.dataset.zi === 'si') { if (RUN && RUN.fase === 'descanso') { RUN = null; runSave(); } zenEntrar(PM.desc || 5); }

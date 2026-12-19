@@ -1129,6 +1129,7 @@ function act() {
 ['scroll', 'wheel', 'keydown', 'pointerdown', 'pointermove', 'touchstart', 'selectionchange', 'input'].forEach(function (n) { document.addEventListener(n, act, { passive: true, capture: true }); });
 document.addEventListener('visibilitychange', function () { if (!document.hidden) act(); else if (RUN) runSave(); });
 function start(fase, zen, min) {
+  if (fase === 'descanso' && !zen && typeof zenEntrar === 'function') { zenEntrar(min || PM.desc || 5); return; } // todo descanso va dentro del modo descanso
   var desc = fase === 'descanso';
   RUN = { fase: desc ? 'descanso' : 'foco', modo: desc ? 'cuenta' : PM.modo, t0: Date.now(), dur: (desc ? (min || PM.desc) : PM.dur) * 60000, bmIni: desc ? null : bmNow(), k: KEY, ruta: window.__RUTA || '' };
   if (desc && zen) { RUN.zen = true; if (zenPrueba()) RUN.dur = 30000; }
@@ -1286,9 +1287,9 @@ function pmPendientes() {
 setTimeout(pmPendientes, 900);
 // El marco avisa cuando la persona decidió qué hacer con un pomodoro que quedó abierto al cerrar la pestaña
 window.__pomoSync = function () { RUN = runLeer(); if (RUN && RUN.fin) finish(false); else if (RUN && RUN.modo === 'cuenta' && Date.now() - RUN.t0 >= RUN.dur) finish(true); else loop(); };
-window.__abrirPomodoro = function () { try { sessionStorage.removeItem('autodidacta-abrir-pomodoro'); } catch (err) {} openOv(); };
+window.__abrirPomodoro = function () { try { sessionStorage.removeItem('autodidacta-abrir-pomodoro'); } catch (err) {} openOv(); if (typeof zenActivo === 'function' && zenActivo() && window.__dossierMusicaTemporal) window.__dossierMusicaTemporal('zen', true); };
 window.addEventListener('storage', function (e) { if (e.key === PMR) { RUN = runLeer(); loop(); } });
-try { if (sessionStorage.getItem('autodidacta-abrir-pomodoro')) { sessionStorage.removeItem('autodidacta-abrir-pomodoro'); setTimeout(openOv, 0); } } catch (err) {}
+try { if (sessionStorage.getItem('autodidacta-abrir-pomodoro')) { sessionStorage.removeItem('autodidacta-abrir-pomodoro'); setTimeout(function () { openOv(); if (typeof zenActivo === 'function' && zenActivo() && window.__dossierMusicaTemporal) window.__dossierMusicaTemporal('zen', true); }, 0); } } catch (err) {}
 /*__DESCANSO__*/
 
 // ===== Audiolibro (beta): narración con voces del sistema, frase por frase, resaltando lo que se lee =====
