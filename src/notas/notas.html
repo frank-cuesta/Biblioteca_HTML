@@ -81,8 +81,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ed-ban a{margin-left:auto;color:var(--accent);font:600 13px/1 system-ui,sans-serif;text-decoration:none;white-space:nowrap}
 .ed-hoja{flex:1;overflow:auto;padding:22px}
 .ed-pap{max-width:820px;min-height:100%;margin:0 auto;border-radius:16px;border:1px solid var(--rule-soft);background-color:var(--card);box-shadow:var(--shadow);padding:30px 34px}
-.ed-pap.h-rayas,.ed-pap.h-cornell{background-size:100% 30px;background-image:linear-gradient(var(--card),var(--card) 29px,var(--linea) 30px);background-position:0 47px}
-.ed-pap.h-cornell{background-image:linear-gradient(90deg,transparent 28%,var(--margen) 28%,var(--margen) calc(28% + 1px),transparent calc(28% + 1px)),linear-gradient(var(--card),var(--card) 29px,var(--linea) 30px);background-size:100% 100%,100% 30px;background-position:0 0,0 47px}
+.ed-pap.h-rayas,.ed-pap.h-cornell{background-size:100% 30px;background-image:linear-gradient(var(--card),var(--card) 29px,var(--linea) 30px);background-position:0 25px}
+.ed-pap.h-cornell{background-image:linear-gradient(90deg,transparent 28%,var(--margen) 28%,var(--margen) calc(28% + 1px),transparent calc(28% + 1px)),linear-gradient(var(--card),var(--card) 29px,var(--linea) 30px);background-size:100% 100%,100% 30px;background-position:0 0,0 25px}
 .ed-pap.h-cuadricula{background-size:30px 30px}
 .ed-txt{outline:none;min-height:60vh;font-size:18px;line-height:30px;white-space:pre-wrap;word-wrap:break-word}
 .ed-pap.h-cornell .ed-txt{padding-left:30%}
@@ -134,7 +134,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .musvol svg{flex:none;opacity:.75;width:16px;height:16px}
 .musvol input{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:4px;margin:0;border-radius:4px;cursor:pointer;background:linear-gradient(to right,var(--ink) var(--p,45%),color-mix(in srgb,var(--ink) 18%,transparent) var(--p,45%));outline:none}
 .musvol input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid var(--paper);box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.musvol .mv-n{flex:none;width:2.2ch;text-align:right;font-size:11px;font-variant-numeric:tabular-nums;opacity:.7;font-family:system-ui,sans-serif}
+.musvol .mv-n{flex:none;min-width:2.4ch;text-align:right;font-size:11px;font-variant-numeric:tabular-nums;opacity:.7;font-family:system-ui,sans-serif;cursor:text;border-radius:5px;padding:1px 3px;margin:-1px -3px;outline:none;transition:background .15s,opacity .15s}
+.musvol .mv-n:hover{opacity:1;background:color-mix(in srgb,currentColor 10%,transparent)}
+.musvol .mv-n.ed{opacity:1;background:color-mix(in srgb,currentColor 14%,transparent);box-shadow:0 0 0 1.5px color-mix(in srgb,currentColor 45%,transparent)}
+body.au-elige .ed-txt{cursor:crosshair}
+::highlight(au-pick){background-color:color-mix(in srgb,var(--accent) 16%,transparent)}
+::highlight(au-lee){background-color:color-mix(in srgb,var(--accent) 22%,transparent)}
 .est-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--rule);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
 .est-pop{z-index:45}
 /* resaltar al seleccionar (como en el dossier): solo los colores, debajo de lo seleccionado */
@@ -375,7 +380,13 @@ button{font:inherit;color:inherit;cursor:pointer}
     if (!SR) { alert('Tu navegador no permite dictar. Prueba con Chrome o Edge.'); return; }
     if (dictando) { dictParar(); return; }
     if (!rangoEnEditor() && document.activeElement !== ed) { ed.focus(); var rg = document.createRange(); rg.selectNodeContents(ed); rg.collapse(false); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); }
-    rec = new SR(); rec.lang = navigator.language || 'es-CO'; rec.continuous = true; rec.interimResults = true;
+    var idiomas = [navigator.language || 'es-CO', 'es-ES', 'es-MX', 'es'].filter(function (x, k, a) { return /^es/i.test(x) && a.indexOf(x) === k; }), iIdioma = 0;
+    function permiso() { if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve(); return navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) { st.getTracks().forEach(function (t) { t.stop(); }); }); }
+    dictando = true; $('edMic').classList.add('on'); dictEl.textContent = 'Pidiendo el micrófono…'; dictEl.classList.add('ver');
+    permiso().then(arrancar, function (er) { dictando = false; $('edMic').classList.remove('on'); dictEl.textContent = (er && er.name === 'NotFoundError') ? 'No encontré un micrófono conectado.' : 'El navegador no me dio permiso para usar el micrófono. Revisa el ícono del candado en la barra de direcciones.'; setTimeout(function () { if (!dictando) dictEl.classList.remove('ver'); }, 7000); });
+    function arrancar() {
+    if (!dictando) return;
+    rec = new SR(); rec.lang = idiomas[iIdioma] || 'es-ES'; rec.continuous = true; rec.interimResults = true;
     rec.onresult = function (e) {
       var tmp = '';
       for (var i = e.resultIndex; i < e.results.length; i++) { var r = e.results[i]; if (r.isFinal) { ed.focus(); var t = r[0].transcript.trim(); if (t) { document.execCommand('insertText', false, t.charAt(0).toUpperCase() + t.slice(1) + '. '); programar(); } } else tmp += r[0].transcript; }
@@ -386,11 +397,13 @@ button{font:inherit;color:inherit;cursor:pointer}
     rec.onerror = function (e) {
       var M = { 'not-allowed': 'El navegador no me dio permiso para usar el micrófono. Revisa el ícono del candado en la barra de direcciones.', 'service-not-allowed': 'Este navegador no ofrece el servicio de dictado. Prueba en Chrome o Edge.', 'network': 'El dictado necesita internet y el servicio de voz de tu navegador no respondió. Opera no lo incluye: prueba en Chrome o Edge.', 'audio-capture': 'No encontré un micrófono conectado.', 'language-not-supported': 'Tu navegador no dicta en este idioma.' };
       if (e.error === 'no-speech' || e.error === 'aborted') return;
+      if (e.error === 'language-not-supported' && iIdioma < idiomas.length - 1) { iIdioma++; try { rec.onend = null; rec.abort(); } catch (er) {} arrancar(); return; }
       dictEl.textContent = M[e.error] || ('El dictado falló (' + e.error + ').'); dictEl.classList.add('ver'); dictando = false; $('edMic').classList.remove('on'); setTimeout(function () { if (!dictando) dictEl.classList.remove('ver'); }, 7000);
     };
     rec.onend = function () { if (dictando) { try { rec.start(); } catch (er) { dictParar(); } } };
-    setTimeout(function () { if (dictando && !oido) { dictEl.textContent = 'El micrófono no arrancó. Si tu navegador es Opera, prueba en Chrome o Edge.'; } }, 4000);
-    try { rec.start(); dictando = true; $('edMic').classList.add('on'); dictEl.textContent = 'Te escucho…'; dictEl.classList.add('ver'); } catch (e) { alert('No pude encender el micrófono.'); }
+    setTimeout(function () { if (dictando && !oido) { dictEl.textContent = 'El servicio de dictado del navegador no respondió. En Opera no existe; en Edge revisa que el micrófono esté permitido para este sitio.'; } }, 5000);
+    try { rec.start(); dictEl.textContent = 'Te escucho…'; dictEl.classList.add('ver'); } catch (e) { dictParar(); alert('No pude encender el micrófono.'); }
+    }
   });
 
   // ---- Convertir en dossier: una o varias notas van al «Crear dossier» de la biblioteca ----
@@ -444,7 +457,17 @@ button{font:inherit;color:inherit;cursor:pointer}
     requestAnimationFrame(onda);
   })();
   function volLeer() { var v = 45; try { var a = JSON.parse(localStorage.getItem('autodidacta-ajustes-v1') || '{}'); if (a.musica && a.musica.vol != null) v = a.musica.vol; } catch (e) {} return v; }
-  function volPintar() { var v = volLeer(); document.querySelectorAll('.musvol input').forEach(function (i) { i.value = v; i.style.setProperty('--p', v + '%'); }); document.querySelectorAll('.musvol .mv-n').forEach(function (n) { n.textContent = v; }); }
+  function volPintar() { var v = volLeer(); document.querySelectorAll('.musvol input').forEach(function (i) { i.value = v; i.style.setProperty('--p', v + '%'); }); document.querySelectorAll('.musvol .mv-n').forEach(function (n) { if (!n.isContentEditable) n.textContent = v; }); }
+  function volFijar(v) { v = Math.max(0, Math.min(100, Math.round(v))); var r = document.querySelector('.musvol input'); r.value = v; r.dispatchEvent(new Event('input')); }
+  document.querySelectorAll('.musvol .mv-n').forEach(function (n) {
+    n.setAttribute('tabindex', '0'); n.setAttribute('role', 'spinbutton'); n.title = 'Escribe el volumen';
+    function editar() { if (n.isContentEditable) return; n.contentEditable = 'true'; n.classList.add('ed'); n.focus(); var s = getSelection(), rg = document.createRange(); rg.selectNodeContents(n); s.removeAllRanges(); s.addRange(rg); }
+    function fijar() { if (!n.isContentEditable) return; n.contentEditable = 'false'; n.classList.remove('ed'); var v = parseInt((n.textContent || '').replace(/\D/g, ''), 10); if (isNaN(v)) v = volLeer(); volFijar(v); }
+    n.addEventListener('click', function (e) { e.stopPropagation(); editar(); });
+    n.addEventListener('blur', fijar);
+    n.addEventListener('keydown', function (e) { e.stopPropagation(); if (!n.isContentEditable) { if (e.key === 'Enter') { e.preventDefault(); editar(); } return; } if (e.key === 'Enter') { e.preventDefault(); fijar(); n.blur(); return; } if (e.key === 'Escape') { e.preventDefault(); n.contentEditable = 'false'; n.classList.remove('ed'); volPintar(); n.blur(); return; } if (e.key.length === 1 && !/\d/.test(e.key)) e.preventDefault(); else if (e.key.length === 1 && (n.textContent || '').length >= 3 && getSelection().isCollapsed) e.preventDefault(); });
+  });
+  document.querySelectorAll('.musw').forEach(function (w) { w.addEventListener('wheel', function (e) { e.preventDefault(); volFijar(volLeer() + (e.deltaY < 0 ? 5 : -5)); }, { passive: false }); });
   document.querySelectorAll('.musvol input').forEach(function (inp) { inp.addEventListener('input', function () {
     var v = +this.value; try { var a = JSON.parse(localStorage.getItem('autodidacta-ajustes-v1') || '{}'); a.musica = Object.assign({}, a.musica || {}, { vol: v }); localStorage.setItem('autodidacta-ajustes-v1', JSON.stringify(a)); } catch (e) {}
     var m = M(); if (m && m.on && m.gain) { try { m.gain.gain.cancelScheduledValues(m.ctx.currentTime); m.gain.gain.setValueAtTime(v / 100 * .9, m.ctx.currentTime); } catch (e) {} }
@@ -476,18 +499,75 @@ button{font:inherit;color:inherit;cursor:pointer}
   }
   $('bMus').addEventListener('click', musClic); $('edMus').addEventListener('click', musClic);
   setInterval(pintarMus, 1000); pintarMus();
-  // ---- Audiolibro: escuchar la nota con la voz del navegador ----
-  var leyendo = false;
-  function leerParar() { leyendo = false; $('edLeer').classList.remove('on'); try { speechSynthesis.cancel(); } catch (e) {} }
-  $('edLeer').addEventListener('click', function () {
+  // ---- Audiolibro: al tocar los audífonos se elige con el mouse la frase desde donde leer (como «Elegir el fragmento» del dossier) ----
+  var AUD = { on: false, eligiendo: false, frases: [], i: 0, tok: 0 }, HL = !!(window.CSS && CSS.highlights && window.Highlight);
+  var aviso = $('dict');
+  function avisar(t, ms) { aviso.textContent = t; aviso.classList.add('ver'); clearTimeout(avisar.t); if (ms) avisar.t = setTimeout(function () { if (!dictando) aviso.classList.remove('ver'); }, ms); }
+  // El texto de la nota como una sola cadena, con el nodo y la posición de cada letra, partido en frases
+  function mapa() {
+    var raiz = $('edTxt'), w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT), n, txt = '', pos = [], bloqueAnt = null;
+    while ((n = w.nextNode())) {
+      var b = n.parentElement.closest('div,p,li,h2,h3,blockquote') || raiz;
+      if (bloqueAnt && b !== bloqueAnt) { txt += '\n'; pos.push(null); }
+      bloqueAnt = b;
+      for (var k = 0; k < n.data.length; k++) { txt += n.data[k]; pos.push([n, k]); }
+    }
+    var fr = [], re = /[^.!?…\n]+[.!?…]*["»”)]*\s*/g, m;
+    while ((m = re.exec(txt))) { var a = m.index, e = a + m[0].length; while (e > a && /\s/.test(txt[e - 1])) e--; if (/[\wÁÉÍÓÚáéíóúñÑ]/.test(txt.slice(a, e))) fr.push({ s: a, e: e, t: txt.slice(a, e).trim() }); }
+    return { txt: txt, pos: pos, fr: fr };
+  }
+  var MAPA = null;
+  function rango(f) { var p = MAPA.pos, a = p[f.s], b = p[f.e - 1]; if (!a || !b) return null; var r = document.createRange(); r.setStart(a[0], a[1]); r.setEnd(b[0], b[1] + 1); return r; }
+  function fraseEn(x, y) {
+    var node = null, off = 0;
+    if (document.caretRangeFromPoint) { var r = document.caretRangeFromPoint(x, y); if (r) { node = r.startContainer; off = r.startOffset; } }
+    else if (document.caretPositionFromPoint) { var q = document.caretPositionFromPoint(x, y); if (q) { node = q.offsetNode; off = q.offset; } }
+    if (!node || !$('edTxt').contains(node)) return -1;
+    var p = MAPA.pos, at = -1; for (var k = 0; k < p.length; k++) { if (p[k] && p[k][0] === node && p[k][1] >= Math.min(off, node.data ? node.data.length - 1 : 0)) { at = k; break; } }
+    if (at < 0) return -1; var best = -1;
+    for (var i = 0; i < MAPA.fr.length; i++) { if (at >= MAPA.fr[i].s && at < MAPA.fr[i].e) return i; if (MAPA.fr[i].s <= at) best = i; }
+    return best;
+  }
+  function voz() {
+    var a = {}; try { a = JSON.parse(localStorage.getItem('audiolibro-ajustes-v1') || '{}'); } catch (e) {}
+    var vs = speechSynthesis.getVoices(), es = vs.filter(function (v) { return /^es/i.test(v.lang); }), v = null;
+    if (a.fijas && a.voz && a.fijas[a.voz]) v = vs.filter(function (x) { return x.name === a.fijas[a.voz]; })[0];
+    v = v || es.filter(function (x) { return /natural|online|neural|google/i.test(x.name); })[0] || es[0] || null;
+    return { v: v, vel: +a.vel || 1 };
+  }
+  function marcar(nombre, f) { if (!HL) return; if (!f) { CSS.highlights.delete(nombre); return; } var r = rango(f); if (r) CSS.highlights.set(nombre, new Highlight(r)); else CSS.highlights.delete(nombre); }
+  function leerFrase() {
+    if (!AUD.on) return; var f = MAPA.fr[AUD.i]; if (!f) { leerParar(); return; }
+    marcar('au-lee', f); var r = rango(f); if (r) { var rc = r.getBoundingClientRect(), sc = $('edCuerpo') || document.querySelector('.ed-cuerpo'); if (rc.top < 120 || rc.bottom > innerHeight - 90) { try { r.startContainer.parentElement.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} } }
+    var tok = ++AUD.tok, c = voz(), u = new SpeechSynthesisUtterance(f.t);
+    if (c.v) { u.voice = c.v; u.lang = c.v.lang; } else u.lang = 'es-ES'; u.rate = c.vel;
+    u.onend = function () { if (tok !== AUD.tok || !AUD.on) return; AUD.i++; leerFrase(); };
+    u.onerror = function (e) { if (tok !== AUD.tok) return; if (e.error === 'interrupted' || e.error === 'canceled') return; leerParar(); };
+    speechSynthesis.speak(u);
+  }
+  function elegirOff() { AUD.eligiendo = false; document.body.classList.remove('au-elige'); marcar('au-pick', null); }
+  function leerParar() { AUD.on = false; AUD.tok++; elegirOff(); $('edLeer').classList.remove('on'); marcar('au-lee', null); try { speechSynthesis.cancel(); } catch (e) {} if (!dictando) aviso.classList.remove('ver'); }
+  $('edLeer').addEventListener('click', function (e) {
+    e.stopPropagation();
     if (!window.speechSynthesis) { alert('Tu navegador no puede leer en voz alta.'); return; }
-    if (leyendo) { leerParar(); return; }
-    var t = (($('edTitulo').value || '') + '.\n' + aTexto($('edTxt').innerHTML)).trim(); if (t.length < 3) return;
-    var u = new SpeechSynthesisUtterance(t), lang = (navigator.language || 'es-CO'), vs = speechSynthesis.getVoices().filter(function (v) { return v.lang && v.lang.slice(0, 2) === lang.slice(0, 2); });
-    u.lang = lang; if (vs.length) u.voice = vs.filter(function (v) { return /natural|online|google/i.test(v.name); })[0] || vs[0];
-    u.rate = 1; u.onend = leerParar; u.onerror = leerParar;
-    leyendo = true; $('edLeer').classList.add('on'); speechSynthesis.cancel(); speechSynthesis.speak(u);
+    if (AUD.on || AUD.eligiendo) { leerParar(); return; }
+    MAPA = mapa(); if (!MAPA.fr.length) { avisar('La nota todavía no tiene texto para leer.', 2500); return; }
+    AUD.eligiendo = true; document.body.classList.add('au-elige'); $('edLeer').classList.add('on');
+    try { getSelection().removeAllRanges(); } catch (er) {} $('edTxt').blur();
+    avisar('Haz clic en la frase desde donde quieres escuchar · Esc para cancelar');
   });
+  document.addEventListener('mousemove', function (e) { if (!AUD.eligiendo) return; var i = fraseEn(e.clientX, e.clientY); marcar('au-pick', i < 0 ? null : MAPA.fr[i]); });
+  ['mousedown', 'pointerdown'].forEach(function (t) { document.addEventListener(t, function (e) { if (AUD.eligiendo && $('edTxt').contains(e.target)) e.preventDefault(); }, true); });
+  document.addEventListener('click', function (e) {
+    if (!AUD.eligiendo || e.target.closest('#edLeer')) return;
+    if (!$('edTxt').contains(e.target)) { leerParar(); return; }
+    e.preventDefault(); e.stopPropagation();
+    var i = fraseEn(e.clientX, e.clientY); if (i < 0) { avisar('Haz clic sobre una frase del texto.', 2000); return; }
+    elegirOff(); AUD.on = true; AUD.i = i; aviso.classList.remove('ver'); speechSynthesis.cancel(); leerFrase();
+  }, true);
+  // Si escribes mientras lee, se detiene (el texto cambió)
+  $('edTxt').addEventListener('input', function () { if (AUD.on) leerParar(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && (AUD.eligiendo || AUD.on)) { e.stopImmediatePropagation(); leerParar(); } }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (document.querySelector('.est-pop:not([hidden])')) return; if ($('estilos').classList.contains('ver')) $('estilos').classList.remove('ver'); else if ($('ed').classList.contains('ver')) cerrar(); else if (eligiendo) modoElegir(false); } });
   addEventListener('pagehide', function () { if (actual) guardar(); });
   window.addEventListener('storage', function () { if (!actual) cargar(); });
