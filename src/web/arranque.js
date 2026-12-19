@@ -13,7 +13,10 @@
     Object.keys(o).forEach(function (k) { if (!(k in m)) m[k] = o[k]; });
     return m;
   };
-  window.__ir = function (ruta) { try { if (enMarco) { window.parent.location.hash = ruta; return; } } catch (e) {} location.href = 'index.html' + ruta; };
+  window.__ir = function (ruta, desde, o) {
+    try { if (enMarco) { if (desde && window.parent.__zoomA) { var cs = getComputedStyle(document.body), r = desde.getBoundingClientRect(); o = Object.assign({ papel: cs.backgroundColor, tinta: cs.color }, o || {}); window.parent.__zoomA(ruta, r, o); } else window.parent.location.hash = ruta; return; } } catch (e) {}
+    location.href = 'index.html' + ruta;
+  };
   // Pistas del reproductor: se bajan una sola vez (y el service worker las guarda); la promesa se comparte
   var P = {};
   window.__pistaBytes = function (id) {

@@ -60,6 +60,12 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
 .sec .sec-acc[hidden] { display: none; }
 
 /* Zoom del indicador al pomodoro: la pastilla crece hasta cubrir la pantalla */
+.zsec { position: fixed; z-index: 1; overflow: hidden; display: grid; place-items: center; border-radius: 999px; }
+.zsec .zp-in { text-align: center; opacity: 0; transform: translateY(8px) scale(.96); transition: opacity .3s ease, transform .3s ease; }
+.zsec.listo .zp-in { opacity: 1; transform: none; }
+.zsec .zp-ic { width: 60px; height: 60px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.zsec .zp-ic svg { width: 28px; height: 28px; }
+.zsec .zp-t { font: 700 clamp(34px, 5vw, 56px)/1.05 Lora, Georgia, serif; margin: 0; }
 .zpom { position: fixed; z-index: 1; overflow: hidden; display: grid; place-items: center; background: #1f1d1a; color: #f4efe6; border-radius: 999px; }
 .zpom .zp-in { text-align: center; opacity: 0; transform: translateY(8px) scale(.96); transition: opacity .35s ease, transform .35s ease; }
 .zpom.listo .zp-in { opacity: 1; transform: none; }
@@ -189,7 +195,8 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
         telon.textContent = '';
         var hoja = doc.querySelector('.sheet');
         if (!c && hoja) { try { telon.appendChild(foto(hoja, doc.defaultView)); c = doc.defaultView.getComputedStyle(hoja).backgroundColor; } catch (e) {} }
-        c = c || colorDe(doc); pintar(c); ponerTelon(c);
+        if (!c) { try { var w2 = doc.defaultView, bg = w2.getComputedStyle(doc.body).backgroundColor; if (!bg || bg === 'transparent' || /rgba\(.*,\s*0\)$/.test(bg)) bg = w2.getComputedStyle(doc.documentElement).backgroundColor; c = bg; } catch (e) {} }
+        pintar(c); ponerTelon(c);
       };
       w.addEventListener('beforeunload', alSalir);
     } catch (e) {}
@@ -288,6 +295,23 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
   });
   revisarCierre();
   window.__pomoMarco = { leer: pLeer, guardar: pGuardar, terminar: terminarFuera, revisar: revisarCierre };
+
+  // Zoom desde un botón de la página de adentro hacia una sección: crece con el color de su papel y se levanta sobre la sección ya cargada
+  window.__zoomA = function (ruta, rect, o) {
+    o = o || {};
+    if (QUIETO.matches || !document.body.animate || !rect) { location.hash = ruta; return; }
+    var W = innerWidth, H = innerHeight, papel = o.papel || '#faf8f4', tinta = o.tinta || '#1f1d1a';
+    var z = document.createElement('div'); z.className = 'zsec'; z.style.background = o.boton || papel; z.style.color = tinta;
+    z.innerHTML = '<div class="zp-in">' + (o.icono ? '<div class="zp-ic" style="background:' + (o.acento || '#8a3b2e') + '">' + o.icono + '</div>' : '') + '<p class="zp-t"></p></div>';
+    z.querySelector('.zp-t').textContent = o.titulo || '';
+    telon.textContent = ''; telon.style.background = 'transparent'; telon.appendChild(z);
+    telon.classList.remove('sale'); telon.classList.add('puesto'); zoomTelon = true;
+    var a = z.animate([
+      { left: rect.left + 'px', top: rect.top + 'px', width: rect.width + 'px', height: rect.height + 'px', borderRadius: '999px', background: o.boton || papel },
+      { left: '0px', top: '0px', width: W + 'px', height: H + 'px', borderRadius: '0px', background: papel }
+    ], { duration: 480, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
+    a.onfinish = function () { telon.style.background = papel; z.classList.add('listo'); clearTimeout(tTelon); tTelon = setTimeout(quitarTelon, 3500); setTimeout(function () { location.hash = ruta; if (/^#\/cafeteria/.test(ruta)) setTimeout(quitarTelon, 120); }, 200); };
+  };
   window.__marco = { ir: function (r) { location.hash = r; } };
 })();
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });

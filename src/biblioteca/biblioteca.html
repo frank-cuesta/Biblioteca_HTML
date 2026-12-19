@@ -2341,8 +2341,8 @@ body.leyendo .secc,dialog[open]~.secc{display:none}
 <a href="#" class="cafe" id="irCafe" title="Cafetería: descanso entre lecturas"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2.5M12 3v2.5"/></svg></span>Cafetería</a>
 </nav>
 <script>
-document.getElementById('irNotas').addEventListener('click', function (e) { e.preventDefault(); if (window.__ir) __ir('#/notas'); });
-document.getElementById('irCafe').addEventListener('click', function (e) { e.preventDefault(); if (window.__ir) __ir('#/cafeteria'); });
+document.getElementById('irNotas').addEventListener('click', function (e) { e.preventDefault(); if (window.__ir) __ir('#/notas', this, { titulo: 'Notas', icono: this.querySelector('span').innerHTML, acento: getComputedStyle(this.querySelector('span')).backgroundColor }); });
+document.getElementById('irCafe').addEventListener('click', function (e) { e.preventDefault(); if (window.__ir) __ir('#/cafeteria', this, { titulo: 'Cafetería', icono: this.querySelector('span').innerHTML, acento: getComputedStyle(this.querySelector('span')).backgroundColor }); });
 </script>
 </body>
 </html>

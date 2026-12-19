@@ -99,7 +99,7 @@ rep(_ol, """  let lofiAB = await new Promise(ok => { idb().then(db => { const q 
 h = _compartir(h, None)
 _i = h.rindex('</body>'); h = h[:_i] + open(S + '/web/listo.html').read() + h[_i:]
 rep("if (REG && REG.mus && REG.mus.on) setTimeout(", (_ADOPTAR % 'musCfg().fuente') + "if (REG && REG.mus && REG.mus.on) setTimeout(")
-_nt = open(S + '/notas/notas.html').read(); _i = _nt.rindex('</body>')
+_nt = open(S + '/notas/notas.html').read(); _nt = _nt.replace('</head>', open(S + '/auto/estilo.css').read() + '</head>', 1); _i = _nt.rindex('</body>'); _nt = _nt[:_i] + open(S + '/auto/estilo.js').read() + _nt[_i:]; _i = _nt.rindex('</body>')
 open(DEST + '/notas.html', 'w').write(_nt[:_i] + open(S + '/web/listo.html').read() + _nt[_i:])
 for _f in ['sw.js', 'Abrir en local.bat', 'servidor-local.ps1']:
     open(DEST + '/' + _f, 'wb').write(open(S + '/web/' + _f, 'rb').read())
