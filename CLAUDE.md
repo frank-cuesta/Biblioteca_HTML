@@ -1,0 +1,46 @@
+# CLAUDE.md — Biblioteca autodidacta
+
+Contexto para Claude (o Claude Code) al trabajar en este repositorio. Léelo completo antes de tocar código.
+
+## Qué es
+
+Una app web de un solo archivo (`index.html`, ~12 MB) para estudiar en profundidad con **dossiers** creados por IA. La persona responde una encuesta, copia un prompt hecho a su medida, lo pega en Claude/ChatGPT y pega la respuesta (Markdown) en la biblioteca, que la arma como dossier con resaltador de 6 colores, notas con fecha, pasador, pomodoro, audiolibro, música, flashcards y llaveros coleccionables.
+
+- Repo: `frank-cuesta/Biblioteca_HTML`, publicado en GitHub Pages: https://frank-cuesta.github.io/Biblioteca_HTML
+- Dueño: Frank (estudiante de psicología, Cúcuta, Colombia). Habla en español; todo el texto de la app va en español.
+- Estado: **fase 1, beta pública** (estática, sin servidor, todo en el navegador). La fase 2 traería API de IA, login y servidor.
+
+## Cómo se arma
+
+`index.html` **no se edita a mano**: se arma con `python3 src/build.py` a partir de las piezas de `src/` (ver `src/README.md`, que describe cada archivo).
+
+- Si cambias la plantilla de los dossiers (`src/auto/plantilla_base.html`, o lo que se inyecta en ella: `descanso.*`, `cartas.*`, `pistas.js`), **sube `TPLV` en `src/auto/auto.js`** para que los dossiers guardados se actualicen.
+- `src/llaveros/motor.js` lleva su CSS dentro de una cadena JS: respeta sus comillas y saltos de línea.
+- Imágenes de llaveros: `llaveros/*.webp`; cajas de regalo por capas: `llaveros/cajas/caja_{c|r|e|l}_{cu,cv,ta,h1,h2,lz,icono}.webp` (c común plata, r raro bronce, e épico negro pistola, l legendario oro). Las posiciones de cada capa están en `CAJAS` dentro de `motor.js`.
+- `pomodoro-fondos.js` va junto al `index.html` (fondos animados del pomodoro).
+
+## Cómo probar
+
+Con Playwright (Chromium) contra un servidor local (`python3 -m http.server`) que sirva `index.html`, `pomodoro-fondos.js` y `llaveros/`. Revisar siempre consola sin errores y tomar capturas de lo cambiado.
+
+- `localStorage['autodidacta-descanso-demo']` fuerza demos del descanso.
+- El modo administrador (`Coleccion.admin()`) tiene atajos de prueba: cajas por rareza, descanso de 30 s, protector a los 5 s, cartas de todas las partes, apagar estrellas, desbloquear el descanso, ver la bienvenida y la encuesta, catálogo completo de llaveros.
+- Claves de `localStorage`: `autodidacta-perfil-v1` (encuesta), `autodidacta-descanso-v1`, `autodidacta-cartas-v1` (repetición espaciada), `autodidacta-reversos-v1`, `autodidacta-llaveros-v1`.
+
+## Reglas de trabajo con Frank (obligatorias)
+
+1. **Entrega por defecto**: un `.zip` con la carpeta `Biblioteca autodidacta/` (html + `pomodoro-fondos.js` + `llaveros/`) **y capturas** de lo cambiado, sin esperar aprobación de imágenes.
+2. **GitHub**: los cambios de la app se suben **solo cuando él lo pide** en ese mensaje. Los `.md` de registro (este archivo, `docs/`) se pueden subir siempre, sin preguntar.
+3. Antes de una tarea de más de ~3 minutos, avisar con «tiempo aprox: X».
+4. **Todo lo nuevo va también en el modo administrador** (botón para probarlo/forzarlo).
+5. Dialogar antes de programar cuando él lo pide; hace bocetos por rondas y prefiere ver en la práctica.
+6. Siglas con su nombre completo entre paréntesis. Conectores después de los puntos («Sin embargo,», «Además,»…) en los textos.
+7. Si él ajusta algo a mano y es coherente, no revertirlo.
+8. Mantener la interfaz simple: valora la simplicidad por encima de todo. Las cifras del home reflejan esfuerzo, no volumen.
+9. Navegadores objetivo: Chrome, Edge, Opera (no Safari por ahora). Él prueba abriendo el archivo desde el disco (`file://`).
+
+## Registro
+
+- `docs/decisiones.md`: decisiones con fecha y porqué. **Añade ahí toda decisión nueva.**
+- `docs/ideas-con-ia.md`: funciones que esperan a la API de IA o a fases posteriores.
+- `docs/pendientes.md`: lista viva de la fase 1.

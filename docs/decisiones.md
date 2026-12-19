@@ -1,0 +1,79 @@
+# Decisiones del proyecto
+
+Cada decisión con su fecha y su porqué. Lo más reciente arriba.
+
+## 2026-12-18 · Arquitectura, pomodoro global y bloc de notas
+
+### Arquitectura de la app
+- **Una sola página con secciones por dirección interna, sin recarga**: `#/home`, `#/dossier/…`, `#/notas`, `#/cafeteria`. Cada sección carga su código la primera vez que se entra.
+  - *Por qué*: un amigo ingeniero propuso separar en páginas (href) porque el dossier se sentía sobrecargado. Páginas separadas cortarían la música y el pomodoro al navegar; las direcciones internas dan la separación por carpetas sin ese costo (como Gmail o Spotify web).
+- **La lentitud viene del tamaño del archivo (~12 MB)**, porque música, fondos y plantilla van incrustados en base64. Se sacan a **archivos `.js` aparte** que se cargan cuando hacen falta.
+  - *Por qué `.js`*: los `<script src>` funcionan abriendo el archivo desde el disco (`file://`); `fetch()` de JSON no. Frank prueba en local con doble clic y no quiere perder esa velocidad.
+- **Música**: la pista predeterminada (lofi del home) carga primero; las demás en segundo plano.
+- **Almacenamiento**: IndexedDB (base de datos del navegador, cientos de MB) para notas y audios durante esta fase, hasta Google Drive. `localStorage` (~5 MB) no alcanza para audio.
+- **Respaldos** (.json, importar): se quedan en el home, como siempre. Se quitan del panel del dossier.
+- **Google Drive** exige que la app esté en una dirección web (GitHub Pages); desde el disco no funciona. Para Drive, la versión de GitHub será la principal. Alternativa local: un `.bat` que levante `localhost` (cuenta como dirección segura para micrófono, dictado y OAuth).
+
+### Pomodoro global
+- El pomodoro vive en la base de la app y **corre en todas partes**: home, notas, entre dossiers (p. ej., saltar entre dossiers de una colección), también durante el descanso (p. ej., ver estadísticas en el home).
+- En el dossier se ve como hoy; en las demás secciones, **un indicador pequeño siempre visible** con tiempo restante y fase (foco/descanso).
+- **Cerrar la pestaña**: el navegador muestra «¿Salir del sitio?».
+- **Volver tras cerrar** (temporizador o cronómetro, igual): aviso «Saliste cuando el pomodoro iba en X» → «Continuar pomodoro» / «Darlo por terminado».
+- **Cafetería**: no se entra con el pomodoro activo (ni en foco ni en descanso: no pertenece a ninguno). Aviso para terminar el pomodoro antes de entrar.
+
+### Bloc de notas (sección `#/notas`)
+- **Propósito**: anotar libremente ideas y reflexiones; tomar notas de clases, reuniones y entrevistas por texto o voz; que esas notas se conviertan en resúmenes, ideas y nuevos dossiers (ciclo: notas → resúmenes → ideas → dossier → resaltados → notas).
+- **Prioridad absoluta**: botón **«Convertir en dossier»**, desde una nota o desde varias elegidas. En fase 1 arma un prompt (copiar → pegar en Claude/ChatGPT → pegar respuesta en la biblioteca, igual que «Crear dossier»); con API lo hará solo, sin cambiar el diseño.
+- **Vistas**: lista agrupada por fechas (esta semana, este mes, mes) con tarjeta = logo del dossier (pequeño) + texto; y cuadrícula como «Todos los dossiers». Inspiración: Samsung Notes.
+- **Botón flotante** para crear nota libre. **Tres puntos**: modo claro/oscuro, tipo de vista, estilo de hoja (en móvil; en computador pueden ir a la vista).
+- **Estilo de hoja**: uno general para todo el bloc, cambiable: rayas, cuadrícula, Cornell, en blanco.
+- **Editor**: no texto simple; mantiene la experiencia del dossier (misma tipografía, barra flotante **debajo** de la selección, negrita, títulos, listas, los 6 colores de resaltado).
+- **Nota del dossier**: una sola nota general por dossier, **la misma** en el panel «Mis notas» del dossier y en el bloc (sincronizada). Lleva el título del dossier e indica que es el espacio de notas.
+- **Notas libres**: sueltas por ahora (sin asignar a colección/dossier).
+- **«Buscar imagen»**: término seleccionado → abre Wikimedia Commons (licencias libres). Fase 1.
+
+### Panel «Mis notas» del dossier
+- Más ancho. Arriba solo **«Copiar para Claude»** (se quitan Descargar .md, Respaldo .json, Importar, Borrar todo, Deshacer/Rehacer: ya están en la barra superior o en el home).
+- «Notas generales» con **botón de grabar (dictado)** y **botón de expandir** que lleva a esa nota en el bloc.
+
+### Voz
+- **Dictado** (todas las notas): pienso → hablo → lo veo escribirse en vivo. Web Speech API de Chrome/Edge (envía audio a Google; no existe en Firefox; se corta con silencios largos, hay que reiniciarlo solo). Idioma = el del navegador, con selector. **No guarda audio.**
+- **Grabar clase o entrevista** (función aparte, en notas libres): modelo local en el navegador, sin servidor ni API, tipo **Earshot** (Space de Hugging Face `rjwittams/earshot`: Cohere Transcribe 2 [Apache 2.0] con ONNX Runtime Web + WebGPU, huellas de voz WeSpeaker [CC BY 4.0] para distinguir hablantes, traducción Bergamot [MPL 2.0]). Audio opcional en IndexedDB.
+  - Descarga pesada (~272 MB el modelo Nano) **solo al entrar a esa función, preguntando antes** («como descargar un mapa nuevo en un videojuego»).
+  - Requiere WebGPU; sin él, respaldo = dictado normal.
+  - No copiar código de Earshot sin revisar su licencia; usar las mismas piezas libres.
+  - Privacidad: para entrevistas (p. ej., con pacientes o participantes) el modelo local evita mandar audio a terceros.
+  - Va **al final de la fase 1**, después del dictado.
+
+### Orden de bocetos (rondas)
+1. Indicador del pomodoro fuera del dossier + aviso al volver + aviso de la cafetería.
+2. Bloc: lista, cuadrícula, tres puntos.
+3. Editor: nota libre y de dossier, estilos de hoja, dictado.
+4. Panel «Mis notas» ampliado.
+5. «Convertir en dossier»: selección de notas y prompt.
+
+### Prioridad de tokens (acordada con Camilo)
+Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, vincular **Google Drive**.
+
+## 2026-12-18 · Llaveros
+- Se quitan las etiquetas «Boceto»/«Final» de los llaveros (todas las imágenes ya son finales).
+
+## 2026-12-16 · Cajas de regalo esmaltadas
+- Cajas por rareza (plata, bronce, negro pistola, oro) hechas por ChatGPT en piezas (cuerpo, cinta del cuerpo, tapa, dos mitades de la cinta de la tapa, moño); Claude las alinea geométricamente y las anima por capas (temblor, el moño y las cintas salen volando, la tapa se abre, sube el llavero; grieta de luz en la legendaria).
+- La tapa de la caja rara se agrandó (10 % más ancha, algo más alta) para que sobresalga del cuerpo como en la ensamblada.
+- En el dossier, la caja va **dentro** del cuadro café con borde dorado, al 80 %.
+
+## 2026-12-14 a 16 · Pomodoro, flashcards, música
+- Respiración guiada (variante A: solo «Inhala»/«Exhala» en el orbe), cuenta «Prepárate» arriba que se desvanece (≥ 3 s).
+- «Volver a enfocarme» vuelve al pomodoro en reposo, no lo inicia.
+- Durante el descanso la lista de pistas queda bloqueada («Modo descanso»); la pista zen solo existe en el pomodoro.
+- Flashcards en el descanso: rondas de 3/6, mulligan con X roja solo al inicio, 4 opciones barajadas, al fallar verde/rojo + explicación + «Continuar», estrellas con repetición espaciada (1/3/7/14/30 días), solo partes completadas. El prompt exige `## Tarjetas` (6 por parte: 2 verde, 2 amarillo, 2 rojo).
+- Rechazadas: resaltado → carta (las cartas deben ser sorpresa), audiolibro sincronizado, llaveros con gestos, cita APA, carta del día, glosario automático.
+
+## Antes (resumen)
+- La IA escribe solo el contenido (Markdown con cabecera); la biblioteca arma el dossier (herramientas, logo, colección).
+- Encuesta obligatoria la primera vez (nombre, edad, ocupación, semestre, qué aprender, para qué, cuánto sabe, tiempo).
+- Cada dossier cierra con 4 preguntas abiertas y 2 de opción múltiple.
+- 72 llaveros (30 comunes, 21 raros, 14 épicos, 7 legendarios); legendario cada 7 dossiers completos; la biblioteca elige el llavero en silencio. El espacio se llama «Tus llaveros».
+- Música: home y pomodoro con el lofi original; en el dossier se elige pista; sin efectos de ambiente superpuestos.
+- Nombres del producto sin tilde (pensando en angloparlantes). «Folios» = documentos propios que no son dossiers.
