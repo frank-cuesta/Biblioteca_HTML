@@ -187,3 +187,10 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - Frank quedó satisfecho con el dictado en vivo del bloc (motor de Earshot, Cohere Transcribe 2 Nano). Queda como la solución de dictado de la fase 1; Moonshine ya no hace falta.
 - **Notas generales del dossier:** el micrófono usa el mismo motor y el mismo modelo (guardado una sola vez por navegador en OPFS: si ya se bajó en el bloc, no se vuelve a bajar). Como es un cuadro de texto, lo que se va oyendo se muestra en la línea de arriba («… texto») y cada frase terminada se escribe donde está el cursor. Si el modelo no está, la misma línea ofrece «Descargar (≈313 MB) / Ahora no». TPLV 31.
 - **Borrar notas:** ya no está dentro de la nota; en el panel del bloc (lista y cuadrícula), cada nota libre muestra un tacho al pasar el mouse, con confirmación. Las notas de dossier no se borran desde el bloc. En el modo de elegir notas el tacho se oculta.
+
+
+## 2026-12-19 — Funciones de entrevista, para después
+
+- Frank considera que el dictado en vivo le da un gran valor agregado a la app y que el modelo Nano (≈313 MB) pesa menos que el de Whisper. Con eso, la base técnica de la fase 1 queda completa.
+- Grabar clases o entrevistas, separar hablantes (WeSpeaker) y transcribir audios largos quedan **pospuestos** hasta después del rediseño. El motor copiado en `voz/` ya trae lo necesario (`speaker.js`, `transcribe` por bloques), así que retomarlo no exige cambiar de modelo.
+- Siguiente paso: el rediseño por bocetos en imágenes.
