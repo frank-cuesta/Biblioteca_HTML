@@ -27,7 +27,6 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
 .sec p { margin: 0 0 28px; font-style: italic; color: #5c554b; }
 .sec button { font: 600 15px/1 system-ui, sans-serif; padding: 13px 22px; border-radius: 999px; border: 1px solid #1f1d1a; background: transparent; color: inherit; cursor: pointer; }
 .sec button:hover { background: #1f1d1a; color: #f7f4ee; }
-@media (prefers-color-scheme: dark) { html, body, .sec { background: #1d1a17; } .sec { color: #efe8dc; } .sec p { color: #b9ae9c; } .sec button { border-color: #efe8dc; } .sec button:hover { background: #efe8dc; color: #1d1a17; } }
 </style>
 </head>
 <body>
@@ -87,7 +86,25 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
     var d0 = destino(); history.replaceState(null, '', location.pathname + '#/dossier/' + encodeURIComponent(new URLSearchParams(location.search).get('leer')));
     vista.src = d0.url;
   } else ir();
+  function colorDe(doc) {
+    try {
+      var w = doc.defaultView, vacio = function (x) { return !x || x === 'transparent' || /rgba\(.*,\s*0\)$/.test(x); };
+      // lo que se ve en el centro de la pantalla (p. ej., la portada que se agranda al abrir un dossier)
+      var e = doc.elementFromPoint(w.innerWidth / 2, w.innerHeight / 2);
+      while (e && e !== doc.documentElement) { var b = w.getComputedStyle(e).backgroundColor; if (!vacio(b)) return b; e = e.parentElement; }
+      var c = w.getComputedStyle(doc.body).backgroundColor;
+      if (!c || c === 'transparent' || /rgba\(.*,\s*0\)$/.test(c)) c = w.getComputedStyle(doc.documentElement).backgroundColor;
+      return c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c) ? c : null;
+    } catch (e) { return null; }
+  }
+  function pintar(c) { if (c) { document.documentElement.style.background = c; document.body.style.background = c; } }
   vista.addEventListener('load', function () {
+    try {
+      var w = vista.contentWindow, doc = vista.contentDocument;
+      pintar(colorDe(doc));
+      w.addEventListener('pagehide', function () { pintar(colorDe(doc)); });
+      w.addEventListener('beforeunload', function () { pintar(colorDe(doc)); });
+    } catch (e) {}
     var r = rutaDe(vista.contentWindow);
     var enSeccion = /^#\/(notas|cafeteria)\b/.test(location.hash);
     if (r && !enSeccion && location.hash !== r) history.replaceState(null, '', location.pathname + r);
