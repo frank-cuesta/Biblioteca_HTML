@@ -146,3 +146,10 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **La paleta abre el mismo «Estilo de lectura» del dossier** (12 temas y claro/oscuro). Por otro lado, el tipo de hoja (rayas, cuadrícula, Cornell, en blanco) tiene su propio botón con un ícono de página.
 - **Al seleccionar texto en una nota solo aparecen los 6 colores del resaltador** (y quitar), flotando debajo de la selección como en el dossier. Las negritas y demás quedan en la barra fija de abajo.
 - **Transiciones:** el respaldo del telón ya no toma el color del centro de la pantalla (eso daba el verde al abrir Notas); ahora usa el papel de la página que se va. Además, al tocar «Notas» o «Cafetería» en el home, la pantalla crece desde el botón con el color del papel, el ícono y el nombre de la sección (`window.parent.__zoomA`, vía `__ir(ruta, boton, opciones)`). Toda sección nueva que se abra desde un botón debe usar esta transición. El zoom de la pastilla del pomodoro queda igual.
+
+## 2026-12-19 — Tercera ronda de detalles del bloc
+
+- **Volumen escribible:** en el bloc, el número del volumen se puede tocar y escribir (Enter fija, Esc cancela), igual que en el dossier. La rueda del ratón sobre el botón también lo sube o baja.
+- **Audiolibro de las notas:** al tocar los audífonos se entra directo a «elegir el fragmento»: la frase bajo el mouse se sombrea y un clic empieza a leer desde ahí, frase por frase y resaltando la que suena. Como las notas no tienen pasador, se omitió la opción «desde el pasador». Usa la voz y la velocidad guardadas del audiolibro del dossier. Si se escribe mientras lee, se detiene.
+- **Renglones:** las rayas (y Cornell) del editor se corrieron para que la letra se apoye sobre la línea en vez de quedar atravesada.
+- **Dictado:** antes de dictar se pide el micrófono al navegador (Edge a veces no lo pide desde el reconocimiento de voz) y, si el idioma del navegador no se admite, se prueba con es-ES, es-MX y es.
