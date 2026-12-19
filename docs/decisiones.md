@@ -138,3 +138,11 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - 72 llaveros (30 comunes, 21 raros, 14 épicos, 7 legendarios); legendario cada 7 dossiers completos; la biblioteca elige el llavero en silencio. El espacio se llama «Tus llaveros».
 - Música: home y pomodoro con el lofi original; en el dossier se elige pista; sin efectos de ambiente superpuestos.
 - Nombres del producto sin tilde (pensando en angloparlantes). «Folios» = documentos propios que no son dossiers.
+
+## 2026-12-19 — Segunda ronda de ajustes al bloc y transiciones hacia secciones
+
+- **Botón de música del bloc** ahora es el mismo de todas partes: la onda se mueve con la música y, al pasar el ratón, aparece el volumen. Así, el bloc no tiene un control propio.
+- **Vista lista/cuadrícula** pasa a ser un interruptor de dos botones pegados, igual al claro/oscuro del panel de estilos del dossier.
+- **La paleta abre el mismo «Estilo de lectura» del dossier** (12 temas y claro/oscuro). Por otro lado, el tipo de hoja (rayas, cuadrícula, Cornell, en blanco) tiene su propio botón con un ícono de página.
+- **Al seleccionar texto en una nota solo aparecen los 6 colores del resaltador** (y quitar), flotando debajo de la selección como en el dossier. Las negritas y demás quedan en la barra fija de abajo.
+- **Transiciones:** el respaldo del telón ya no toma el color del centro de la pantalla (eso daba el verde al abrir Notas); ahora usa el papel de la página que se va. Además, al tocar «Notas» o «Cafetería» en el home, la pantalla crece desde el botón con el color del papel, el ícono y el nombre de la sección (`window.parent.__zoomA`, vía `__ir(ruta, boton, opciones)`). Toda sección nueva que se abra desde un botón debe usar esta transición. El zoom de la pastilla del pomodoro queda igual.
