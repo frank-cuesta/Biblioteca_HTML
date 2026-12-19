@@ -7,7 +7,7 @@ Lista viva. Casi todo está «en debate» hasta que Frank vea el boceto.
 2. **Pomodoro global**: indicador fuera del dossier, aviso al volver, bloqueo de la cafetería.
 3. **Bloc de notas**: lista/cuadrícula, editor, estilos de hoja, dictado, nota del dossier sincronizada, «Convertir en dossier», «Buscar imagen».
 4. **Panel «Mis notas»** ampliado.
-5. **Grabar clase/entrevista** con modelo local (al final de la fase).
+5. ~~Grabar clase/entrevista con modelo local~~ → **pospuesto** (2026-12-19, decisión de Frank). El dictado en vivo ya está resuelto con el motor de Earshot; separar hablantes, grabar clases y entrevistas queda para después del rediseño.
 6. **Cafetería** (zona zen): flashcards por dossier/colección/mezcla, minijuegos, gato.
 7. **Google Drive**: respaldo automático.
 
