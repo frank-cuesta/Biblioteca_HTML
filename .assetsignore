@@ -1,0 +1,9 @@
+# Lo que no se publica en Cloudflare: código fuente, documentación y archivos de trabajo
+.git
+src
+docs
+*.md
+wrangler.jsonc
+.assetsignore
+Abrir en local.bat
+servidor-local.ps1
