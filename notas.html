@@ -98,6 +98,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes micLate{50%{box-shadow:0 0 0 7px rgba(179,38,30,.2)}}
 .dict{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:35;max-width:min(680px,90vw);padding:8px 16px;border-radius:999px;background:var(--card);border:1px solid var(--rule);box-shadow:var(--shadow);font-size:15px;font-style:italic;color:var(--quiet);display:none}
 .dict.ver{display:block}
+.dict .vz-niv{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:8px;vertical-align:middle;transition:transform .08s}
+.vz-fondo{position:fixed;inset:0;z-index:60;background:rgba(20,18,15,.38);display:grid;place-items:center;animation:vzIn .2s ease}
+@keyframes vzIn{from{opacity:0}}
+.vz{width:min(460px,92vw);background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.25);padding:26px 26px 20px;text-align:center}
+.vz-ic{width:54px;height:54px;margin:0 auto 12px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center}.vz-ic svg{width:26px;height:26px}
+.vz h3{font-size:24px;margin:0 0 10px}.vz p{font-size:15.5px;line-height:1.55;color:var(--ink-2);margin:0 0 10px}
+.vz .vz-nota{font-size:13.5px;color:var(--quiet)}
+.vz-bar{height:8px;border-radius:8px;background:var(--rule-soft);overflow:hidden;margin:14px 0 6px}.vz-bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:8px;transition:width .3s}
+.vz .vz-mb{font:13px/1.3 system-ui,sans-serif;color:var(--quiet);font-variant-numeric:tabular-nums}
+.vz-acc{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.vz-b{font:600 14px/1 system-ui,sans-serif;padding:11px 18px;border-radius:999px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}.vz-b.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn-conv{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--rule);background:var(--card);font:600 14px/1 system-ui,sans-serif;white-space:nowrap}
 .btn-conv:hover{border-color:var(--ink-2)}
 .btn-conv svg{width:17px;height:17px;color:var(--accent)}
@@ -364,7 +375,7 @@ body.pm-open #estBtn,body.pm-open #clVitBtn{display:none!important}
     $('edBan').classList.toggle('ver', esD);
     $('edBorrar').hidden = esD;
     if (esD) { $('edLogo').outerHTML = logoHTML(n, 'logo" id="edLogo'); $('edBanTx').innerHTML = 'Esta es la nota general de <b>' + esc(n.titulo) + '</b>: es la misma que ves en «Mis notas» dentro del dossier.'; }
-    meta(); $('ed').classList.add('ver');
+    meta(); $('ed').classList.add('ver'); setTimeout(vozPrecargar, 800);
     setTimeout(function () { (esD || n.titulo ? $('edTxt') : $('edTitulo')).focus(); }, 60);
   }
   function meta() { if (!actual) return; var c = new Date(actual.creada), e = new Date(actual.editada); $('edMeta').textContent = (actual.tipo === 'dossier' ? 'Nota del dossier' : 'Nota libre') + ' · creada el ' + c.toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }) + ' · editada ' + e.toLocaleString('es-CO', { weekday: 'long', hour: '2-digit', minute: '2-digit' }); }
@@ -429,38 +440,181 @@ body.pm-open #estBtn,body.pm-open #clVitBtn{display:none!important}
   });
   ed.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && /^[biu]$/i.test(e.key)) setTimeout(programar, 0); });
 
-  // ---- Dictado: hablas y se escribe donde está el cursor (dictado del navegador; el audio no se guarda) ----
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, dictando = false, dictEl = $('dict');
-  function dictParar() { dictando = false; $('edMic').classList.remove('on'); dictEl.classList.remove('ver'); try { rec && rec.stop(); } catch (e) {} }
-  $('edMic').addEventListener('click', function () {
-    if (!SR) { alert('Tu navegador no permite dictar. Prueba con Chrome o Edge.'); return; }
-    if (dictando) { dictParar(); return; }
-    if (!rangoEnEditor() && document.activeElement !== ed) { ed.focus(); var rg = document.createRange(); rg.selectNodeContents(ed); rg.collapse(false); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); }
-    var idiomas = [navigator.language || 'es-CO', 'es-ES', 'es-MX', 'es'].filter(function (x, k, a) { return /^es/i.test(x) && a.indexOf(x) === k; }), iIdioma = 0;
-    function permiso() { if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve(); return navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) { st.getTracks().forEach(function (t) { t.stop(); }); }); }
-    dictando = true; $('edMic').classList.add('on'); dictEl.textContent = 'Pidiendo el micrófono…'; dictEl.classList.add('ver');
-    permiso().then(arrancar, function (er) { dictando = false; $('edMic').classList.remove('on'); dictEl.textContent = (er && er.name === 'NotFoundError') ? 'No encontré un micrófono conectado.' : 'El navegador no me dio permiso para usar el micrófono. Revisa el ícono del candado en la barra de direcciones.'; setTimeout(function () { if (!dictando) dictEl.classList.remove('ver'); }, 7000); });
-    function arrancar() {
-    if (!dictando) return;
-    rec = new SR(); rec.lang = idiomas[iIdioma] || 'es-ES'; rec.continuous = true; rec.interimResults = true;
-    rec.onresult = function (e) {
-      var tmp = '';
-      for (var i = e.resultIndex; i < e.results.length; i++) { var r = e.results[i]; if (r.isFinal) { ed.focus(); var t = r[0].transcript.trim(); if (t) { document.execCommand('insertText', false, t.charAt(0).toUpperCase() + t.slice(1) + '. '); programar(); } } else tmp += r[0].transcript; }
-      dictEl.textContent = tmp ? '… ' + tmp : 'Te escucho…';
+  // ---- Dictado en tu equipo: Whisper corre dentro del navegador (voz-worker.js). Tu voz no sale del computador. ----
+  // «Preciso» (Whisper large-v3-turbo, por la tarjeta gráfica con WebGPU) o «Ligero» (Whisper small, por el procesador).
+  var VOZ_K = 'autodidacta-voz-v1', dictando = false, dictEl = $('dict');
+  var MODELOS = {
+    preciso: { modelo: 'onnx-community/whisper-large-v3-turbo', device: 'webgpu', dtype: { encoder_model: 'q4f16', decoder_model_merged: 'q4f16' }, mb: 565, nombre: 'preciso' },
+    ligero: { modelo: 'onnx-community/whisper-small', device: 'wasm', dtype: 'q8', mb: 250, nombre: 'ligero' }
+  };
+  function vozCfg() { try { return JSON.parse(localStorage.getItem(VOZ_K) || '{}'); } catch (e) { return {}; } }
+  function vozSet(c) { try { localStorage.setItem(VOZ_K, JSON.stringify(c)); } catch (e) {} }
+  var gpuF16 = null;
+  function gpuSirve() { if (gpuF16 !== null) return Promise.resolve(gpuF16); if (!navigator.gpu) return Promise.resolve(gpuF16 = false); return navigator.gpu.requestAdapter().then(function (a) { return (gpuF16 = !!(a && a.features.has('shader-f16'))); }, function () { return (gpuF16 = false); }); }
+  function modeloElegido() { var c = vozCfg(); if (c.forzar && MODELOS[c.forzar]) return Promise.resolve(MODELOS[c.forzar]); return gpuSirve().then(function (g) { return g ? MODELOS.preciso : MODELOS.ligero; }); }
+  function listo(m) { return !!(vozCfg().listos || {})[m.modelo]; }
+  function chip(t, ms) { dictEl.innerHTML = t; dictEl.classList.add('ver'); clearTimeout(chip.t); if (ms) chip.t = setTimeout(function () { if (!dictando && !VZ.pend) dictEl.classList.remove('ver'); }, ms); }
+  // El trabajador que tiene el modelo
+  var VZ = { w: null, m: null, listo: false, esperando: [], pend: 0, sig: 1, prox: 1, res: {}, archivos: {}, alListo: null };
+  function trabajador(m) {
+    if (VZ.w && VZ.m === m) return VZ.w;
+    if (VZ.w) { VZ.w.terminate(); }
+    VZ.m = m; VZ.listo = false; VZ.archivos = {};
+    VZ.w = new Worker('voz-worker.js', { type: 'module' });
+    VZ.w.onmessage = function (e) {
+      var d = e.data;
+      if (d.t === 'prog') { if (d.file) { var a = VZ.archivos[d.file] || (VZ.archivos[d.file] = { l: 0, t: 0 }); if (d.total) a.t = d.total; if (d.loaded) a.l = d.loaded; if (d.status === 'done' && a.t) a.l = a.t; } progreso(); }
+      else if (d.t === 'listo') { VZ.listo = true; var c = vozCfg(); c.listos = c.listos || {}; if (!c.listos[m.modelo]) { c.listos[m.modelo] = Date.now(); vozSet(c); } descargaLista(); if (VZ.alListo) { var f = VZ.alListo; VZ.alListo = null; f(); } }
+      else if (d.t === 'texto') { VZ.res[d.id] = d.texto; volcar(); }
+      else if (d.t === 'error') {
+        if (d.id) { VZ.res[d.id] = ''; volcar(); }
+        if (!VZ.listo) {
+          if (m === MODELOS.preciso) { // si la tarjeta gráfica no pudo, se pasa al ligero
+            var c2 = vozCfg(); c2.forzar = 'ligero'; c2.gpuFallo = d.m; vozSet(c2);
+            chip('La tarjeta gráfica no pudo con el modelo preciso; probaré con el ligero.', 6000); VZ.w.terminate(); VZ.w = null; cerrarDescarga(); dictParar(); return;
+          }
+          chip('No pude preparar el dictado: ' + esc(d.m), 9000); cerrarDescarga(); dictParar();
+        }
+      }
     };
-    var oido = false;
-    rec.onstart = function () { oido = true; };
-    rec.onerror = function (e) {
-      var M = { 'not-allowed': 'El navegador no me dio permiso para usar el micrófono. Revisa el ícono del candado en la barra de direcciones.', 'service-not-allowed': 'Este navegador no ofrece el servicio de dictado. Prueba en Chrome o Edge.', 'network': 'El dictado necesita internet y el servicio de voz de tu navegador no respondió. Opera no lo incluye: prueba en Chrome o Edge.', 'audio-capture': 'No encontré un micrófono conectado.', 'language-not-supported': 'Tu navegador no dicta en este idioma.' };
-      if (e.error === 'no-speech' || e.error === 'aborted') return;
-      if (e.error === 'language-not-supported' && iIdioma < idiomas.length - 1) { iIdioma++; try { rec.onend = null; rec.abort(); } catch (er) {} arrancar(); return; }
-      dictEl.textContent = M[e.error] || ('El dictado falló (' + e.error + ').'); dictEl.classList.add('ver'); dictando = false; $('edMic').classList.remove('on'); setTimeout(function () { if (!dictando) dictEl.classList.remove('ver'); }, 7000);
-    };
-    rec.onend = function () { if (dictando) { try { rec.start(); } catch (er) { dictParar(); } } };
-    setTimeout(function () { if (dictando && !oido) { dictEl.textContent = 'El servicio de dictado del navegador no respondió. En Opera no existe; en Edge revisa que el micrófono esté permitido para este sitio.'; } }, 5000);
-    try { rec.start(); dictEl.textContent = 'Te escucho…'; dictEl.classList.add('ver'); } catch (e) { dictParar(); alert('No pude encender el micrófono.'); }
+    VZ.w.onerror = function (e) { cerrarDescarga(); VZ.w = null; chip('No pude abrir el dictado' + (e.message ? ' (' + esc(e.message) + ')' : ': revisa tu conexión a internet para la primera descarga') + '.', 8000); dictParar(); };
+    VZ.w.postMessage({ t: 'cargar', modelo: m.modelo, device: m.device, dtype: m.dtype });
+    return VZ.w;
+  }
+  function bytesBajados() { var l = 0, t = 0; Object.keys(VZ.archivos).forEach(function (k) { if (!/\.onnx/.test(k) && VZ.archivos[k].t < 2e6) return; l += VZ.archivos[k].l; t += VZ.archivos[k].t; }); return { l: l, t: Math.max(t, VZ.m ? VZ.m.mb * 1e6 * .95 : 0) }; }
+  // Ventana de descarga (una sola vez, como el mapa de un juego)
+  var dl = null;
+  function cerrarDescarga() { if (dl) { dl.remove(); dl = null; } }
+  function abrirDescarga(m) {
+    cerrarDescarga();
+    dl = document.createElement('div'); dl.className = 'vz-fondo';
+    dl.innerHTML = '<div class="vz" role="dialog" aria-modal="true" aria-label="Dictado en tu equipo"><div class="vz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></div>' +
+      '<h3>Dictado en tu equipo</h3><p>Para dictar sin depender del navegador, la app descarga <b>una sola vez</b> un modelo de voz (Whisper) de unos <b>' + m.mb + ' MB</b>. Después funciona en Opera, Edge y Chrome, incluso sin internet, y tu voz nunca sale de tu computador.</p>' +
+      '<p class="vz-nota">' + (m === MODELOS.preciso ? 'Tu equipo tiene tarjeta gráfica compatible, así que usaré el modelo <b>preciso</b> (Whisper large-v3-turbo).' : 'Usaré el modelo <b>ligero</b> (Whisper small), que corre en el procesador.') + '</p>' +
+      '<div class="vz-bar" hidden><i></i></div><p class="vz-mb" hidden></p>' +
+      '<div class="vz-acc"><button class="vz-b" data-v="no">Ahora no</button><button class="vz-b pri" data-v="si">Descargar (≈' + m.mb + ' MB)</button></div></div>';
+    document.body.appendChild(dl);
+    dl.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-v]'); if (!b) { if (e.target === dl && !VZ.w) cerrarDescarga(); return; }
+      if (b.dataset.v === 'no') { cerrarDescarga(); return; }
+      if (b.dataset.v === 'ocultar') { cerrarDescarga(); chip('El modelo se sigue descargando. Te aviso al terminar.', 4000); return; }
+      if (b.dataset.v === 'si') {
+        dl.querySelector('.vz-bar').hidden = false; dl.querySelector('.vz-mb').hidden = false;
+        dl.querySelector('.vz-acc').innerHTML = '<button class="vz-b" data-v="ocultar">Seguir escribiendo mientras baja</button>';
+        trabajador(m); progreso();
+      }
+    });
+  }
+  function progreso() {
+    var b = bytesBajados(), pct = b.t ? Math.min(100, b.l / b.t * 100) : 0, txt = Math.round(b.l / 1e6) + ' de ' + Math.round(b.t / 1e6) + ' MB';
+    if (pct >= 99.5 && !VZ.listo) txt = 'Preparando el modelo en tu equipo…';
+    if (dl && dl.querySelector('.vz-bar')) { dl.querySelector('.vz-bar i').style.width = pct.toFixed(1) + '%'; dl.querySelector('.vz-mb').textContent = txt; }
+    else if (!VZ.listo && b.l > 2e6 && b.l < b.t * .995) chip('Descargando el dictado · ' + txt);
+    else if (!VZ.listo && dictando) chip('Preparando el dictado…');
+  }
+  function descargaLista() {
+    var estaba = !!dl; cerrarDescarga();
+    if (dictando) { chip('Te escucho… <span class="vz-niv"></span>'); return; }
+    if (estaba || dictEl.classList.contains('ver')) chip('El dictado ya está listo. Toca el micrófono y habla.', 6000);
+  }
+  // ---- Micrófono y detección de voz: se corta en las pausas y cada trozo se transcribe ----
+  var MIC = null;
+  var NODO = "class Oido extends AudioWorkletProcessor{process(i){var c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('oido',Oido);";
+  function microfono() {
+    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }).then(function (st) {
+      var ctx = new AudioContext({ sampleRate: 16000 }), url = URL.createObjectURL(new Blob([NODO], { type: 'application/javascript' }));
+      return ctx.audioWorklet.addModule(url).then(function () {
+        var src = ctx.createMediaStreamSource(st), nodo = new AudioWorkletNode(ctx, 'oido');
+        src.connect(nodo); MIC = { st: st, ctx: ctx, nodo: nodo, sr: ctx.sampleRate };
+        var B = Math.round(MIC.sr * .03), blq = new Float32Array(B), n = 0, piso = .004, voz = 0, sil = 0, seg = null, previo = [], hablaBl = 0;
+        nodo.port.onmessage = function (e) {
+          var x = e.data;
+          for (var k = 0; k < x.length; k++) { blq[n++] = x[k]; if (n === B) { bloque(blq.slice(0)); n = 0; } }
+        };
+        function bloque(b) {
+          var q = 0; for (var k = 0; k < b.length; k++) q += b[k] * b[k]; var rms = Math.sqrt(q / b.length);
+          var umbral = Math.max(.01, piso * 3.2), alto = rms > umbral;
+          if (!seg && !alto) piso = piso * .97 + rms * .03;
+          var nv = dictEl.querySelector('.vz-niv'); if (nv) nv.style.transform = 'scale(' + (1 + Math.min(1.4, rms * 25)).toFixed(2) + ')';
+          if (!seg) {
+            previo.push(b); if (previo.length > 12) previo.shift();
+            voz = alto ? voz + 1 : 0;
+            if (voz >= 3) { seg = previo.slice(); previo = []; sil = 0; hablaBl = voz; }
+            return;
+          }
+          seg.push(b); if (alto) { hablaBl++; sil = 0; } else sil++;
+          if (sil * 30 >= 850 || seg.length * 30 >= 25000) cerrarTrozo();
+        }
+        function cerrarTrozo() { var s2 = seg; seg = null; voz = 0; if (hablaBl < 10) return; enviar(s2); }
+        MIC.vaciar = function () { if (seg) cerrarTrozo(); };
+      });
+    });
+  }
+  function enviar(blqs) {
+    var len = 0; blqs.forEach(function (b) { len += b.length; }); var a = new Float32Array(len), o = 0; blqs.forEach(function (b) { a.set(b, o); o += b.length; });
+    if (MIC && MIC.sr !== 16000) a = remuestrear(a, MIC.sr);
+    var id = VZ.sig++; VZ.pend++; if (dictando) chip('Escribiendo… <span class="vz-niv"></span>');
+    VZ.w.postMessage({ t: 'oir', id: id, audio: a, modelo: VZ.m.modelo, device: VZ.m.device, dtype: VZ.m.dtype }, [a.buffer]);
+  }
+  function remuestrear(a, sr) { var r = 16000 / sr, n = Math.floor(a.length * r), o = new Float32Array(n); for (var i = 0; i < n; i++) { var x = i / r, k = Math.floor(x), f = x - k; o[i] = (a[k] || 0) * (1 - f) + (a[k + 1] || 0) * f; } return o; }
+  // Los textos se escriben en orden, donde está el cursor
+  var BASURA = /^\s*(gracias( por ver( el video)?)?|subt[ií]tulos.*|.*amara\.org.*|suscr[ií]bete.*|\.+|…)\s*[.!]*\s*$/i;
+  function volcar() {
+    while (VZ.res.hasOwnProperty(VZ.prox)) {
+      var t = (VZ.res[VZ.prox] || '').replace(/\[[^\]]*\]|\([^)]*\)/g, '').replace(/\s+/g, ' ').trim(); delete VZ.res[VZ.prox]; VZ.prox++; VZ.pend = Math.max(0, VZ.pend - 1);
+      if (t && !BASURA.test(t) && $('ed').classList.contains('ver')) escribir(t);
     }
+    if (!VZ.pend) { if (dictando) chip('Te escucho… <span class="vz-niv"></span>'); else dictEl.classList.remove('ver'); }
+  }
+  function escribir(t) {
+    if (!rangoEnEditor()) { ed.focus(); var rg = document.createRange(); rg.selectNodeContents(ed); rg.collapse(false); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); }
+    var r = rangoEnEditor(), antes = '';
+    if (r) { try { var pr = document.createRange(); pr.selectNodeContents(ed); pr.setEnd(r.startContainer, r.startOffset); antes = pr.toString(); } catch (e) {} }
+    var ult = antes.replace(/[ \u00a0]+$/, '').slice(-1);
+    if (!ult || /[.!?…\n]/.test(ult)) t = t.charAt(0).toUpperCase() + t.slice(1);
+    if (antes && !/[\s\u00a0]$/.test(antes)) t = ' ' + t;
+    document.execCommand('insertText', false, t); programar();
+  }
+  function dictParar() {
+    var habia = dictando; dictando = false; $('edMic').classList.remove('on');
+    if (MIC) { try { MIC.vaciar && MIC.vaciar(); } catch (e) {} try { MIC.st.getTracks().forEach(function (t) { t.stop(); }); MIC.ctx.close(); } catch (e) {} MIC = null; }
+    if (VZ.pend) chip('Escribiendo lo último…'); else if (habia) dictEl.classList.remove('ver');
+  }
+  function dictEmpezar(m) {
+    if (!rangoEnEditor() && document.activeElement !== ed) { ed.focus(); var rg = document.createRange(); rg.selectNodeContents(ed); rg.collapse(false); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); }
+    dictando = true; $('edMic').classList.add('on'); chip('Pidiendo el micrófono…');
+    trabajador(m);
+    microfono().then(function () {
+      if (!dictando) { dictParar(); return; }
+      if (VZ.listo) chip('Te escucho… <span class="vz-niv"></span>'); else { chip('Preparando el dictado…'); VZ.alListo = function () { if (dictando) chip('Te escucho… <span class="vz-niv"></span>'); }; }
+    }, function (er) {
+      dictando = false; $('edMic').classList.remove('on');
+      chip(er && er.name === 'NotFoundError' ? 'No encontré un micrófono conectado.' : 'El navegador no me dio permiso para usar el micrófono. Revisa el ícono del candado en la barra de direcciones.', 8000);
+    });
+  }
+  $('edMic').addEventListener('click', function () {
+    if (dictando) { dictParar(); return; }
+    if (typeof AudioWorkletNode === 'undefined' || !navigator.mediaDevices) { alert('Este navegador no permite usar el micrófono aquí.'); return; }
+    modeloElegido().then(function (m) {
+      if (VZ.w && VZ.m === m && !VZ.listo && !dl) { chip('El modelo se sigue descargando…', 3000); progreso(); return; }
+      if (listo(m) || (VZ.listo && VZ.m === m)) dictEmpezar(m); else abrirDescarga(m);
+    });
   });
+  // Con el modelo ya descargado, se prepara al abrir una nota (como cargar el mapa) para que el dictado arranque al instante
+  function vozPrecargar() { modeloElegido().then(function (m) { if (listo(m) && !(VZ.w && VZ.m === m)) trabajador(m); }); }
+  // Modo administrador: probar el modelo con un audio de ejemplo
+  window.__vozProbar = function () {
+    modeloElegido().then(function (m) {
+      chip('Probando el modelo ' + m.nombre + '…'); trabajador(m);
+      fetch('https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/jfk.wav').then(function (r) { return r.arrayBuffer(); }).then(function (buf) { return new OfflineAudioContext(1, 16000, 16000).decodeAudioData(buf); }).then(function (ab) {
+        var a = ab.getChannelData(0).slice(0), t0 = performance.now(), id = 'p' + Date.now();
+        var w = VZ.w, h = function (e) { if (e.data.id !== id) return; w.removeEventListener('message', h); var s = ((performance.now() - t0) / 1000).toFixed(1); if (e.data.t === 'texto') chip('Modelo ' + m.nombre + ' (' + m.device + ') · ' + s + ' s · «' + esc(e.data.texto.trim()) + '»', 20000); else chip('Falló: ' + esc(e.data.m), 15000); };
+        w.addEventListener('message', h); w.postMessage({ t: 'oir', id: id, audio: a, modelo: m.modelo, device: m.device, dtype: m.dtype }, [a.buffer]);
+      }).catch(function (e) { chip('No pude bajar el audio de ejemplo: ' + esc(String(e)), 8000); });
+    });
+  };
+  window.__vozEstado = function () { return { cfg: vozCfg(), modelo: VZ.m && VZ.m.modelo, listo: VZ.listo, pend: VZ.pend, gpu: gpuF16, bajado: bytesBajados() }; };
+  try { var va = sessionStorage.getItem('autodidacta-voz-admin'); if (va) { sessionStorage.removeItem('autodidacta-voz-admin'); if (va === 'probar') setTimeout(window.__vozProbar, 600); } } catch (e) {}
 
   // ---- Convertir en dossier: una o varias notas van al «Crear dossier» de la biblioteca ----
   var eligiendo = false, temaPrevio = '';
