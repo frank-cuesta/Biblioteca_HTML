@@ -2,6 +2,11 @@
 
 Cada decisión con su fecha y su porqué. Lo más reciente arriba.
 
+## 2026-12-18 · Base, entrega 1 de 3: peso (hecha)
+- `index.html` pasó de 12,4 MB a 0,9 MB: lofi (FLAC, 2,6 MB) y las 5 pistas (MP3) van en `musica/`. El lofi se busca primero en IndexedDB (`lofi-flac-v1`, compartido con los dossiers) y si no, se baja.
+- Service worker con caché `autodidacta-v1`; `navigator.storage.persist()`; los fondos del pomodoro con `async` para no frenar la apertura del dossier. `TPLV` 22.
+- Siguen: entrega 2 (secciones con dirección propia y música global) y entrega 3 (pomodoro global + indicador = boceto 1).
+
 ## 2026-12-18 · La app se piensa primero como página web (GitHub Pages)
 
 - **Prioridad: la versión de GitHub Pages**, porque es la que Frank comparte con amigos y otras personas. Abrir con doble clic desde el disco deja de ser requisito.
