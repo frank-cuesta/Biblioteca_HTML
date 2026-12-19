@@ -2,13 +2,20 @@
 
 Cada decisión con su fecha y su porqué. Lo más reciente arriba.
 
+## 2026-12-18 · La app se piensa primero como página web (GitHub Pages)
+
+- **Prioridad: la versión de GitHub Pages**, porque es la que Frank comparte con amigos y otras personas. Abrir con doble clic desde el disco deja de ser requisito.
+- En consecuencia: código en **módulos JS** separados por sección; **música como .mp3 reales** (no base64: pesan ~33 % menos y empiezan a sonar antes); **service worker** que guarda la app en el navegador tras la primera visita (siguientes visitas casi instantáneas y uso sin internet); `navigator.storage.persist()` para que el navegador no borre IndexedDB.
+- Para probar en local: un `.bat` que levanta `localhost` (se comporta igual que GitHub Pages).
+- Ojo: los datos (IndexedDB/localStorage) son **por dirección**: lo guardado en `localhost` no aparece en GitHub Pages y viceversa. Se pasan con el respaldo .json (y luego con Drive).
+- Orden: primero la **base** (secciones con dirección interna, carga por partes, pomodoro global), luego el boceto 1 encima.
+
 ## 2026-12-18 · Arquitectura, pomodoro global y bloc de notas
 
 ### Arquitectura de la app
 - **Una sola página con secciones por dirección interna, sin recarga**: `#/home`, `#/dossier/…`, `#/notas`, `#/cafeteria`. Cada sección carga su código la primera vez que se entra.
   - *Por qué*: un amigo ingeniero propuso separar en páginas (href) porque el dossier se sentía sobrecargado. Páginas separadas cortarían la música y el pomodoro al navegar; las direcciones internas dan la separación por carpetas sin ese costo (como Gmail o Spotify web).
-- **La lentitud viene del tamaño del archivo (~12 MB)**, porque música, fondos y plantilla van incrustados en base64. Se sacan a **archivos `.js` aparte** que se cargan cuando hacen falta.
-  - *Por qué `.js`*: los `<script src>` funcionan abriendo el archivo desde el disco (`file://`); `fetch()` de JSON no. Frank prueba en local con doble clic y no quiere perder esa velocidad.
+- **La lentitud viene del tamaño del archivo (~12 MB)**, porque música, fondos y plantilla van incrustados en base64. Se sacan a archivos aparte que se cargan cuando hacen falta (ver la decisión «primero como página web»).
 - **Música**: la pista predeterminada (lofi del home) carga primero; las demás en segundo plano.
 - **Almacenamiento**: IndexedDB (base de datos del navegador, cientos de MB) para notas y audios durante esta fase, hasta Google Drive. `localStorage` (~5 MB) no alcanza para audio.
 - **Respaldos** (.json, importar): se quedan en el home, como siempre. Se quitan del panel del dossier.
