@@ -2,6 +2,12 @@
 
 Cada decisión con su fecha y su porqué. Lo más reciente arriba.
 
+## 2026-12-18 · Entornos: producción en GitHub Pages, pruebas en Cloudflare
+- Frank quiere trabajar como los proyectos serios: entorno de producción y entorno de pruebas separados, pensando en los usuarios futuros.
+- Otro repositorio en la misma cuenta no separa los datos (mismo origen `frank-cuesta.github.io`); por eso las pruebas van en Cloudflare (otro origen). No se creó una organización de GitHub porque el producto aún no tiene nombre.
+- Cloudflare (plan gratis, Workers con archivos estáticos) da vistas previas por rama. Además, GitHub Pages no permite uso comercial en su plan gratis: para la fase 2 (créditos) habrá que mudar producción a algo como Cloudflare.
+- El `.zip` pasa a ser opcional; las entregas se revisan en el enlace de pruebas.
+
 ## 2026-12-18 · Base, entrega 1 de 3: peso (hecha)
 - `index.html` pasó de 12,4 MB a 0,9 MB: lofi (FLAC, 2,6 MB) y las 5 pistas (MP3) van en `musica/`. El lofi se busca primero en IndexedDB (`lofi-flac-v1`, compartido con los dossiers) y si no, se baja.
 - Service worker con caché `autodidacta-v1`; `navigator.storage.persist()`; los fondos del pomodoro con `async` para no frenar la apertura del dossier. `TPLV` 22.

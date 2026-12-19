@@ -23,6 +23,19 @@ Una app web estática (`index.html` de ~0,9 MB más recursos aparte) para estudi
 - `build.py` también copia a la raíz `Abrir en local.bat` + `servidor-local.ps1` (servidor local en PowerShell, sin instalar nada).
 - Abrir `index.html` con doble clic (`file://`) ya no está soportado: la música no carga. Se prueba con el `.bat` o en GitHub Pages.
 
+## Entornos (desde el 2026-12-18)
+
+| Entorno | Rama | Dirección | Para qué |
+|---|---|---|---|
+| **Producción** | `main` | https://frank-cuesta.github.io/Biblioteca_HTML (GitHub Pages) | Lo aprobado; lo que ven los amigos de Frank |
+| **Pruebas** | `pruebas` | https://pruebas-biblioteca-html.f-d-cuesta-n.workers.dev (Cloudflare) | Entregas y bocetos para que Frank los revise, con datos del navegador aparte |
+| Copia de `main` en Cloudflare | `main` | https://biblioteca-html.f-d-cuesta-n.workers.dev | Respaldo; servirá para mudar producción en la fase 2 (GitHub Pages no permite uso comercial) |
+
+- Cloudflare Workers Builds (proyecto `biblioteca-html`, cuenta de Frank) publica solo en cada push: `main` con `npx wrangler deploy`, las demás ramas con `npx wrangler preview` (vista previa `<rama>-biblioteca-html.f-d-cuesta-n.workers.dev`).
+- `wrangler.jsonc` (con `"previews": {}` obligatorio) y `.assetsignore` (no publica `src/`, `docs/`, `.md`, el `.bat`) están en la raíz.
+- Flujo: trabajar en `pruebas` → push (libre) → Frank revisa en el enlace de pruebas → **solo cuando él diga** se une `pruebas` a `main`.
+- Se puede verificar el resultado de una publicación con `gh api repos/frank-cuesta/Biblioteca_HTML/commits/<sha>/check-runs`.
+
 ## Cómo probar
 
 Con Playwright (Chromium) contra un servidor local (`python3 -m http.server`) que sirva `index.html`, `pomodoro-fondos.js` y `llaveros/`. Revisar siempre consola sin errores y tomar capturas de lo cambiado.
@@ -33,8 +46,8 @@ Con Playwright (Chromium) contra un servidor local (`python3 -m http.server`) qu
 
 ## Reglas de trabajo con Frank (obligatorias)
 
-1. **Entrega por defecto**: un `.zip` con la carpeta `Biblioteca autodidacta/` (`index.html`, `musica/`, `llaveros/`, `pomodoro-fondos.js`, `sw.js`, `Abrir en local.bat`, `servidor-local.ps1`) **y capturas** de lo cambiado, sin esperar aprobación de imágenes.
-2. **GitHub**: los cambios de la app se suben **solo cuando él lo pide** en ese mensaje. Los `.md` de registro (este archivo, `docs/`) se pueden subir siempre, sin preguntar.
+1. **Entrega por defecto**: subir a `pruebas` y darle el enlace de pruebas, **con capturas** de lo cambiado. El `.zip` (carpeta `Biblioteca autodidacta/` con `index.html`, `musica/`, `llaveros/`, `pomodoro-fondos.js`, `sw.js`, `Abrir en local.bat`, `servidor-local.ps1`) solo si lo pide.
+2. **GitHub**: a la rama `pruebas` se sube libremente (es el entorno de revisión). A `main` (producción) los cambios de la app pasan **solo cuando él lo pide**. Los `.md` de registro (este archivo, `docs/`) se pueden subir a `main` siempre, sin preguntar.
 3. Antes de una tarea de más de ~3 minutos, avisar con «tiempo aprox: X».
 4. **Todo lo nuevo va también en el modo administrador** (botón para probarlo/forzarlo).
 5. Dialogar antes de programar cuando él lo pide; hace bocetos por rondas y prefiere ver en la práctica.
