@@ -1783,12 +1783,12 @@ function musAnim() {
   };
   MUS.raf = requestAnimationFrame(step);
 }
-$('musBtn').addEventListener('click', e => { e.stopPropagation(); if (MUS.on && MUS.blocked) { MUS.ctx.resume().then(() => { MUS.blocked = false; musBtn(); }); return; } if (MUS.on) musPause(true); else musPlay(); });
+$('musBtn').addEventListener('click', e => { e.stopPropagation(); if (MUS.on && MUS.ctx && MUS.ctx.state !== 'running') { MUS.ctx.resume().then(() => { MUS.blocked = false; musBtn(); musAnim(); }); return; } if (MUS.on && MUS.blocked) { MUS.ctx.resume().then(() => { MUS.blocked = false; musBtn(); }); return; } if (MUS.on) musPause(true); else musPlay(); });
 // Cada vez que se abre la biblioteca (o se vuelve desde un dossier) la música arranca; apagarla dura solo mientras sigas aquí
 // Si vienes de un dossier con música, sigue desde el mismo segundo; si no, empieza desde el principio, suave
 if (REG && REG.mus && REG.mus.on) setTimeout(() => { if (!MUS.on) musPlay({ offset: REG.mus.pos + (Date.now() - REG.mus.at) / 1000, fade: .35 }); }, 0);
 else if (musCfg().auto) setTimeout(() => { if (!MUS.on) musPlay(); }, 0);
-window.addEventListener('pagehide', () => { if (MUS.ctx) MUS.ctx.suspend(); });
+window.addEventListener('pagehide', () => { if (MUS.ctx && !window.__enMarco) MUS.ctx.suspend(); }); // dentro del marco la música sigue al cambiar de sección
 
 // ===== Crear y editar colecciones =====
 const PALETAS = [
@@ -2325,5 +2325,24 @@ getHandle().then(async h => {
 })();
 </script>
 
+<!-- Accesos a las secciones de la app (abajo a la derecha del home) -->
+<style>
+.secc{position:fixed;right:22px;bottom:22px;z-index:30;display:flex;flex-direction:column;gap:12px;align-items:flex-end}
+.secc a{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 20px 0 14px;border-radius:999px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);text-decoration:none;font:600 15px/1 Lora,Georgia,serif;box-shadow:0 8px 24px rgba(0,0,0,.12);transition:transform .18s,border-color .18s}
+.secc a:hover{transform:translateY(-2px);border-color:var(--ink)}
+.secc a span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent,#8a3b2e);color:#fff}
+.secc a.cafe span{background:#5b6b4a}
+.secc svg{width:17px;height:17px}
+body.leyendo .secc,dialog[open]~.secc{display:none}
+@media (max-width:640px){.secc{right:14px;bottom:14px}.secc a{height:44px;padding:0 14px 0 10px;font-size:14px}}
+</style>
+<nav class="secc" aria-label="Secciones">
+<a href="#" class="notas" id="irNotas" title="Tu bloc de notas"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span>Notas</a>
+<a href="#" class="cafe" id="irCafe" title="Cafetería: descanso entre lecturas"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2.5M12 3v2.5"/></svg></span>Cafetería</a>
+</nav>
+<script>
+document.getElementById('irNotas').addEventListener('click', function (e) { e.preventDefault(); if (window.__ir) __ir('#/notas'); });
+document.getElementById('irCafe').addEventListener('click', function (e) { e.preventDefault(); if (window.__ir) __ir('#/cafeteria'); });
+</script>
 </body>
 </html>

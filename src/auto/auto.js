@@ -146,7 +146,7 @@ function romanoN(r) { const V = { I: 1, V: 5, X: 10, L: 50, C: 100 }; r = r.toUp
 
 // Arma el HTML completo del dossier: el contenido de la IA + todas las herramientas de la plantilla.
 // Versión de la plantilla: al subirla, los dossiers guardados se «revisten» solos con las herramientas nuevas
-const TPLV = '28';
+const TPLV = '30';
 function revestir(html, mainNuevo) {
   const m = html.match(/<main class="page">\n?([\s\S]*?)\n?<\/main>/), k = html.match(/var KEY = '([^']+)'/); if (!m || !k) return null;
   const metas = html.match(/<meta name="(?:tipo|resumen|serie|gancho|generado|ejemplo)" content="[^"]*">/g) || [];
@@ -526,6 +526,8 @@ function crdRender() {
   const seg = (k, ops) => `<div class="cr-seg">${ops.map(([v, l]) => `<button type="button" data-k="${k}" data-v="${v}" class="${o[k] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   $('crdTabs').innerHTML = `<button type="button" data-paso="1" class="${CRD.paso === 1 ? 'on' : ''}"><i>1</i>Describe tu dossier</button><button type="button" data-paso="2" class="${CRD.paso === 2 ? 'on' : ''}"><i>2</i>Pega la respuesta de tu IA</button>`;
   $('crdBody').innerHTML = CRD.paso === 1 ? `
+    ${o.misNotas ? `<div class="cr-mn${CRD.mnAnim ? ' entra' : ''}" id="crMn"><div class="cr-mn-h"><span class="cr-mn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z"/></svg></span><div><b>${o.misNotasN > 1 ? o.misNotasN + ' notas de tu bloc' : 'Una nota de tu bloc'} van en el prompt</b><small>La IA las ordena, las explica a fondo y las amplía con teorías relacionadas.</small></div></div>
+      <div class="cr-mn-b"><button type="button" data-mn="ver">${CRD.mnVer ? 'Ocultar' : 'Ver notas'}</button><button type="button" data-mn="mas">+ Agregar más</button><button type="button" data-mn="quitar">Quitar notas</button></div>${CRD.mnVer ? `<pre class="cr-mn-tx">${esc(o.misNotas)}</pre>` : ''}</div>` : ''}
     <label class="cr-f"><span>¿Sobre qué quieres aprender?</span><input id="crTema" type="text" maxlength="200" placeholder="Por ejemplo: la Revolución francesa" value="${esc(o.tema)}"></label>
     <div class="cr-f"><span>¿Para qué?</span>${seg('para', [['examen', 'Examen o clase'], ['trabajo', 'Trabajo'], ['curiosidad', 'Curiosidad'], ['investigar', 'Investigar']])}</div>
     <div class="cr-f"><span>¿Cuánto sabes del tema?</span>${seg('nivel', [['nada', 'Nada todavía'], ['algo', 'Algo'], ['bastante', 'Bastante']])}</div>
@@ -535,7 +537,6 @@ function crdRender() {
       <div class="cr-bib">${(o.bib || []).map((b, i) => `<span class="cr-file"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 2.8h8l4 4v14.4H6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 2.8v4h4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span><b>${esc(b.nombre)}</b><small>${fmtNum(b.texto.length)} caracteres${b.recortado ? ' · se usará un extracto' : ''}</small></span><button type="button" data-bibx="${i}" aria-label="Quitar">✕</button></span>`).join('')}<button type="button" class="cr-add" id="crBibAdd">${CRD.leyendo ? 'Leyendo…' : '+ Agregar PDF o Word'}</button><input type="file" id="crBibFile" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden></div></div>
     <div class="cr-2"><label class="cr-f"><span>Colección <small>(opcional)</small><i class="cr-q" tabindex="0" data-tip="Agrupa los dossiers de un mismo tema, como los tomos de una serie. Si escribes una que ya existe, el dossier entra ahí y se lee en orden con los demás. Si la dejas vacía, la IA propone un nombre.">?</i></span><select id="crColSel"><option value="">La IA propone una</option>${cols.map(c => `<option value="${esc(c)}"${o.colSel === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}<option value="__nueva"${o.colSel === '__nueva' ? ' selected' : ''}>Nueva colección…</option></select>${o.colSel === '__nueva' ? `<input id="crCol" class="cr-colnew" type="text" maxlength="40" placeholder="Nombre de la nueva colección" value="${esc(o.colNew || '')}">` : ''}</label>
     <label class="cr-f"><span>Ampliar a partir de mis notas <small>(opcional)</small><i class="cr-q" tabindex="0" data-tip="Le pasa a la IA tus resaltados, comentarios y respuestas de un dossier que ya leíste. Así el nuevo profundiza en lo que te interesó y resuelve tus dudas, en lugar de repetir lo que ya sabes.">?</i></span><select id="crBase"><option value="">No, empezar de cero</option>${ds.filter(x => x.n && (x.n.hl || x.n.ans || x.n.gen)).map(x => `<option value="${esc(x.path)}"${o.base === x.path ? ' selected' : ''}>${esc(x.title)} · ${pl(x.n.hl + x.n.ans + (x.n.gen ? 1 : 0), 'nota', 'notas')}</option>`).join('')}</select></label></div>
-    ${o.misNotas ? `<p class="cr-help cr-misnotas">Incluye tus notas del bloc: <i>${esc(o.misNotas.slice(0, 140))}${o.misNotas.length > 140 ? '…' : ''}</i></p>` : ''}
     <div class="cr-foot"><p id="crHint">${o.tema.trim() ? 'Listo. Copia el prompt y pégalo en Claude, ChatGPT o la IA que prefieras.' : 'Escribe arriba el tema para continuar.'}</p><button type="button" class="btn pri cr-next" id="crCopy"${o.tema.trim() ? '' : ' disabled'}>Copiar prompt <span aria-hidden="true">→</span></button></div>`
   : `<p class="cr-help">Cuando tu IA termine, copia <b>toda</b> su respuesta y pégala aquí. La biblioteca arma el dossier con todas sus herramientas.</p>
     <textarea id="crPaste" placeholder="Pega aquí la respuesta completa de tu IA…" spellcheck="false"></textarea>
@@ -551,6 +552,14 @@ function crdMsg(R) {
     : `<b>«${esc(R.meta.titulo)}»</b> · ${pl(R.parts.length, 'parte', 'partes')}${R.preguntas ? ' · con preguntas' : ''}${R.refs ? ' · con referencias' : ''}${R.warns.length ? '<ul class="w">' + R.warns.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : ''}`;
 }
 $('crd').addEventListener('click', async e => {
+  const mn = e.target.closest('[data-mn]');
+  if (mn) {
+    const k = mn.dataset.mn;
+    if (k === 'ver') { CRD.mnVer = !CRD.mnVer; crdRender(); }
+    else if (k === 'quitar') { CRD.o.misNotas = ''; CRD.o.misNotasN = 0; CRD.o.misNotasIds = []; crdRender(); toast('Quité tus notas del prompt.'); }
+    else if (k === 'mas') { try { sessionStorage.setItem('autodidacta-notas-elegir', JSON.stringify({ ids: CRD.o.misNotasIds || [], tema: CRD.o.tema || '' })); } catch (er) {} $('crd').close(); if (window.__ir) __ir('#/notas'); }
+    return;
+  }
   if (e.target === $('crd') || e.target.closest('#crdX')) { $('crd').close(); return; }
   const tb = e.target.closest('[data-paso]'); if (tb) { CRD.paso = +tb.dataset.paso; crdRender(); return; }
   const sg = e.target.closest('[data-k]'); if (sg) { CRD.o[sg.dataset.k] = sg.dataset.v; crdRender(); return; }
@@ -689,8 +698,8 @@ addEventListener('hashchange', abrirCrearDesdeRuta);
 function abrirCrearDesdeNotas() {
   let d = null; try { d = JSON.parse(sessionStorage.getItem('autodidacta-desde-notas') || 'null'); sessionStorage.removeItem('autodidacta-desde-notas'); } catch (e) {}
   if (!d || !d.texto) return;
-  CRD.o = { tema: d.tema || '', extra: '', base: '', bib: [], misNotas: d.texto };
-  crdAbrir(1); toast(d.n > 1 ? 'Tus ' + d.n + ' notas ya están incluidas en el prompt. Escribe o ajusta el tema.' : 'Tu nota ya está incluida en el prompt. Escribe o ajusta el tema.');
+  CRD.o = { tema: d.tema || '', extra: '', base: '', bib: [], misNotas: d.texto, misNotasN: d.n || 1, misNotasIds: d.ids || [] };
+  CRD.mnAnim = true; CRD.mnVer = false; crdAbrir(1); CRD.mnAnim = false; toast(d.n > 1 ? 'Tus ' + d.n + ' notas ya están incluidas en el prompt. Escribe o ajusta el tema.' : 'Tu nota ya está incluida en el prompt. Escribe o ajusta el tema.');
 }
 
 // ----- Insignias: el pasador de cada dossier usa el ícono de su colección -----

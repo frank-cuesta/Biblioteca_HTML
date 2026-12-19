@@ -451,6 +451,7 @@ body.pm-open .musvol{left:auto;right:-6px;margin-left:0}
 <style>
 /* Panel «Mis notas»: más espacio para escribir y solo lo esencial arriba */
 .drawer{width:520px}
+.drawer.ajustado{width:var(--dw)}
 #dlMd,#dlJson,#impJson,#clearAll,#undoBtn,#redoBtn{display:none!important}
 .drawer .gen-h{display:flex;align-items:center;gap:6px}
 .drawer .gen-h h4{flex:1}
@@ -475,7 +476,6 @@ body.pm-open .musvol{left:auto;right:-6px;margin-left:0}
 <button class="sw naranja" data-c="naranja" title="Resaltar en naranja"></button>
 <button class="sw morado" data-c="morado" title="Resaltar en morado"></button>
 <button class="txt" id="hlComment">Comentar</button>
-<button class="txt" id="hlImg" title="Buscar imágenes de esto en Wikimedia Commons">Imagen</button>
 </div>
 <div class="hl-pop hl-ui nohl study" id="hlPop">
 <div class="q" id="popQuote"></div>
@@ -671,9 +671,6 @@ $('pen').addEventListener('click', function () { pen.on = !pen.on; savePen(); re
 $('pen').addEventListener('mousedown', function (e) { e.preventDefault(); });
 Array.prototype.forEach.call(bar.querySelectorAll('.sw'), function (b) { b.addEventListener('click', function () { create(b.getAttribute('data-c'), false); }); });
 $('hlComment').addEventListener('click', function () { create('amarillo', true); });
-// Buscar imagen: abre Wikimedia Commons (imágenes con licencia libre) con lo seleccionado
-$('hlImg').addEventListener('mousedown', function (e) { e.preventDefault(); });
-$('hlImg').addEventListener('click', function () { var t = window.getSelection().toString().replace(/\s+/g, ' ').trim().slice(0, 120); if (!t) return; window.open('https://commons.wikimedia.org/w/index.php?search=' + encodeURIComponent(t) + '&title=Special:MediaSearch&type=image', '_blank', 'noopener'); });
 var pop = $('hlPop');
 var noteCommitted = false;
 function openPop(h, m) {
@@ -1309,6 +1306,15 @@ window.__abrirPomodoro = function () { try { sessionStorage.removeItem('autodida
 window.addEventListener('storage', function (e) { if (e.key === PMR) { RUN = runLeer(); loop(); } });
 try { if (sessionStorage.getItem('autodidacta-abrir-pomodoro')) { sessionStorage.removeItem('autodidacta-abrir-pomodoro'); setTimeout(function () { openOv(); if (typeof zenActivo === 'function' && zenActivo() && window.__dossierMusicaTemporal) window.__dossierMusicaTemporal('zen', true); }, 0); } } catch (err) {}
 
+
+// El panel «Mis notas» se abre solo hasta el borde del texto, para seguir viendo la lectura (en pantallas angostas cubre)
+function ajustarPanel() {
+  var d = $('drawer'), ps = document.querySelectorAll('main p'), der = 0; if (!d) return;
+  for (var i = 0; i < ps.length && i < 40; i++) { var r = ps[i].getBoundingClientRect(); if (r.width > 200) der = Math.max(der, r.right); }
+  if (!der) return; var libre = innerWidth - der - 24;
+  if (libre >= 300) { d.style.setProperty('--dw', Math.min(560, libre) + 'px'); d.classList.add('ajustado'); } else d.classList.remove('ajustado');
+}
+addEventListener('resize', ajustarPanel); ajustarPanel(); setTimeout(ajustarPanel, 600);
 // ===== Notas generales: dictar por voz y abrir en el bloc de notas =====
 (function () {
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, activo = false, ta = $('general'), b = $('genDictar'), info = $('genDict');
@@ -1741,7 +1747,7 @@ function musAnim() {
   };
   MUS.raf = requestAnimationFrame(step);
 }
-$('musBtn').addEventListener('click', e => { e.stopPropagation(); if (MUS.on) musPause(true); else musPlay(); });
+$('musBtn').addEventListener('click', e => { e.stopPropagation(); if (MUS.on && MUS.ctx && MUS.ctx.state !== 'running') { MUS.ctx.resume().then(() => { MUS.blocked = false; musBtn(); musAnim(); }); return; } if (MUS.on) musPause(true); else musPlay(); });
 window.__dossierMusica = { vol: v => { if (v != null) { v = Math.max(0, Math.min(100, Math.round(v))); AJ.musica = Object.assign({}, AJ.musica || {}, { vol: v }); musVol(); try { const a = JSON.parse(localStorage.getItem('biblioteca-ajustes-v1')) || {}; a.musica = Object.assign({}, a.musica || {}, { vol: v }); localStorage.setItem('biblioteca-ajustes-v1', JSON.stringify(a)); } catch (e) {} } return musCfg().vol; }, on: () => MUS.on, play: () => musPlay(), toggle: () => { if (MUS.on) musPause(true); else musPlay(); },
   duck: d => { if (!MUS.on || !MUS.gain) return; const g = MUS.gain.gain, t = MUS.ctx.currentTime, v = musCfg().vol / 100 * .9; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(d ? v * .08 : v, t + (d ? .25 : .9)); } };
 // Al entrar al dossier la música suena sola (por defecto «Lluvia de tarde», o la última pista que elegiste).
@@ -1782,7 +1788,7 @@ document.addEventListener('click', e => {
   ov.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(16px at ${x}px ${y}px)`, offset: .2 }, { clipPath: `circle(${R}px at ${x}px ${y}px)` }], { duration: 650, easing: 'cubic-bezier(.7,0,.3,1)', fill: 'forwards' }).onfinish = () => { location.href = u; };
 }, true);
 window.addEventListener('pageshow', ev => { if (ev.persisted) { document.querySelectorAll('.volver').forEach(x => x.remove()); const mn = document.querySelector('main'); if (mn) mn.getAnimations().forEach(a => a.cancel()); } });
-window.addEventListener('pagehide', () => { if (MUS.ctx) MUS.ctx.suspend(); });
+window.addEventListener('pagehide', () => { if (MUS.ctx && !window.__enMarco) MUS.ctx.suspend(); }); // dentro del marco la música sigue al cambiar de sección
 })();
 </script>
 <script>

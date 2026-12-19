@@ -171,4 +171,20 @@ html.epi-entra main.wrap>*:nth-child(1){animation-delay:.25s}html.epi-entra main
 html.encuesta .topright{z-index:101}
 html.encuesta .topright>*:not(#musBtn):not(:has(#musBtn)){display:none!important}
 html.encuesta .musvol{left:auto;right:-6px;margin-left:0}
+
+
+/* Notas del bloc dentro de «Crear dossier» */
+.cr-mn{border:1px solid var(--accent,#8a3b2e);border-radius:14px;background:color-mix(in srgb,var(--accent,#8a3b2e) 7%,var(--paper));padding:14px 16px;margin:0 0 18px}
+.cr-mn.entra{animation:crMnEntra .7s cubic-bezier(.2,.8,.2,1) both,crMnLate 1.6s ease-in-out .7s 2}
+@keyframes crMnEntra{from{opacity:0;transform:translateY(-10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes crMnLate{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent,#8a3b2e) 22%,transparent)}}
+.cr-mn-h{display:flex;gap:12px;align-items:flex-start}
+.cr-mn-h b{display:block;font-size:16px}
+.cr-mn-h small{display:block;color:var(--quiet);font-size:13.5px;margin-top:2px}
+.cr-mn-ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent,#8a3b2e);color:#fff}
+.cr-mn-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-left:46px}
+.cr-mn-b button{font:600 13px/1 system-ui,sans-serif;padding:9px 13px;border-radius:999px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.cr-mn-b button:hover{border-color:var(--ink)}
+.cr-mn-b [data-mn=quitar]{color:#b3261e}
+.cr-mn-tx{margin:12px 0 0;max-height:220px;overflow:auto;white-space:pre-wrap;font:14px/1.55 Lora,Georgia,serif;background:var(--paper);border:1px solid var(--rule-soft,var(--rule));border-radius:10px;padding:10px 12px}
 </style>
