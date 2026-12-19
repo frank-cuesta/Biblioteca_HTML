@@ -1286,8 +1286,9 @@ function pmPendientes() {
 setTimeout(pmPendientes, 900);
 // El marco avisa cuando la persona decidió qué hacer con un pomodoro que quedó abierto al cerrar la pestaña
 window.__pomoSync = function () { RUN = runLeer(); if (RUN && RUN.fin) finish(false); else if (RUN && RUN.modo === 'cuenta' && Date.now() - RUN.t0 >= RUN.dur) finish(true); else loop(); };
+window.__abrirPomodoro = function () { try { sessionStorage.removeItem('autodidacta-abrir-pomodoro'); } catch (err) {} openOv(); };
 window.addEventListener('storage', function (e) { if (e.key === PMR) { RUN = runLeer(); loop(); } });
-try { if (sessionStorage.getItem('autodidacta-abrir-pomodoro')) { sessionStorage.removeItem('autodidacta-abrir-pomodoro'); setTimeout(openOv, 450); } } catch (err) {}
+try { if (sessionStorage.getItem('autodidacta-abrir-pomodoro')) { sessionStorage.removeItem('autodidacta-abrir-pomodoro'); setTimeout(openOv, 0); } } catch (err) {}
 /*__DESCANSO__*/
 
 // ===== Audiolibro (beta): narración con voces del sistema, frase por frase, resaltando lo que se lee =====

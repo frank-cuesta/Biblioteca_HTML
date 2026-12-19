@@ -58,6 +58,16 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
 #pomoAviso button.pri { background: #1f1d1a; color: #f7f4ee; }
 .sec .sec-acc { margin-right: 10px; background: #1f1d1a; color: #f7f4ee; }
 .sec .sec-acc[hidden] { display: none; }
+
+/* Zoom del indicador al pomodoro: la pastilla crece hasta cubrir la pantalla */
+.zpom { position: fixed; z-index: 1; overflow: hidden; display: grid; place-items: center; background: #1f1d1a; color: #f4efe6; border-radius: 999px; }
+.zpom .zp-in { text-align: center; opacity: 0; transform: translateY(8px) scale(.96); transition: opacity .35s ease, transform .35s ease; }
+.zpom.listo .zp-in { opacity: 1; transform: none; }
+.zpom .zp-ic { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; background: #b4533c; }
+.zpom.rest .zp-ic { background: #4f7a5a; }
+.zpom .zp-ic svg { width: 32px; height: 32px; }
+.zpom .zp-ey { font: 600 12px/1 system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase; opacity: .7; margin: 0 0 10px; }
+.zpom .zp-t { font: 600 clamp(26px, 4vw, 40px)/1.15 Lora, Georgia, serif; margin: 0; padding: 0 24px; }
 </style>
 </head>
 <body>
@@ -151,7 +161,7 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
   }
   function pintar(c) { if (c) { document.documentElement.style.background = c; document.body.style.background = c; } }
   // Telón: al salir de una página se cubre la pantalla con el color que se veía, y se levanta cuando la nueva avisa que ya se dibujó
-  var telon = document.getElementById('telon'), tTelon = 0, QUIETO = matchMedia('(prefers-reduced-motion: reduce)');
+  var zoomTelon = false, telon = document.getElementById('telon'), tTelon = 0, QUIETO = matchMedia('(prefers-reduced-motion: reduce)');
   function ponerTelon(c) {
     if (c) telon.style.background = c;
     telon.classList.remove('sale'); telon.classList.add('puesto');
@@ -160,7 +170,7 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
   function quitarTelon() {
     clearTimeout(tTelon); if (!telon.classList.contains('puesto')) return;
     if (!QUIETO.matches) telon.classList.add('sale');
-    telon.classList.remove('puesto');
+    telon.classList.remove('puesto'); zoomTelon = false;
     setTimeout(function () { if (!telon.classList.contains('puesto')) telon.textContent = ''; }, 400);
   }
   window.__telonListo = function () { requestAnimationFrame(function () { requestAnimationFrame(quitarTelon); }); };
@@ -170,6 +180,7 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
       pintar(colorDe(doc));
       // solo al irse de verdad (beforeunload): el dossier se arma con document.write y eso dispara pagehide sin cambiar de página
       var alSalir = function () {
+        if (zoomTelon) return; // el zoom del pomodoro ya puso su telón
         var c = null;
         try { var f = JSON.parse(localStorage.getItem('biblioteca-regreso') || 'null'); if (f && Date.now() - f.t < 3000 && f.color) c = f.color; } catch (e) {} // volver al home: el color del círculo que cubre el dossier
         // abrir un dossier: la hoja que se desplegó (con el título) se queda en el telón hasta que el dossier se dibuja
@@ -232,7 +243,27 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
   pill.addEventListener('click', function () {
     var r = pLeer(); if (!r) return;
     try { sessionStorage.setItem('autodidacta-abrir-pomodoro', '1'); } catch (e) {}
-    if (r.ruta) location.hash = '#/dossier/' + encodeURIComponent(r.ruta); else location.hash = '#/home';
+    var ir = function () {
+      if (r.ruta && rutaAdentro() === r.ruta) { // el dossier ya está abierto detrás (p. ej., desde Notas): solo se abre su pomodoro
+        location.hash = '#/dossier/' + encodeURIComponent(r.ruta);
+        try { vista.contentWindow.__abrirPomodoro(); } catch (e) {} window.__telonListo(); return;
+      }
+      if (r.ruta) location.hash = '#/dossier/' + encodeURIComponent(r.ruta); else location.hash = '#/home';
+    };
+    if (QUIETO.matches || !document.body.animate) { ir(); return; }
+    // zoom: la pastilla crece hasta llenar la pantalla con el pomodoro, y el telón la sostiene mientras carga el dossier
+    var b = pill.getBoundingClientRect(), W = innerWidth, H = innerHeight, rest = r.fase === 'descanso';
+    var z = document.createElement('div'); z.className = 'zpom' + (rest ? ' rest' : '');
+    z.innerHTML = '<div class="zp-in"><div class="zp-ic">' + pill.querySelector('.pp-ic').innerHTML + '</div><p class="zp-ey">' + (rest ? 'Descanso' : 'Pomodoro') + '</p><p class="zp-t"></p></div>';
+    z.querySelector('.zp-t').textContent = r.titulo || '';
+    telon.textContent = ''; telon.style.background = 'transparent'; telon.appendChild(z);
+    telon.classList.remove('sale'); telon.classList.add('puesto'); zoomTelon = true;
+    pill.classList.remove('ver');
+    var a = z.animate([
+      { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px', borderRadius: '999px' },
+      { left: '0px', top: '0px', width: W + 'px', height: H + 'px', borderRadius: '0px' }
+    ], { duration: 520, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
+    a.onfinish = function () { telon.style.background = '#1f1d1a'; z.classList.add('listo'); clearTimeout(tTelon); tTelon = setTimeout(quitarTelon, 3500); setTimeout(ir, 260); };
   });
   setInterval(pintarPill, 500);
   // Al cerrar o recargar: se anota cuándo se fue, para preguntar al volver
