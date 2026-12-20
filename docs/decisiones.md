@@ -211,3 +211,13 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **A4 + C4:** «Encuadernar en dossier» se queda, sumando de Pluma la idea de marcar apuntes como **preguntas** y las opciones del panel (responder mis preguntas, ordenar mis ideas, ir más hondo).
 - **Lo que más le entusiasma:** resaltar partes de las páginas del cuaderno, por ejemplo como preguntas.
 - Con esto, siente que **la entrada a Notas desde el home pasa a ser una prioridad**.
+
+## 2026-12-19 — Dudas resueltas antes de programar el bloc (Estante)
+
+- **Principio rector:** evitar el ajuste manual de principio a fin, porque quita tiempo, complica la interfaz y le quita vida. Las cosas surgen sobre la marcha.
+- **Leyenda de colores:** no se pide. Al inicio, los colores son solo colores y el cuaderno agrupa por color. Al terminar un dossier, la app detecta patrones y sugiere con un toque (por ejemplo, un resaltado corto seguido de uno largo es un término con su definición; una o dos palabras con mayúscula son un autor). Si se acepta, aparecen el glosario y las cartas. En la fase 1 se hace con reglas locales y en la fase 2, con IA. Quien solo resalta en un color no ve nada extra.
+- **Barra del dossier (F4):** la barra grande con etiquetas, micrófono y cámara se ve pesada y rompe la promesa de simplicidad. Fuera del bloc, el dossier mantiene su barra de siempre (colores y comentar, debajo de la selección). Las funciones extra solo existen cuando el dossier se abre desde Notas y en los momentos que las necesitan.
+- **Dictar y adjuntar foto** son dos botones separados, no uno.
+- **Almacenamiento:** ya está resuelto con IndexedDB y `navigator.storage.persist()`. Lo único que crece con fotos y audios es el archivo de respaldo, y eso se atiende con Google Drive o con un respaldo .zip.
+- **Dossiers anteriores:** pasar los resaltados viejos a los cuadernos es buena idea, pero se hará cuando termine la fase de pruebas, porque ahora se hace y deshace mucho.
+- **Celular:** queda para después (pendiente en `docs/pendientes.md`).

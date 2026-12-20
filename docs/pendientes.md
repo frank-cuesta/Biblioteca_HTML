@@ -20,3 +20,5 @@ Lista viva. Casi todo está «en debate» hasta que Frank vea el boceto.
 - Landing (estilo diapoguy.com) e identidad de marca.
 - Dossier explicativo, ajustes, sonidos.
 - Detalles: carta de reemplazo al fallar (sin decidir), continuidad del lofi, reversos premium.
+- **Bloc en el celular:** repensar la doble página del cuaderno (Estante) para pantallas pequeñas, de modo que se sienta igual (2026-12-19).
+- **Pasar los resaltados de los dossiers anteriores a los cuadernos**, cuando termine la fase de pruebas (2026-12-19).
