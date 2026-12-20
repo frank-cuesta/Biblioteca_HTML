@@ -221,3 +221,16 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **Almacenamiento:** ya está resuelto con IndexedDB y `navigator.storage.persist()`. Lo único que crece con fotos y audios es el archivo de respaldo, y eso se atiende con Google Drive o con un respaldo .zip.
 - **Dossiers anteriores:** pasar los resaltados viejos a los cuadernos es buena idea, pero se hará cuando termine la fase de pruebas, porque ahora se hace y deshace mucho.
 - **Celular:** queda para después (pendiente en `docs/pendientes.md`).
+
+## 2026-12-19 — Primera versión del bloc Estante, en pruebas
+
+- **Respaldo previo:** antes de tocar el código, la versión anterior quedó en la rama `respaldo-bloc-v1`, para comparar diferencias cuando Frank lo pida.
+- **Almacenamiento:** Frank aclaró que los audios no ocupan espacio, porque el dictado los vuelve texto (Earshot). Lo único que pesa son las **fotos**, que se guardan comprimidas (WebP de hasta 1600 px) en IndexedDB, en un almacén aparte (`fotos`, base `autodidacta-notas` versión 2).
+- **Estante:** el bloc abre en «Tus cuadernos». Hay un cuaderno por colección (o por dossier suelto) y nace solo con el primer resaltado o comentario. «Mis ideas» guarda lo suelto. El llavero ganado en un dossier cuelga de su cuaderno. No hay «Cuaderno nuevo» manual, por el principio de cero ajustes.
+- **Vista:** el botón doble cambia entre estante y lista (la cuadrícula se reemplaza por el estante).
+- **Cuaderno a doble página:** a la izquierda, lo que marcaste en el orden del dossier, por partes, con comentarios y etiquetas; a la derecha, tus páginas, con pestañas al borde y el pasador como cinta.
+- **Etiquetas:** se deducen solas del comentario (con «?» es pregunta; «mapa conceptual», «hazme…» es pedido; «mañana…», «tengo que…» es tarea, etc.). Al comentar llegando desde el cuaderno, el dossier muestra las seis etiquetas y un micrófono; fuera de ese caso, la barra del dossier queda igual.
+- **Leyenda de colores:** la app la deduce (pares término → definición seguidos, nombres propios para autores) y la ofrece con un solo toque. Quien no tiene un patrón no ve nada. El glosario y el repaso aparecen solo después de aceptarla.
+- **Repaso de términos:** término al frente y cuatro definiciones; usa el mismo sistema de repetición espaciada de las cartas (`autodidacta-cartas-v1`, claves `glos:…`).
+- **Encuadernar** reemplaza «Convertir en dossier»: comentarios por etiqueta y páginas, con las opciones responder mis preguntas, profundizar, hacer lo que pedí y ordenar mis ideas. Todo viaja a «Crear dossier».
+- Dictar y adjuntar foto son botones separados, tanto en el estante como en la barra de la página. Las fotos también se pegan o se arrastran.
