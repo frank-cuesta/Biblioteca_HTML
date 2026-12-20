@@ -1362,7 +1362,11 @@ addEventListener('resize', ajustarPanel); ajustarPanel(); setTimeout(ajustarPane
       .then(function (sp) { V.asr = sp; V.carga = null; try { var c = JSON.parse(localStorage.getItem(VK) || '{}'); c.listo = c.listo || Date.now(); localStorage.setItem(VK, JSON.stringify(c)); } catch (e) {} return sp; }, function (e) { V.carga = null; throw e; });
     return V.carga;
   }
-  function prog(g, t) { if (!activo && !V.carga) return; decir(t && g >= t ? 'Preparando el dictado…' : 'Descargando el dictado · ' + Math.round(g / 1e6) + (t ? ' de ' + Math.round(t / 1e6) : '') + ' MB'); }
+  function livePrep() { return V.L ? Promise.resolve(V.L) : import(VOZ + 'live.js').then(function (m) { V.L = m; return m; }); }
+  function precargar() { if (!listo()) return; livePrep().catch(function () {}); if (!V.asr && !V.carga) motor(prog).catch(function () {}); }
+  // con el modelo ya descargado, se prepara al abrir «Mis notas» o al comentar, no al tocar el micrófono
+  $('fab').addEventListener('click', precargar); ta.addEventListener('focus', precargar); $('popNote').addEventListener('focus', function () { if (document.body.classList.contains('desde-cuaderno')) precargar(); });
+  function prog(g, t) { if (listo() || (!activo && !V.carga)) return; decir(t && g >= t ? 'Preparando el dictado…' : 'Descargando el dictado · ' + Math.round(g / 1e6) + (t ? ' de ' + Math.round(t / 1e6) : '') + ' MB'); }
   function insertar(t) {
     t = (t || '').replace(/\s+/g, ' ').trim(); if (!t) return;
     var a = ta.selectionStart, z = ta.selectionEnd, v = ta.value, antes = v.slice(0, a), ult = antes.replace(/\s+$/, '').slice(-1);
@@ -1384,6 +1388,8 @@ addEventListener('resize', ajustarPanel); ajustarPanel(); setTimeout(ajustarPane
     activo = true; b.classList.add('on'); V.fijas = 0; ta.focus(); decir('Te escucho…');
     var ses = new V.L.LiveSession(V.asr, { language: 'es', onUpdate: actualizar }); V.ses = ses;
     Promise.resolve(ses.start()).catch(function (er) { V.ses = null; activo = false; b.classList.remove('on'); decir(''); toast(er && er.name === 'NotAllowedError' ? 'Necesito permiso para usar el micrófono.' : 'No pude usar el micrófono.'); });
+    // si el modelo aún se carga, el micrófono ya escucha: lo dicho espera y se escribe apenas esté listo
+    if (!V.asr) motor(prog).then(function (sp) { if (V.ses === ses || ses.stopping) ses.ponerMotor(sp); }, function () { if (V.ses === ses) { V.ses = null; try { ses.stop(); } catch (er) {} activo = false; b.classList.remove('on'); decir(''); } toast('No pude preparar el dictado.'); });
   }
   document.addEventListener('click', function (e) {
     var d = e.target.closest('[data-dict]'); if (!d) return;
@@ -1399,8 +1405,8 @@ addEventListener('resize', ajustarPanel); ajustarPanel(); setTimeout(ajustarPane
     if (activo) { parar(); return; }
     if (!navigator.mediaDevices || typeof AudioWorkletNode === 'undefined') { toast('Este navegador no permite usar el micrófono aquí.'); return; }
     if (V.asr) { empezar(); return; }
-    if (V.carga) { decir('Preparando el dictado…'); return; }
-    if (listo()) { activo = true; b.classList.add('on'); decir('Preparando el dictado…'); motor(prog).then(function () { activo = false; empezar(); }, function () { activo = false; b.classList.remove('on'); decir(''); toast('No pude preparar el dictado.'); }); return; }
+    if (listo()) { if (V.L) empezar(); else { activo = true; b.classList.add('on'); decir('Te escucho…'); livePrep().then(function () { activo = false; empezar(); }, function () { activo = false; b.classList.remove('on'); decir(''); toast('No pude preparar el dictado.'); }); } return; }
+    if (V.carga) { decir('El dictado se sigue descargando…'); return; }
     decir('Para dictar, la app descarga <b>una sola vez</b> un modelo de voz de unos 313 MB que trabaja en tu equipo (tu voz no sale de él). <span class="gen-dl"><button type="button" data-dict="si">Descargar</button><button type="button" data-dict="no">Ahora no</button></span>');
   }
   window.addEventListener('pagehide', parar);

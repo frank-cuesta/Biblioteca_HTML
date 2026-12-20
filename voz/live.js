@@ -318,8 +318,13 @@ export class LiveSession {
         this.tentative = "";
         this.tentativeSeg = null;
     }
+    /** Biblioteca autodidacta: el micrófono empieza a escuchar antes de que el modelo esté listo; lo oído espera en la cola. */
+    ponerMotor(asr) {
+        this.asr = asr;
+        this.pump();
+    }
     async pump() {
-        if (this.busy)
+        if (this.busy || !this.asr)
             return;
         this.busy = true;
         try {

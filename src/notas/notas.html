@@ -1075,6 +1075,8 @@ html[data-mode=oscuro] .et:not(.otros){filter:brightness(.82) saturate(1.1)}
     V.ses = ses;
     var arranque = audio ? ses.startFromAudio(audio, { onEnded: function () { setTimeout(dictParar, 1500); } }) : ses.start();
     chip(audio ? 'Escuchando el audio de ejemplo… <span class="vz-niv"></span>' : 'Te escucho… <span class="vz-niv"></span>');
+    // Si el modelo todavía se está cargando, el micrófono ya escucha: lo que digas espera y se escribe apenas esté listo
+    if (!V.asr) motor(null).then(function (sp) { if (V.ses === ses || ses.stopping) ses.ponerMotor(sp); }, function (e) { if (V.ses === ses) { V.ses = null; try { ses.stop(); } catch (er) {} } fallo(e); });
     Promise.resolve(arranque).catch(function (er) {
       V.ses = null; dictando = false; $('edMic').classList.remove('on'); quitarTmp();
       chip(er && er.name === 'NotAllowedError' ? 'El navegador no me dio permiso para usar el micrófono. Revisa el ícono del candado en la barra de direcciones.' : er && er.name === 'NotFoundError' ? 'No encontré un micrófono conectado.' : 'No pude usar el micrófono: ' + esc((er && er.message) || er), 9000);
@@ -1084,12 +1086,15 @@ html[data-mode=oscuro] .et:not(.otros){filter:brightness(.82) saturate(1.1)}
     if (dictando) { dictParar(); return; }
     if (!navigator.mediaDevices || typeof AudioWorkletNode === 'undefined') { alert('Este navegador no permite usar el micrófono aquí.'); return; }
     if (V.asr) { dictEmpezar(); return; }
-    if (V.cargando) { chip('Preparando el dictado…', 3000); return; }
-    if (vozCfg().listo) { chip('Preparando el dictado…'); motor(null).then(function () { dictEmpezar(); }, fallo); return; }
+    if (vozCfg().listo) { if (V.L) dictEmpezar(); else livePrep().then(function () { dictEmpezar(); }, fallo); return; }
+    if (V.cargando) { chip('El dictado se sigue descargando. Te aviso al terminar.', 3000); return; }
     abrirDescarga();
   });
   // Con el modelo ya descargado, se prepara al abrir una nota (como cargar el mapa) para que el micrófono responda al instante
-  function vozPrecargar() { if (vozCfg().listo && !V.asr && !V.cargando) motor(null).catch(function () {}); }
+  function livePrep() { return V.L ? Promise.resolve(V.L) : import('./voz/live.js').then(function (m) { V.L = m; return m; }); }
+  function vozPrecargar() { if (vozCfg().listo) { livePrep().catch(function () {}); if (!V.asr && !V.cargando) motor(null).catch(function () {}); } }
+  // con el modelo ya descargado, se prepara apenas abres el bloc (no al tocar el micrófono)
+  setTimeout(vozPrecargar, 1200);
   // Modo administrador
   window.__dictadoAdmin = {
     probar: function () { var go = function () { fetch('voz/assets/bench.wav').then(function (r) { return r.arrayBuffer(); }).then(function (b) { return new OfflineAudioContext(1, 16000, 16000).decodeAudioData(b); }).then(function (ab) { dictEmpezar(ab.getChannelData(0).slice(0)); }); }; if (V.asr) go(); else { chip('Preparando el dictado…'); motor(function (g, t) { progreso(g, t); }).then(go, fallo); } },
