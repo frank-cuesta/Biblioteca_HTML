@@ -234,3 +234,9 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **Repaso de términos:** término al frente y cuatro definiciones; usa el mismo sistema de repetición espaciada de las cartas (`autodidacta-cartas-v1`, claves `glos:…`).
 - **Encuadernar** reemplaza «Convertir en dossier»: comentarios por etiqueta y páginas, con las opciones responder mis preguntas, profundizar, hacer lo que pedí y ordenar mis ideas. Todo viaja a «Crear dossier».
 - Dictar y adjuntar foto son botones separados, tanto en el estante como en la barra de la página. Las fotos también se pegan o se arrastran.
+
+## 2026-12-19 — Dictado sin «Preparando el dictado…»
+
+- Frank: tocar el micrófono, hablar y descubrir que aún no empezaba se siente antinatural y frustra.
+- **Ahora el micrófono escucha desde el primer toque** y muestra «Te escucho…» con el punto que late con tu voz. Si el modelo todavía se está cargando, lo que dices espera en la cola y se escribe apenas el modelo esté listo; no se pierde nada. Para esto se añadió `ponerMotor(asr)` a `voz/live.js` (anotado en `voz/LEEME.md`).
+- Además, con el modelo ya descargado, se prepara antes: al abrir el bloc, y en el dossier al abrir «Mis notas» o al comentar llegando desde el cuaderno.
