@@ -202,3 +202,12 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
   - **B · Telar:** dossier y cuaderno lado a lado, unidos por hilos visibles; mapa por partes y «Tejer un dossier».
   - **C · Pluma:** el bloc abre escribiendo en la hoja de hoy, con un diario por cuaderno; hilos como etiquetas con «/», preguntas «?» que vuelven como repaso, «Destilar en dossier» y versión para celular.
 - **Veredicto de Frank: gana A (Estante).** Además, C tiene elementos que conviene unir a A. Frank traerá sus conclusiones finales, con las imágenes anotadas, para hacer el boceto final o implementar directamente.
+
+## 2026-12-19 — Conclusiones de Frank sobre los bocetos del bloc
+
+- **A1 (estante):** le encanta que el bloc abra así.
+- **A2 (cuaderno a doble página):** perfecto en computador. En el celular habrá que repensarlo para que se sienta igual.
+- **A3 (el hilo desde el dossier):** difícil de entender a primera vista. Hay que simplificarlo.
+- **A4 + C4:** «Encuadernar en dossier» se queda, sumando de Pluma la idea de marcar apuntes como **preguntas** y las opciones del panel (responder mis preguntas, ordenar mis ideas, ir más hondo).
+- **Lo que más le entusiasma:** resaltar partes de las páginas del cuaderno, por ejemplo como preguntas.
+- Con esto, siente que **la entrada a Notas desde el home pasa a ser una prioridad**.
