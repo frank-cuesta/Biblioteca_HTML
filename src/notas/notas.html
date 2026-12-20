@@ -1164,7 +1164,10 @@ html[data-mode=oscuro] .et:not(.otros){filter:brightness(.82) saturate(1.1)}
   $('selSi').addEventListener('click', function () { var ids = Array.prototype.map.call(document.querySelectorAll('#contenido [data-id].sel'), function (x) { return x.dataset.id; }); convertir(TODAS.filter(function (n) { return ids.indexOf(n.id) >= 0; })); });
 
   // ---- Barra superior, búsqueda y menú ----
-  $('casa').addEventListener('click', function () { try { window.parent.location.hash = '#/home'; } catch (e) { location.href = 'index.html'; } });
+  $('casa').addEventListener('click', function () {
+    var cs = getComputedStyle(document.body), ic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+    try { if (window.parent.__zoomV) { window.parent.__zoomV('#/home', { boton: 'irNotas', titulo: 'Notas', icono: ic, acento: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8a3b2e', papel: cs.backgroundColor, tinta: cs.color }); return; } window.parent.location.hash = '#/home'; } catch (e) { location.href = 'index.html'; }
+  });
   $('bBuscar').addEventListener('click', function () { var b = $('busca'); b.classList.toggle('ver'); if (b.classList.contains('ver')) $('q').focus(); else { $('q').value = ''; filtro = ''; pintar(); } });
   $('q').addEventListener('input', function () { filtro = this.value.trim().toLowerCase(); pintar(); });
   // ---- Vista: dos botones pegaditos (lista | cuadrícula) ----

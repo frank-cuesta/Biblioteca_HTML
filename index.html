@@ -181,7 +181,37 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
     telon.classList.remove('puesto'); zoomTelon = false;
     setTimeout(function () { if (!telon.classList.contains('puesto')) telon.textContent = ''; }, 400);
   }
-  window.__telonListo = function () { requestAnimationFrame(function () { requestAnimationFrame(quitarTelon); }); };
+  window.__telonListo = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { if (VOLVER) encoger(); else quitarTelon(); }); }); };
+  // Volver de una sección al home: la sección se vuelve una hoja con su ícono y su título, y se encoge hasta su botón del home
+  var VOLVER = null;
+  window.__zoomV = function (ruta, o) {
+    o = o || {};
+    if (QUIETO.matches || !document.body.animate) { location.hash = ruta; return; }
+    var papel = o.papel || '#faf8f4', tinta = o.tinta || '#1f1d1a';
+    var z = document.createElement('div'); z.className = 'zsec listo'; z.style.cssText = 'left:0;top:0;width:100%;height:100%;border-radius:0;background:' + papel + ';color:' + tinta;
+    z.innerHTML = '<div class="zp-in">' + (o.icono ? '<div class="zp-ic" style="background:' + (o.acento || '#8a3b2e') + '">' + o.icono + '</div>' : '') + '<p class="zp-t"></p></div>';
+    z.querySelector('.zp-t').textContent = o.titulo || '';
+    telon.textContent = ''; telon.style.background = 'transparent'; telon.appendChild(z);
+    z.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+    telon.classList.remove('sale'); telon.classList.add('puesto'); zoomTelon = true;
+    VOLVER = { z: z, boton: o.boton, papel: papel, boton2: o.colorBoton };
+    clearTimeout(tTelon); tTelon = setTimeout(function () { VOLVER = null; quitarTelon(); }, 4000);
+    setTimeout(function () { location.hash = ruta; }, 230);
+  };
+  function encoger() {
+    var v = VOLVER; VOLVER = null; clearTimeout(tTelon);
+    var b = null; try { b = vista.contentDocument.getElementById(v.boton); } catch (e) {}
+    var r = b && b.getBoundingClientRect();
+    if (!r || !r.width) { quitarTelon(); return; }
+    var bg = v.boton2; try { bg = bg || vista.contentWindow.getComputedStyle(b).backgroundColor; } catch (e) {}
+    v.z.querySelector('.zp-in').style.transition = 'opacity .16s'; v.z.classList.remove('listo');
+    var a = v.z.animate([
+      { left: '0px', top: '0px', width: innerWidth + 'px', height: innerHeight + 'px', borderRadius: '0px', background: v.papel, opacity: 1 },
+      { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: '999px', background: bg || v.papel, opacity: 1, offset: .86 },
+      { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: '999px', background: bg || v.papel, opacity: 0 }
+    ], { duration: 560, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
+    a.onfinish = function () { telon.classList.remove('puesto', 'sale'); zoomTelon = false; telon.textContent = ''; try { b.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1.04)', offset: .6 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' }); } catch (e) {} };
+  }
   vista.addEventListener('load', function () {
     try {
       var w = vista.contentWindow, doc = vista.contentDocument;

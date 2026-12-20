@@ -246,3 +246,8 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - Frank: se siente perdido no poder entrar a una colección que todavía no tiene resaltados, sobre todo para quien descubre Notas sin haber tomado apuntes en la app.
 - Ahora **cada colección de la biblioteca aparece en el estante como cuaderno**, aunque esté vacía, y se puede abrir y escribir en sus páginas. La página izquierda explica que se llena sola al resaltar o comentar y enlaza los dossiers de esa colección. Los dossiers de la colección que aún no tienen resaltados se listan en una línea al final.
 - La biblioteca ahora guarda también el título y la clave de cada dossier en `autodidacta-reversos-v1` (`d: {ruta: {t, k}}`), para que el bloc los conozca sin haberlos abierto. Los dossiers sueltos, fuera de una colección, siguen apareciendo cuando tienen notas.
+
+## 2026-12-19 — Telón de Notas al home, y todo a producción
+
+- La vuelta de Notas al home se sentía brusca. Ahora es el espejo de la entrada: la página de Notas se vuelve una hoja con su ícono y su título, y se encoge hasta el botón «Notas» del home, que da un pequeño rebote (`window.__zoomV` en `src/web/marco.html`).
+- Frank aprobó subir a producción (`main`) todos los cambios de `pruebas`: el bloc Estante, el dictado sin espera, quitar fotos, las colecciones como cuadernos y este telón.
