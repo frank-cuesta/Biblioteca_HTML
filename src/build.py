@@ -115,7 +115,7 @@ h = re.sub(r'<title>[^<]*</title>', '<title>Biblioteca</title>', h, count=1)
 
 # --- reversos de las cartas: la biblioteca guarda el color y la ilustración de la colección de cada dossier ---
 rep("function render() {\n", "function render() {\n  try { guardarReversos(); } catch (e) {}\n")
-rep("function art(kind, d, uid) {", "function guardarReversos() { const R = { s: {}, p: {} }; items.filter(x => x.dossier).forEach(it => { const d = serOfItem(it); if (!R.s[d.id]) R.s[d.id] = { bg: d.bg, c1: d.c1, name: d.name, svg: art(d.art, d, 'fcr' + d.id.replace(/[^a-z0-9]/gi, '')) }; R.p[it.path] = d.id; }); localStorage.setItem('autodidacta-reversos-v1', JSON.stringify(R)); }\nfunction art(kind, d, uid) {")
+rep("function art(kind, d, uid) {", "function guardarReversos() { const R = { s: {}, p: {}, d: {} }; items.filter(x => x.dossier).forEach(it => { const d = serOfItem(it); if (!R.s[d.id]) R.s[d.id] = { bg: d.bg, c1: d.c1, name: d.name, svg: art(d.art, d, 'fcr' + d.id.replace(/[^a-z0-9]/gi, '')) }; R.p[it.path] = d.id; R.d[it.path] = { t: it.title, k: it.key }; }); localStorage.setItem('autodidacta-reversos-v1', JSON.stringify(R)); }\nfunction art(kind, d, uid) {")
 
 # --- encabezado del home ---
 rep('<div class="hh-t"><p class="eyebrow">Archivo personal · Local</p>\n  <h1>Biblioteca de dossiers</h1>', '<div class="hh-t">\n  <h1>Biblioteca</h1>')

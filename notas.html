@@ -299,7 +299,8 @@ html[data-mode=oscuro] .et:not(.otros){filter:brightness(.82) saturate(1.1)}
 .sug button{font:600 13px/1 system-ui,sans-serif;padding:9px 14px;border-radius:999px;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
 .sug button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .sug i.d{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:3px}
-.cu-vacio{color:var(--quiet);font-style:italic;margin:24px 0}
+.cu-vacio{color:var(--quiet);font-style:italic;margin:24px 0;line-height:1.55}
+.sin-m{display:block;margin-top:26px;line-height:1.8}.sin-m a{white-space:nowrap}
 .idx a{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed var(--rule);color:var(--ink);text-decoration:none;font-size:15.5px}
 .idx a.on{color:var(--accent);font-weight:600}
 .idx a span{font:12.5px/1.6 system-ui,sans-serif;color:var(--quiet);white-space:nowrap}
@@ -579,8 +580,22 @@ body.pm-open #estBtn,body.pm-open #clVitBtn{display:none!important}
 
   function cuadernos(ls) {
     var idx = leerJSON('autodidacta-dossiers-idx', {}), rev = leerJSON('autodidacta-reversos-v1', { s: {}, p: {} }), lla = leerJSON('autodidacta-llaveros-v1', {}), M = {};
-    rev.s = rev.s || {}; rev.p = rev.p || {};
+    rev.s = rev.s || {}; rev.p = rev.p || {}; rev.d = rev.d || {};
+    // las colecciones de tu biblioteca son cuadernos desde el principio, aunque todavía no tengan nada
+    var vistos = {};
+    Object.keys(rev.p).forEach(function (ruta) {
+      var sid = rev.p[ruta], ser = rev.s[sid], d = rev.d[ruta]; if (!ser) return;
+      var id = 's:' + sid, base = ser.bg || '#563a4c';
+      var nb = M[id] || (M[id] = { id: id, tipo: 'dossier', titulo: ser.name, ey: 'Colección', c1: base, c2: oscurecer(base, .78), svg: ser.svg, dossiers: [], paginas: [], llavero: '', editada: 0 });
+      if (!d || !d.k) return;
+      var k = d.k, st = leerJSON(k, null) || {}, info = idx[k] || {}; vistos[k] = 1;
+      var cj = lla.cajas && lla.cajas[k]; if (cj && cj.id && !nb.llavero) nb.llavero = cj.id;
+      var ts = (st.highlights || []).length || (st.general || '').trim() ? Math.max(Date.parse(st.updated) || 0, info.t || 0) : 0;
+      nb.dossiers.push({ key: k, ruta: ruta, titulo: d.t || info.titulo || 'Dossier', st: st, hs: st.highlights || [], bm: st.bookmark || null, ts: ts });
+      nb.editada = Math.max(nb.editada, ts);
+    });
     Object.keys(idx).forEach(function (k) {
+      if (vistos[k]) return;
       var st = leerJSON(k, null); if (!st) return;
       var info = idx[k], hs = st.highlights || [], gen = (st.general || '').trim();
       var sid = rev.p[info.ruta], ser = sid && rev.s[sid], id = ser ? 's:' + sid : 'd:' + k;
@@ -686,7 +701,7 @@ body.pm-open #estBtn,body.pm-open #clVitBtn{display:none!important}
   function abrir(n) { var nb = nbDe(n); if (nb) abrirCuaderno(nb, n); }
   function pintarCabecera() {
     var nb = CU, partes = [];
-    partes.push(nb.n === 1 ? '1 nota' : nb.n + ' notas');
+    partes.push(!nb.n ? 'Aún vacío' : nb.n === 1 ? '1 nota' : nb.n + ' notas');
     if (nb.nCom) partes.push(nb.nCom === 1 ? '1 comentario' : nb.nCom + ' comentarios');
     if (nb.nFot) partes.push(nb.nFot === 1 ? '1 foto' : nb.nFot + ' fotos');
     if (nb.bm) partes.push(nb.bm.pct + ' % leído');
@@ -807,8 +822,13 @@ body.pm-open #estBtn,body.pm-open #clVitBtn{display:none!important}
     }
     if (IZQ === 'glosario') { pintarGlosario(); return; }
     var R = leyenda(), h = sugerencia(nb);
-    var roles = Object.keys(R);
-    nb.dossiers.forEach(function (d) {
+    var roles = Object.keys(R), conMarcas = nb.dossiers.filter(function (d) { return d.hs.length; }), sinMarcas = nb.dossiers.filter(function (d) { return !d.hs.length; });
+    function enlaces(L) { return L.map(function (d) { return d.ruta ? '<a href="#" data-abrir="' + esc(d.key) + '">' + esc(d.titulo) + '</a>' : esc(d.titulo); }).join(' · '); }
+    if (!conMarcas.length) {
+      h += '<div class="ey2">Del dossier</div><h3 class="dz">Lo que marcaste</h3><p class="cu-vacio">Este cuaderno se llena solo. Resalta o comenta en ' + (nb.dossiers.length > 1 ? 'cualquier dossier de «' + esc(nb.titulo) + '»' : 'el dossier') + ' y aparecerá aquí, en el orden en que lo leíste. Mientras tanto, escribe en tus páginas.</p>' + (nb.dossiers.length ? '<p class="dz-acc sin-m">' + (nb.dossiers.length > 1 ? 'Dossiers de esta colección: ' : 'Abrir: ') + enlaces(nb.dossiers) + '</p>' : '');
+      z.innerHTML = h; return;
+    }
+    conMarcas.forEach(function (d) {
       h += '<div class="ey2">Del dossier' + (nb.dossiers.length > 1 || d.titulo !== nb.titulo ? ' · ' + esc(d.titulo) : '') + '</div><h3 class="dz">Lo que marcaste</h3>';
       h += '<p class="dz-acc">' + (d.hs.length === 1 ? '1 resaltado' : d.hs.length + ' resaltados') + (d.bm ? ' · ' + d.bm.pct + ' % leído' : '') + (d.ruta ? ' · <a href="#" data-abrir="' + esc(d.key) + '">Abrir el dossier →</a>' : '') + '</p>';
       if (roles.length && d.hs.some(function (x) { return R[x.c]; })) h += '<div class="ley">' + roles.map(function (c) { return '<span><i style="background:' + COL[c] + '"></i>' + ROL[R[c]] + '</span>'; }).join('') + '</div>';
@@ -826,6 +846,7 @@ body.pm-open #estBtn,body.pm-open #clVitBtn{display:none!important}
       }
       cerrarSec();
     });
+    if (sinMarcas.length) h += '<p class="dz-acc sin-m">Sin resaltados todavía: ' + enlaces(sinMarcas) + '</p>';
     if (nb.bm) h += '<div class="cinta-cu" title="Tu pasador en ' + esc(nb.bm.titulo) + '"><b>' + nb.bm.pct + ' % leído</b></div>';
     z.innerHTML = h;
   }

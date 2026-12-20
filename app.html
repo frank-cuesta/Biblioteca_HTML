@@ -2393,7 +2393,7 @@ function resumenOf(it) {
 const partsOf = it => (it.secs || []).map(x => x[1]).filter((n, i, a) => /^Parte/i.test(n) && a.indexOf(n) === i);
 
 // Ilustraciones planas por serie (2–3 tonos)
-function guardarReversos() { const R = { s: {}, p: {} }; items.filter(x => x.dossier).forEach(it => { const d = serOfItem(it); if (!R.s[d.id]) R.s[d.id] = { bg: d.bg, c1: d.c1, name: d.name, svg: art(d.art, d, 'fcr' + d.id.replace(/[^a-z0-9]/gi, '')) }; R.p[it.path] = d.id; }); localStorage.setItem('autodidacta-reversos-v1', JSON.stringify(R)); }
+function guardarReversos() { const R = { s: {}, p: {}, d: {} }; items.filter(x => x.dossier).forEach(it => { const d = serOfItem(it); if (!R.s[d.id]) R.s[d.id] = { bg: d.bg, c1: d.c1, name: d.name, svg: art(d.art, d, 'fcr' + d.id.replace(/[^a-z0-9]/gi, '')) }; R.p[it.path] = d.id; R.d[it.path] = { t: it.title, k: it.key }; }); localStorage.setItem('autodidacta-reversos-v1', JSON.stringify(R)); }
 function art(kind, d, uid) {
   const a = d.c1, b = d.c2, bg = d.bg;
   const S = {

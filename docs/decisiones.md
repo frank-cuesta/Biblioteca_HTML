@@ -240,3 +240,9 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - Frank: tocar el micrófono, hablar y descubrir que aún no empezaba se siente antinatural y frustra.
 - **Ahora el micrófono escucha desde el primer toque** y muestra «Te escucho…» con el punto que late con tu voz. Si el modelo todavía se está cargando, lo que dices espera en la cola y se escribe apenas el modelo esté listo; no se pierde nada. Para esto se añadió `ponerMotor(asr)` a `voz/live.js` (anotado en `voz/LEEME.md`).
 - Además, con el modelo ya descargado, se prepara antes: al abrir el bloc, y en el dossier al abrir «Mis notas» o al comentar llegando desde el cuaderno.
+
+## 2026-12-19 — Todas las colecciones son cuadernos desde el principio
+
+- Frank: se siente perdido no poder entrar a una colección que todavía no tiene resaltados, sobre todo para quien descubre Notas sin haber tomado apuntes en la app.
+- Ahora **cada colección de la biblioteca aparece en el estante como cuaderno**, aunque esté vacía, y se puede abrir y escribir en sus páginas. La página izquierda explica que se llena sola al resaltar o comentar y enlaza los dossiers de esa colección. Los dossiers de la colección que aún no tienen resaltados se listan en una línea al final.
+- La biblioteca ahora guarda también el título y la clave de cada dossier en `autodidacta-reversos-v1` (`d: {ruta: {t, k}}`), para que el bloc los conozca sin haberlos abierto. Los dossiers sueltos, fuera de una colección, siguen apareciendo cuando tienen notas.
