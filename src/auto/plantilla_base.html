@@ -463,6 +463,20 @@ body.pm-open .musvol{left:auto;right:-6px;margin-left:0}
 .drawer .gen-dict{font-size:14px;font-style:italic;color:var(--quiet);margin:0 0 6px}
 .drawer .gen-dl{display:flex;gap:8px;margin-top:8px;font-style:normal}.drawer .gen-dl button{font:600 13px/1 system-ui,sans-serif;padding:8px 14px;border-radius:999px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}.drawer .gen-dl button:first-child{background:var(--accent,#8a3b2e);border-color:transparent;color:#fff}
 </style>
+<style>
+/* comentar llegando desde el cuaderno del bloc: etiquetas opcionales y dictado */
+.hl-pop .cu-extra{display:none;align-items:center;gap:6px;margin:8px 0 2px}
+body.desde-cuaderno .hl-pop .cu-extra{display:flex}
+.cu-tags{display:flex;flex-wrap:wrap;gap:5px;flex:1}
+.cu-tags button{font:600 11.5px/1 system-ui,sans-serif;padding:6px 9px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--ink-2);cursor:pointer}
+.cu-tags button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.cu-mic{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--rule);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.cu-mic.on{background:#b3261e;border-color:#b3261e;color:#fff}
+.hl-pop .gen-dict{font-size:13px;font-style:italic;color:var(--quiet);margin:6px 0 0}
+.hl-pop .gen-dict button{font:600 12px/1 system-ui,sans-serif;margin:6px 6px 0 0;padding:6px 10px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
+.cu-volver{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:70;display:inline-flex;align-items:center;gap:6px;padding:9px 16px 9px 12px;border-radius:999px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);font:600 13px/1 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.14);cursor:pointer}
+.cu-volver:hover{border-color:var(--ink-2)}
+</style>
 </head>
 <body>
 <main class="page">
@@ -481,6 +495,7 @@ body.pm-open .musvol{left:auto;right:-6px;margin-left:0}
 <div class="hl-pop hl-ui nohl study" id="hlPop">
 <div class="q" id="popQuote"></div>
 <textarea id="popNote" rows="4" placeholder="Escribe tu comentario…"></textarea>
+<div class="cu-extra"><div class="cu-tags" id="popTags"><button type="button" data-tag="pregunta">? Pregunta</button><button type="button" data-tag="clave">Clave</button><button type="button" data-tag="profundizar">Profundizar</button><button type="button" data-tag="conexion">Conexión</button><button type="button" data-tag="tarea">Tarea</button><button type="button" data-tag="pedido">Pedido</button></div><button type="button" class="cu-mic" id="popMic" title="Dictar el comentario" aria-label="Dictar el comentario"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button></div><div class="gen-dict" id="popDict" hidden></div>
 <div class="row">
 <button class="sw amarillo" data-c="amarillo"></button><button class="sw verde" data-c="verde"></button><button class="sw azul" data-c="azul"></button>
 <button class="sw rosa" data-c="rosa"></button><button class="sw naranja" data-c="naranja"></button><button class="sw morado" data-c="morado"></button>
@@ -605,6 +620,7 @@ function markDirty() { dirty = true; clearTimeout(saveTimer); saveTimer = setTim
 function hhmm() { return new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
 function save() {
 state.updated = new Date().toISOString();
+try { state.highlights.forEach(function (h) { var b = blocks[h.segs[0].b]; if (b) { h.sec = sectionOf(b); h.p = Math.round(h.segs[0].b / Math.max(1, blocks.length) * 100); } }); } catch (err) {}
 try { localStorage.setItem(KEY, JSON.stringify(state)); dirty = false; $('status').textContent = 'Guardado automáticamente · ' + hhmm(); }
 catch (err) { $('status').textContent = 'Este navegador no deja guardar aquí: usa "Respaldo .json".'; }
 }
@@ -678,12 +694,13 @@ function openPop(h, m) {
 current = h; noteCommitted = false;
 $('popQuote').textContent = '“' + h.t + '”';
 $('popNote').value = h.n || '';
+Array.prototype.forEach.call(document.querySelectorAll('#popTags [data-tag]'), function (t) { t.classList.toggle('on', t.dataset.tag === h.tag); });
 Array.prototype.forEach.call(pop.querySelectorAll('.sw'), function (s) { s.classList.toggle('on', s.getAttribute('data-c') === h.c); });
 pop.classList.add('show');
 place(pop, m.getBoundingClientRect(), true);
 setTimeout(function () { $('popNote').focus(); }, 30);
 }
-function closePop() { pop.classList.remove('show'); current = null; }
+function closePop() { if (window.__dictPop) window.__dictPop(); pop.classList.remove('show'); current = null; }
 $('popNote').addEventListener('input', function () { if (!current) return; if (!noteCommitted) { commit('comentario'); noteCommitted = true; } current.n = this.value; current.ed = Date.now(); refresh(current); markDirty(); renderList(); });
 Array.prototype.forEach.call(pop.querySelectorAll('.sw'), function (s) {
 s.addEventListener('click', function () {
@@ -693,6 +710,19 @@ markDirty(); renderList();
 });
 });
 $('popOk').addEventListener('click', closePop);
+$('popTags').addEventListener('click', function (e) { var t = e.target.closest('[data-tag]'); if (!t || !current) return; commit('etiqueta'); current.tag = current.tag === t.dataset.tag ? '' : t.dataset.tag; current.ed = Date.now(); Array.prototype.forEach.call(this.querySelectorAll('[data-tag]'), function (x) { x.classList.toggle('on', x.dataset.tag === current.tag); }); markDirty(); renderList(); });
+// ---- Llegar desde el cuaderno del bloc: ir al resaltado, botón para volver y extras del comentario ----
+(function () {
+  var cu = null; try { cu = JSON.parse(sessionStorage.getItem('autodidacta-cuaderno-de') || 'null'); } catch (err) {}
+  if (cu && cu.key === KEY) {
+    document.body.classList.add('desde-cuaderno');
+    var v = document.createElement('button'); v.type = 'button'; v.className = 'cu-volver hl-ui nohl'; v.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Volver al cuaderno';
+    document.body.appendChild(v);
+    v.addEventListener('click', function () { if (dirty) save(); try { sessionStorage.setItem('autodidacta-abrir-cuaderno', cu.cuaderno || ''); sessionStorage.removeItem('autodidacta-cuaderno-de'); } catch (err) {} try { if (window.parent !== window && window.parent.__autodidactaMarco) { window.parent.location.hash = '#/notas'; return; } } catch (err) {} location.href = 'notas.html'; });
+  }
+  var ir = null; try { ir = JSON.parse(sessionStorage.getItem('autodidacta-ir-resaltado') || 'null'); if (ir && ir.key === KEY) sessionStorage.removeItem('autodidacta-ir-resaltado'); } catch (err) {}
+  if (ir && ir.key === KEY) setTimeout(function () { var m = marks(ir.id); if (m.length) { m[0].scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(function () { flashEl(m); }, 450); } }, 700);
+})();
 $('popDel').addEventListener('click', function () { if (!current) return; commit('eliminación'); unpaint(current.id); state.highlights = state.highlights.filter(function (x) { return x !== current; }); closePop(); markDirty(); renderList(); });
 document.addEventListener('click', function (e) {
 if (e.target.closest('.hl-pop') || e.target.closest('.hl-bar')) return;
@@ -1319,7 +1349,7 @@ addEventListener('resize', ajustarPanel); ajustarPanel(); setTimeout(ajustarPane
 // ===== Notas generales: dictar por voz y abrir en el bloc de notas =====
 (function () {
   // Dictado en vivo con el motor de Earshot (voz/): el mismo modelo del bloc, guardado una sola vez en este navegador
-  var ta = $('general'), b = $('genDictar'), info = $('genDict'), activo = false, V = { asr: null, carga: null, ses: null, fijas: 0 }, VK = 'autodidacta-dictado-v1';
+  var ta = $('general'), b = $('genDictar'), info = $('genDict'), activo = false, GEN = [ta, b, info], V = { asr: null, carga: null, ses: null, fijas: 0 }, VK = 'autodidacta-dictado-v1';
   var HF = /github\.io$|^localhost$|^127\.|^$/.test(location.hostname) ? 'https://huggingface.co/' : location.origin + '/hf/';
   var DIR = HF + 'rjwittams/cohere-transcribe-2-nano-onnx-q4/resolve/main/', VOZ = new URL('voz/', location.href).href;
   function listo() { try { return !!JSON.parse(localStorage.getItem(VK) || '{}').listo; } catch (e) { return false; } }
@@ -1355,20 +1385,24 @@ addEventListener('resize', ajustarPanel); ajustarPanel(); setTimeout(ajustarPane
     var ses = new V.L.LiveSession(V.asr, { language: 'es', onUpdate: actualizar }); V.ses = ses;
     Promise.resolve(ses.start()).catch(function (er) { V.ses = null; activo = false; b.classList.remove('on'); decir(''); toast(er && er.name === 'NotAllowedError' ? 'Necesito permiso para usar el micrófono.' : 'No pude usar el micrófono.'); });
   }
-  info.addEventListener('click', function (e) {
+  document.addEventListener('click', function (e) {
     var d = e.target.closest('[data-dict]'); if (!d) return;
     if (d.dataset.dict === 'no') { decir(''); return; }
     activo = true; b.classList.add('on'); decir('Descargando el dictado…');
     motor(prog).then(function () { activo = false; b.classList.remove('on'); decir(''); empezar(); }, function (er) { activo = false; b.classList.remove('on'); decir(''); toast('No pude preparar el dictado.'); console.warn(er); });
   });
-  b.addEventListener('click', function () {
+  window.__dictPop = function () { if (activo && b === $('popMic')) parar(); };
+  function usar(t) { if (activo) return; ta = t[0]; b = t[1]; info = t[2]; }
+  $('popMic').addEventListener('click', function () { if (activo) { var era = b; parar(); if (era === this) return; } usar([$('popNote'), this, $('popDict')]); clic(); });
+  GEN[1].addEventListener('click', function () { if (activo && b !== GEN[1]) parar(); usar(GEN); clic(); });
+  function clic() {
     if (activo) { parar(); return; }
     if (!navigator.mediaDevices || typeof AudioWorkletNode === 'undefined') { toast('Este navegador no permite usar el micrófono aquí.'); return; }
     if (V.asr) { empezar(); return; }
     if (V.carga) { decir('Preparando el dictado…'); return; }
     if (listo()) { activo = true; b.classList.add('on'); decir('Preparando el dictado…'); motor(prog).then(function () { activo = false; empezar(); }, function () { activo = false; b.classList.remove('on'); decir(''); toast('No pude preparar el dictado.'); }); return; }
     decir('Para dictar, la app descarga <b>una sola vez</b> un modelo de voz de unos 313 MB que trabaja en tu equipo (tu voz no sale de él). <span class="gen-dl"><button type="button" data-dict="si">Descargar</button><button type="button" data-dict="no">Ahora no</button></span>');
-  });
+  }
   window.addEventListener('pagehide', parar);
   $('genBloc').addEventListener('click', function () {
     if (typeof save === 'function') save();
@@ -1585,6 +1619,7 @@ document.addEventListener('visibilitychange', function () { if (document.hidden 
 if (SS) { loadVoces(); if (SS.addEventListener) SS.addEventListener('voiceschanged', loadVoces); else SS.onvoiceschanged = loadVoces; }
 
 load(); fillAnswers(); renderList(); renderPen(); bmRender();
+if (state.highlights.some(function (h) { return h.sec === undefined; })) markDirty(); // el cuaderno del bloc necesita la sección de cada resaltado
 })();
 </script>
 <script>
