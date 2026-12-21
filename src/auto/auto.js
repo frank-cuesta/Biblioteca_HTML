@@ -149,7 +149,7 @@ function romanoN(r) { const V = { I: 1, V: 5, X: 10, L: 50, C: 100 }; r = r.toUp
 const TPLV = '33';
 function revestir(html, mainNuevo) {
   const m = html.match(/<main class="page">\n?([\s\S]*?)\n?<\/main>/), k = html.match(/var KEY = '([^']+)'/); if (!m || !k) return null;
-  const metas = html.match(/<meta name="(?:tipo|resumen|serie|gancho|generado|ejemplo)" content="[^"]*">/g) || [];
+  const metas = html.match(/<meta name="(?:tipo|resumen|serie|gancho|generado|ejemplo)" content="[^"]*"[^>]*>/g) || [];
   const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
   const dt = (html.match(/var DOC_TITLE = ("(?:[^"\\]|\\.)*");/) || [])[1] || JSON.stringify(title).replace(/</g, '\\u003c');
   const sl = (html.match(/'notas-([^']*)-'/) || [])[1] || 'dossier';

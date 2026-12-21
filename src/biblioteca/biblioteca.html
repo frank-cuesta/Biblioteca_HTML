@@ -1429,6 +1429,7 @@ async function stage(files) {
   for (const f of files) {
     try {
       if (ASSETS.includes(f.name)) { impAssets = impAssets.filter(a => a.name !== f.name).concat({ name: f.name, data: new Uint8Array(await f.arrayBuffer()) }); continue; }
+      if (/\.zip$/i.test(f.name) && typeof restaurarRespaldo === 'function') { const E0 = await unzipEntries(await f.arrayBuffer()); if (E0.some(x => x.name.split('/').pop() === 'estado-biblioteca.json')) { if (confirm('Este archivo es un respaldo completo de la biblioteca: trae dossiers, notas y colecciones. ¿Restaurarlo? Lo que ya tienes se conserva.')) { const r = await restaurarRespaldo(E0); toast('Respaldo restaurado: ' + r.nD + (r.nD === 1 ? ' dossier' : ' dossiers') + ' y ' + r.nN + (r.nN === 1 ? ' conjunto de notas.' : ' conjuntos de notas.')); try { if ($('imp').open) $('imp').close(); } catch (er) {} } continue; } }
       if (/\.zip$/i.test(f.name)) { (await unzipEntries(await f.arrayBuffer())).forEach(x => { const nm = x.name.split('/').pop(); if (ASSETS.includes(nm)) { impAssets = impAssets.filter(a => a.name !== nm).concat({ name: nm, data: x.data }); return; } if (/\.html?$/i.test(nm)) htmls.push({ name: nm, text: td.decode(x.data), mod: Date.now() }); else if (/\.json$/i.test(nm)) jsons.push({ name: nm, text: td.decode(x.data) }); }); }
       else if (/\.html?$/i.test(f.name)) htmls.push({ name: f.name, text: await f.text(), mod: f.lastModified });
       else if (/\.json$/i.test(f.name)) jsons.push({ name: f.name, text: await f.text() });

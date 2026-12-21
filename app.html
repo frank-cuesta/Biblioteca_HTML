@@ -2734,6 +2734,7 @@ async function stage(files) {
   for (const f of files) {
     try {
       if (ASSETS.includes(f.name)) { impAssets = impAssets.filter(a => a.name !== f.name).concat({ name: f.name, data: new Uint8Array(await f.arrayBuffer()) }); continue; }
+      if (/\.zip$/i.test(f.name) && typeof restaurarRespaldo === 'function') { const E0 = await unzipEntries(await f.arrayBuffer()); if (E0.some(x => x.name.split('/').pop() === 'estado-biblioteca.json')) { if (confirm('Este archivo es un respaldo completo de la biblioteca: trae dossiers, notas y colecciones. ¿Restaurarlo? Lo que ya tienes se conserva.')) { const r = await restaurarRespaldo(E0); toast('Respaldo restaurado: ' + r.nD + (r.nD === 1 ? ' dossier' : ' dossiers') + ' y ' + r.nN + (r.nN === 1 ? ' conjunto de notas.' : ' conjuntos de notas.')); try { if ($('imp').open) $('imp').close(); } catch (er) {} } continue; } }
       if (/\.(md|markdown|txt)$/i.test(f.name)) { const R = leerRespuesta(await f.text()); if (R.errs.length) { toast('«' + f.name + '»: ' + R.errs[0]); continue; } const A = armarDossier(R); await guardarDossier(A); mdHechos.push(A.titulo); continue; }
       if (/\.zip$/i.test(f.name)) { const EZ = await unzipEntries(await f.arrayBuffer()); if (EZ.some(x => x.name.split('/').pop() === 'estado-biblioteca.json')) { RESTAURAR = { nombre: f.name, E: EZ }; continue; } EZ.forEach(x => { const nm = x.name.split('/').pop(); if (ASSETS.includes(nm)) { impAssets = impAssets.filter(a => a.name !== nm).concat({ name: nm, data: x.data }); return; } if (/\.html?$/i.test(nm)) htmls.push({ name: nm, text: td.decode(x.data), mod: Date.now() }); else if (/\.json$/i.test(nm)) jsons.push({ name: nm, text: td.decode(x.data) }); }); }
       else if (/\.html?$/i.test(f.name)) htmls.push({ name: f.name, text: await f.text(), mod: f.lastModified });
@@ -3763,7 +3764,7 @@ function romanoN(r) { const V = { I: 1, V: 5, X: 10, L: 50, C: 100 }; r = r.toUp
 const TPLV = '33';
 function revestir(html, mainNuevo) {
   const m = html.match(/<main class="page">\n?([\s\S]*?)\n?<\/main>/), k = html.match(/var KEY = '([^']+)'/); if (!m || !k) return null;
-  const metas = html.match(/<meta name="(?:tipo|resumen|serie|gancho|generado|ejemplo)" content="[^"]*">/g) || [];
+  const metas = html.match(/<meta name="(?:tipo|resumen|serie|gancho|generado|ejemplo)" content="[^"]*"[^>]*>/g) || [];
   const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
   const dt = (html.match(/var DOC_TITLE = ("(?:[^"\\]|\\.)*");/) || [])[1] || JSON.stringify(title).replace(/</g, '\\u003c');
   const sl = (html.match(/'notas-([^']*)-'/) || [])[1] || 'dossier';
