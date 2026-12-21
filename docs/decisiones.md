@@ -251,3 +251,10 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 
 - La vuelta de Notas al home se sentía brusca. Ahora es el espejo de la entrada: la página de Notas se vuelve una hoja con su ícono y su título, y se encoge hasta el botón «Notas» del home, que da un pequeño rebote (`window.__zoomV` en `src/web/marco.html`).
 - Frank aprobó subir a producción (`main`) todos los cambios de `pruebas`: el bloc Estante, el dictado sin espera, quitar fotos, las colecciones como cuadernos y este telón.
+
+## 2026-12-21 — Tus dossiers antiguos, a pruebas
+
+- Para probar el bloc con datos reales, los 10 dossiers de `Documentos/Dossier` pasan a pruebas con un **respaldo .zip** que Frank importa en su navegador (menú → Importar). No se suben al repositorio, porque la dirección de pruebas es pública.
+- Siete se pasaron a la plantilla actual (con `revestir`), así que tienen todo lo nuevo: secciones en el cuaderno, ir al resaltado, etiquetas y dictado al comentar. Tres quedan con su archivo original, porque traen herramientas propias que la plantilla no tiene: Instrumentos de pareja (el laboratorio), Profundización de la TBCT (las calculadoras) y Rituales (otra estructura).
+- Los resaltados vienen del respaldo del 11 de diciembre, completados con las exportaciones del 19 (un resaltado nuevo en Estrategia). De 303 resaltados, 299 caen exactos en su lugar; los otros 4 cruzan dos bloques y se ven igual.
+- **Arreglos que salieron de esto:** importar un respaldo completo (`estado-biblioteca.json`) no estaba conectado al botón Importar; ahora pregunta y restaura. Además, `revestir` perdía la colección de los dossiers cuyo `<meta name="serie">` trae `data-orden`.
