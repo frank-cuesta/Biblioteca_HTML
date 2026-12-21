@@ -258,3 +258,15 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - Siete se pasaron a la plantilla actual (con `revestir`), así que tienen todo lo nuevo: secciones en el cuaderno, ir al resaltado, etiquetas y dictado al comentar. Tres quedan con su archivo original, porque traen herramientas propias que la plantilla no tiene: Instrumentos de pareja (el laboratorio), Profundización de la TBCT (las calculadoras) y Rituales (otra estructura).
 - Los resaltados vienen del respaldo del 11 de diciembre, completados con las exportaciones del 19 (un resaltado nuevo en Estrategia). De 303 resaltados, 299 caen exactos en su lugar; los otros 4 cruzan dos bloques y se ven igual.
 - **Arreglos que salieron de esto:** importar un respaldo completo (`estado-biblioteca.json`) no estaba conectado al botón Importar; ahora pregunta y restaura. Además, `revestir` perdía la colección de los dossiers cuyo `<meta name="serie">` trae `data-orden`.
+
+## 2026-12-21 — Rediseño del cuaderno: un libro tuyo
+
+- Frank: el cuaderno se sentía como un contenedor de resaltados y cargaba de información; debe ser algo que la persona crea. Bocetos en `docs/bocetos-bloc/rediseno/` (G1–G4 y H1–H3).
+- **El cuaderno es un libro de dos páginas tuyas**, de altura fija. Lo que no cabe pasa solo a la página siguiente, como en Word (por ahora no vuelve a subir si borras). Las páginas se pasan tocando o arrastrando las esquinas (la hoja gira), con las flechas de abajo o con ← → del teclado.
+- Cada página tiene título, fecha y, en la hoja Cornell (la de inicio), su columna izquierda para preguntas y palabras clave; la línea roja empieza debajo del título.
+- **«Del dossier»** (botón arriba) reemplaza a la página izquierda y al botón «Glosario y repaso»: un panel con Lo que marcaste, Glosario y Repaso. Las partes vienen cerradas, con filtros (todo, con comentario, preguntas). Cada recorte tiene «Llevar a la página» e «Ir al dossier».
+- **La leyenda de colores es por dossier**: la gente cambia su forma de resaltar con el tiempo.
+- **Preguntar**: al seleccionar en tu página aparecen los colores y «? Preguntar»; la pregunta queda en la columna Cornell («Se responde al encuadernar») y viaja a «Encuadernar».
+- **Fotos**: al tocarlas aparecen «Mover» (se arrastra entre párrafos de cualquiera de las dos páginas), «Tamaño» (pequeña, mediana, grande) y «Quitar»; doble clic la abre en grande.
+- **Barra de formato al costado del libro** (Frank: deja espacio para tipografías y temas en el futuro). Dictar y foto, en los extremos de la barra de páginas de abajo.
+- Las páginas se borran desde la vista de lista, no desde el libro.
