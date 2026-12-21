@@ -22,5 +22,6 @@ Lista viva. Casi todo está «en debate» hasta que Frank vea el boceto.
 - Detalles: carta de reemplazo al fallar (sin decidir), continuidad del lofi, reversos premium.
 - **Bloc en el celular:** repensar la doble página del cuaderno (Estante) para pantallas pequeñas, de modo que se sienta igual (2026-12-19).
 - **Pasar los resaltados de los dossiers anteriores a los cuadernos**, cuando termine la fase de pruebas (2026-12-19).
+- **Cuaderno libro:** que el texto vuelva a subir a la página anterior cuando borras (hoy solo baja); animación de giro cuando el texto pasa solo a otro pliego; versión de una sola página para pantallas angostas (2026-12-21).
 - **Respaldo del bloc:** las páginas libres y las fotos (IndexedDB) todavía no entran en el respaldo .zip; sumarlas, o resolverlo con Google Drive (2026-12-19).
 - **Etiqueta sugerida en el dossier:** al comentar desde el cuaderno, marcar en tenue la etiqueta que el bloc deduce, para que se vea antes de elegir (idea, 2026-12-19).
