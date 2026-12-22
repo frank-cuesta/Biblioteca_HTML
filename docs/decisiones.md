@@ -316,3 +316,9 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 
 - **Ajuste de las citas (22 dic):** sin «Volver a la bibliografía» (Frank: se vuelve más fácil por la propia cita). «Volver a donde leía» tiene una ✕ para quedarse donde uno está, y se conserva si desde la bibliografía se salta a otra cita. Además, no se tocan los textos de los diagramas (SVG): un `span` ahí los hacía desaparecer.
 - **En debate:** mostrar el gancho corto en lugar del resumen largo en la portada del home.
+
+## 2026-12-22 — El gancho se queda en la portada
+
+- La tarjeta «Seguir leyendo» muestra siempre el **gancho corto**, también con la lectura avanzada; el resumen largo queda en el detalle de cada dossier. Frank: a la gente nueva le encanta el gancho y se perdía al cambiarlo por el resumen.
+- Orden: frase guardada en `autodidacta-ganchos-v1` (`{key: frase}`), gancho del dossier, primera frase del resumen si tiene 90 letras o menos; si no, nada.
+- El prompt pide máximo 12 palabras. Las frases viajan en el respaldo, y un .zip solo con frases se importa sin tocar nada más (así llegaron las de los dossiers antiguos de Frank, que no van en el repositorio).

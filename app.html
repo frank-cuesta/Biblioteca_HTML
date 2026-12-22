@@ -1060,6 +1060,7 @@ html.encuesta .musvol{left:auto;right:-6px;margin-left:0}
 .cont .k{margin:0 0 6px;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--c1);font-weight:600}
 .cont h2{margin:0 0 8px;font-size:28px;line-height:1.15;color:#fff;font-weight:600;text-wrap:balance}
 .cont .r{margin:0 0 16px;font-style:italic;font-size:15px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cont .r.gancho{margin:4px 0 24px;font-size:clamp(18px,1.6vw,21px);line-height:1.4;color:#fff}
 .cont .pr{display:flex;justify-content:space-between;font-size:13px;color:var(--c1)}
 .cont .go{display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:44px;padding:0 22px;border-radius:999px;background:var(--c1);color:var(--bg);text-decoration:none;font-weight:600;font-size:14.5px;transition:background .2s}
 .cont .go:hover{background:#fff}
@@ -2154,7 +2155,7 @@ function render() {
   else if (pick && (AJ.secciones.hero || AJ.secciones.feed)) {
     const d = serOfItem(pick), pct = effState(pick).s === 'leido' ? 100 : (pick.n && pick.n.pct) || 0, hr = href(pick.path);
     $('hero').innerHTML = `<article class="cont" style="--bg:${d.bg};--c1:${d.c1};--c2:${d.c2}"><div class="cart">${art(d.art, d, 'hero')}</div>
-      <div><p class="k">${kicker} · ${esc(d.name)}</p><h2>${esc(pick.title)}</h2><p class="r">${esc(resumenOf(pick) || pick.sub || '')}</p>
+      <div><p class="k">${kicker} · ${esc(d.name)}</p><h2>${esc(pick.title)}</h2>${ganchoOf(pick) ? `<p class="r gancho">${esc(ganchoOf(pick))}</p>` : ''}
       ${(() => { const st0 = load(pick.key, null), cp = st0 && st0.bookmark ? chapterProg(pick, st0.bookmark) : null; return cp ? `<p class="chap"><span>Vas en</span> ${esc(cp.name)}</p><div class="cbar"><div class="pbar2"><i style="width:${cp.pct}%"></i></div><small>${cp.pct} % del capítulo</small></div>` : ''; })()}<div class="pr"><span>${pick.n && pick.n.pct != null ? pct + ' % del dossier' : 'Sin pasador todavía'}</span><span>${pick.n && pick.n.bmTs ? 'pasador: ' + esc(relTime(pick.n.bmTs)) : ''}</span></div><div class="pbar2"><i style="width:${pct}%"></i></div>
       <a class="go open" href="${esc(hr || '#')}" data-ok="${hr ? 1 : 0}">${pct ? 'Continuar' : 'Abrir'} <span aria-hidden="true">→</span></a></div></article>
       <aside class="feed">${bmEv ? (() => { const d2 = serOfItem(bmEv.it), h3 = href(bmEv.it.path); return `<a class="fpas open" href="${esc(h3 || '#')}" data-ok="${h3 ? 1 : 0}" style="--bg:${d2.bg};--c1:${d2.c1};--c2:${d2.c2}"><div class="fpa">${art(d2.art, d2, 'fp')}</div><div class="fpt"><div class="fm"><b>Pasador</b><span>${esc(relTime(bmEv.t))}</span></div><div class="fch">${esc(bmEv.ch || 'Sin capítulo')}</div><div class="fdo">${esc(bmEv.it.title)}</div><div class="pbar2"><i style="width:${bmEv.cpct != null ? bmEv.cpct : bmEv.pct || 0}%"></i></div><div class="fpc">${bmEv.cpct != null ? bmEv.cpct + ' % del capítulo · ' : ''}${bmEv.pct || 0} % del dossier</div></div></a>`; })() : ''}<h3>Últimas anotaciones</h3>${ev.length ? ev.map(e => { const h2 = href(e.it.path); return `<a class="open" href="${esc(h2 || '#')}" data-ok="${h2 ? 1 : 0}"><div class="fm"><b>${esc(e.k)}</b><span>${esc(relTime(e.t))}</span></div><div class="ft">${esc(e.it.title)}</div><div class="fx">${e.c ? `<i style="background:${HLC[e.c] || '#999'}"></i>` : ''}${esc(e.x)}</div></a>`; }).join('') : '<p class="none">Cuando resaltes o comentes, lo último aparecerá aquí.</p>'}</aside>`;
@@ -2383,6 +2384,12 @@ const PARTES_ESCRITAS = {
   }
 };
 const partesOf = it => (it.partes || []).map(p => Object.assign({}, p, { d: (PARTES_ESCRITAS[it.key] || {})[p.n] || p.d }));
+// Gancho: la frase corta de la portada. Primero la que guardaste, luego la del dossier y, si no hay, la primera frase del resumen cuando es corta
+function ganchoOf(it) {
+  const g = (load('autodidacta-ganchos-v1', {}) || {})[it.key] || it.gancho; if (g) return g;
+  const f = ((it.resumen || RESUMENES[it.key] || '').match(/^[¿¡]?[^.!?]+[.!?]+/) || [''])[0].trim();
+  return f.length <= 90 ? f : '';
+}
 function resumenOf(it) {
   if (it.resumen) return it.resumen;
   if (RESUMENES[it.key]) return RESUMENES[it.key];
@@ -2735,7 +2742,7 @@ async function stage(files) {
   for (const f of files) {
     try {
       if (ASSETS.includes(f.name)) { impAssets = impAssets.filter(a => a.name !== f.name).concat({ name: f.name, data: new Uint8Array(await f.arrayBuffer()) }); continue; }
-      if (/\.zip$/i.test(f.name) && typeof restaurarRespaldo === 'function') { const E0 = await unzipEntries(await f.arrayBuffer()); if (E0.some(x => x.name.split('/').pop() === 'estado-biblioteca.json')) { if (confirm('Este archivo es un respaldo completo de la biblioteca: trae dossiers, notas y colecciones. ¿Restaurarlo? Lo que ya tienes se conserva.')) { const r = await restaurarRespaldo(E0); toast('Respaldo restaurado: ' + r.nD + (r.nD === 1 ? ' dossier' : ' dossiers') + ' y ' + r.nN + (r.nN === 1 ? ' conjunto de notas.' : ' conjuntos de notas.')); try { if ($('imp').open) $('imp').close(); } catch (er) {} } continue; } }
+      if (/\.zip$/i.test(f.name) && typeof restaurarRespaldo === 'function') { const E0 = await unzipEntries(await f.arrayBuffer()); if (E0.some(x => x.name.split('/').pop() === 'estado-biblioteca.json')) { if (!E0.some(x => /^dossiers\//.test(x.name))) { const r = await restaurarRespaldo(E0); if (r.soloG) { toast('Listo: ' + r.soloG + (r.soloG === 1 ? ' frase nueva' : ' frases nuevas') + ' en tu portada.'); try { if ($('imp').open) $('imp').close(); } catch (er) {} continue; } toast('Respaldo restaurado.'); continue; } if (confirm('Este archivo es un respaldo completo de la biblioteca: trae dossiers, notas y colecciones. ¿Restaurarlo? Lo que ya tienes se conserva.')) { const r = await restaurarRespaldo(E0); toast('Respaldo restaurado: ' + r.nD + (r.nD === 1 ? ' dossier' : ' dossiers') + ' y ' + r.nN + (r.nN === 1 ? ' conjunto de notas.' : ' conjuntos de notas.')); try { if ($('imp').open) $('imp').close(); } catch (er) {} } continue; } }
       if (/\.(md|markdown|txt)$/i.test(f.name)) { const R = leerRespuesta(await f.text()); if (R.errs.length) { toast('«' + f.name + '»: ' + R.errs[0]); continue; } const A = armarDossier(R); await guardarDossier(A); mdHechos.push(A.titulo); continue; }
       if (/\.zip$/i.test(f.name)) { const EZ = await unzipEntries(await f.arrayBuffer()); if (EZ.some(x => x.name.split('/').pop() === 'estado-biblioteca.json')) { RESTAURAR = { nombre: f.name, E: EZ }; continue; } EZ.forEach(x => { const nm = x.name.split('/').pop(); if (ASSETS.includes(nm)) { impAssets = impAssets.filter(a => a.name !== nm).concat({ name: nm, data: x.data }); return; } if (/\.html?$/i.test(nm)) htmls.push({ name: nm, text: td.decode(x.data), mod: Date.now() }); else if (/\.json$/i.test(nm)) jsons.push({ name: nm, text: td.decode(x.data) }); }); }
       else if (/\.html?$/i.test(f.name)) htmls.push({ name: f.name, text: await f.text(), mod: f.lastModified });
@@ -3898,7 +3905,7 @@ descripcion_coleccion: (UNA frase corta, de máximo 15 palabras, que diga de qu�
 icono: (elige el que mejor represente el tema: mente, corazon, hoja, adn, atomo, matraz, planeta, globo, templo, pluma, libro, libros, nota, paleta, monedas, grafica, codigo, engranaje, balanza, brujula, montana, faro, llave, lampara, reloj, pulso, peon)
 color: (elige uno: Oliva, Terracota, Ocre, Verde azulado, Pizarra, Pardo, Ciruela, Musgo, Vino, Carbón, Índigo, Cobre, Azul noche, Salvia)
 tipo: dossier
-gancho: (UNA frase que invite a leer y prometa algo concreto que la persona va a entender. Sin números, sin minutos, sin cantidad de partes ni de preguntas.)
+gancho: (UNA frase de máximo 12 palabras que invite a leer y prometa algo concreto que la persona va a entender. Puede ser una pregunta. Sin números, sin minutos, sin cantidad de partes ni de preguntas.)
 resumen: (dos o tres frases con la idea general del dossier)
 ---
 
@@ -4331,7 +4338,7 @@ async function exportarRespaldo() {
   const files = [], notas = {}, ds = items.filter(x => x.dossier);
   for (const k of await vkeys()) { const r = await vget(k); if (!r) continue; files.push({ name: 'dossiers/' + k.replace(/^dossiers\//, ''), data: new Uint8Array(await r.blob.arrayBuffer()), date: r.mod }); }
   ds.forEach(it => { const st = load(it.key, null); if (st) notas[it.key] = st; });
-  const estado = { app: RESP_ID, version: 1, fecha: new Date().toISOString(), rutas: ds.map(x => ({ path: x.path, key: x.key, title: x.title })), notas, colecciones: serCfg, estados, fijados, guia: guia(), perfil: perfil(), ajustes: AJ, pomodoro: load('autodidacta-pomodoro-v1', null), llaveros: load('autodidacta-llaveros-v1', null), descanso: load('autodidacta-descanso-v1', null) };
+  const estado = { app: RESP_ID, ganchos: load('autodidacta-ganchos-v1', null) || undefined, version: 1, fecha: new Date().toISOString(), rutas: ds.map(x => ({ path: x.path, key: x.key, title: x.title })), notas, colecciones: serCfg, estados, fijados, guia: guia(), perfil: perfil(), ajustes: AJ, pomodoro: load('autodidacta-pomodoro-v1', null), llaveros: load('autodidacta-llaveros-v1', null), descanso: load('autodidacta-descanso-v1', null) };
   files.push({ name: 'estado-biblioteca.json', data: JSON.stringify(estado) });
   // tus cuadernos: páginas y fotos del bloc (IndexedDB autodidacta-notas)
   const CB = await blocTodo().catch(() => ({ notas: [], fotos: [] }));
@@ -4362,6 +4369,7 @@ async function restaurarRespaldo(E) {
   Object.entries(est.notas || {}).forEach(([k, v]) => { const cur = load(k, null); if (!cur || (v.updated || '') > (cur.updated || '')) { store(k, v); nN++; } });
   await blocRestaurar(E).catch(e => console.warn(e));
   if (est.colecciones) { const C = est.colecciones; serCfg.custom = (serCfg.custom || []).concat((C.custom || []).filter(c => !(serCfg.custom || []).some(o => o.id === c.id))); serCfg.assign = Object.assign({}, C.assign || {}, serCfg.assign || {}); store(SER, serCfg); }
+  if (est.ganchos) store('autodidacta-ganchos-v1', Object.assign({}, load('autodidacta-ganchos-v1', {}) || {}, est.ganchos));
   if (est.estados) { Object.assign(estados, est.estados, estados); store(EST, estados); }
   if (est.fijados) { Object.assign(fijados, est.fijados, fijados); store(FIJ, fijados); }
   if (est.guia) { const g = guia(); ['pasos', 'desc', 'abiertos'].forEach(k => { g[k] = Object.assign({}, (est.guia || {})[k] || {}, g[k] || {}); }); g.ejemplo = g.ejemplo || est.guia.ejemplo; store(GK, g); }
@@ -4371,7 +4379,7 @@ async function restaurarRespaldo(E) {
   if (est.descanso && !load('autodidacta-descanso-v1', null)) store('autodidacta-descanso-v1', est.descanso);
   if (est.llaveros) { const L = load('autodidacta-llaveros-v1', null) || {}; ['own', 'cajas', 'comp', 'leg'].forEach(k => { L[k] = Object.assign({}, (est.llaveros || {})[k] || {}, L[k] || {}); }); ['primero', 'globo'].forEach(k => { if (est.llaveros[k] && !L[k]) L[k] = est.llaveros[k]; }); store('autodidacta-llaveros-v1', L); }
   await actualizarPlantillas().catch(() => 0); await syncNow(true); renderView();
-  return { nD, nN, fecha: est.fecha };
+  return { nD, nN, fecha: est.fecha, soloG: !nD && !nN && est.ganchos ? Object.keys(est.ganchos).length : 0 };
 }
 
 // ----- Colección de llaveros: botones de la vitrina y del modo administrador -----

@@ -282,7 +282,7 @@ descripcion_coleccion: (UNA frase corta, de máximo 15 palabras, que diga de qu�
 icono: (elige el que mejor represente el tema: mente, corazon, hoja, adn, atomo, matraz, planeta, globo, templo, pluma, libro, libros, nota, paleta, monedas, grafica, codigo, engranaje, balanza, brujula, montana, faro, llave, lampara, reloj, pulso, peon)
 color: (elige uno: Oliva, Terracota, Ocre, Verde azulado, Pizarra, Pardo, Ciruela, Musgo, Vino, Carbón, Índigo, Cobre, Azul noche, Salvia)
 tipo: dossier
-gancho: (UNA frase que invite a leer y prometa algo concreto que la persona va a entender. Sin números, sin minutos, sin cantidad de partes ni de preguntas.)
+gancho: (UNA frase de máximo 12 palabras que invite a leer y prometa algo concreto que la persona va a entender. Puede ser una pregunta. Sin números, sin minutos, sin cantidad de partes ni de preguntas.)
 resumen: (dos o tres frases con la idea general del dossier)
 ---
 
@@ -715,7 +715,7 @@ async function exportarRespaldo() {
   const files = [], notas = {}, ds = items.filter(x => x.dossier);
   for (const k of await vkeys()) { const r = await vget(k); if (!r) continue; files.push({ name: 'dossiers/' + k.replace(/^dossiers\//, ''), data: new Uint8Array(await r.blob.arrayBuffer()), date: r.mod }); }
   ds.forEach(it => { const st = load(it.key, null); if (st) notas[it.key] = st; });
-  const estado = { app: RESP_ID, version: 1, fecha: new Date().toISOString(), rutas: ds.map(x => ({ path: x.path, key: x.key, title: x.title })), notas, colecciones: serCfg, estados, fijados, guia: guia(), perfil: perfil(), ajustes: AJ, pomodoro: load('autodidacta-pomodoro-v1', null), llaveros: load('autodidacta-llaveros-v1', null), descanso: load('autodidacta-descanso-v1', null) };
+  const estado = { app: RESP_ID, ganchos: load('autodidacta-ganchos-v1', null) || undefined, version: 1, fecha: new Date().toISOString(), rutas: ds.map(x => ({ path: x.path, key: x.key, title: x.title })), notas, colecciones: serCfg, estados, fijados, guia: guia(), perfil: perfil(), ajustes: AJ, pomodoro: load('autodidacta-pomodoro-v1', null), llaveros: load('autodidacta-llaveros-v1', null), descanso: load('autodidacta-descanso-v1', null) };
   files.push({ name: 'estado-biblioteca.json', data: JSON.stringify(estado) });
   // tus cuadernos: páginas y fotos del bloc (IndexedDB autodidacta-notas)
   const CB = await blocTodo().catch(() => ({ notas: [], fotos: [] }));
@@ -746,6 +746,7 @@ async function restaurarRespaldo(E) {
   Object.entries(est.notas || {}).forEach(([k, v]) => { const cur = load(k, null); if (!cur || (v.updated || '') > (cur.updated || '')) { store(k, v); nN++; } });
   await blocRestaurar(E).catch(e => console.warn(e));
   if (est.colecciones) { const C = est.colecciones; serCfg.custom = (serCfg.custom || []).concat((C.custom || []).filter(c => !(serCfg.custom || []).some(o => o.id === c.id))); serCfg.assign = Object.assign({}, C.assign || {}, serCfg.assign || {}); store(SER, serCfg); }
+  if (est.ganchos) store('autodidacta-ganchos-v1', Object.assign({}, load('autodidacta-ganchos-v1', {}) || {}, est.ganchos));
   if (est.estados) { Object.assign(estados, est.estados, estados); store(EST, estados); }
   if (est.fijados) { Object.assign(fijados, est.fijados, fijados); store(FIJ, fijados); }
   if (est.guia) { const g = guia(); ['pasos', 'desc', 'abiertos'].forEach(k => { g[k] = Object.assign({}, (est.guia || {})[k] || {}, g[k] || {}); }); g.ejemplo = g.ejemplo || est.guia.ejemplo; store(GK, g); }
@@ -755,7 +756,7 @@ async function restaurarRespaldo(E) {
   if (est.descanso && !load('autodidacta-descanso-v1', null)) store('autodidacta-descanso-v1', est.descanso);
   if (est.llaveros) { const L = load('autodidacta-llaveros-v1', null) || {}; ['own', 'cajas', 'comp', 'leg'].forEach(k => { L[k] = Object.assign({}, (est.llaveros || {})[k] || {}, L[k] || {}); }); ['primero', 'globo'].forEach(k => { if (est.llaveros[k] && !L[k]) L[k] = est.llaveros[k]; }); store('autodidacta-llaveros-v1', L); }
   await actualizarPlantillas().catch(() => 0); await syncNow(true); renderView();
-  return { nD, nN, fecha: est.fecha };
+  return { nD, nN, fecha: est.fecha, soloG: !nD && !nN && est.ganchos ? Object.keys(est.ganchos).length : 0 };
 }
 
 // ----- Colección de llaveros: botones de la vitrina y del modo administrador -----
