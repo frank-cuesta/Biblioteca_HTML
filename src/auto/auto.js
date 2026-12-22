@@ -625,7 +625,7 @@ function heroHtml(U, demo) {
   if (!it) { it = U.filter(x => !leido(x)).sort((a, b) => b.mod - a.mod)[0]; sa = 'Para empezar:'; bt = 'Empezar a leer'; }
   if (!it) { it = U.slice().sort(rec)[0]; sa = 'Lo último que leíste:'; bt = 'Volver a leerlo'; }
   const st = load(it.key, null), cp = st && st.bookmark ? chapterProg(it, st.bookmark) : null, pct = leido(it) ? 100 : (it.n && it.n.pct) || 0;
-  const ch = pct === 100 ? 'Leído' : cp ? `${esc(cp.name)}<br>${pct} % leído` : mov(it) ? 'Pon tu pasador donde termines,<br>y aquí verás por dónde vas' : it.parts ? pl(it.parts, 'parte', 'partes') : '';
+  const ch = pct === 100 ? 'Leído' : cp ? `${esc(cp.name)}<br><b>${pct} % leído</b>` : mov(it) ? 'Pon tu pasador donde termines,<br>y aquí verás por dónde vas' : it.parts ? pl(it.parts, 'parte', 'partes') : '';
   return caja(serOfItem(it), { sa: saludo() + sa, t: it.title, ga: ganchoOf(it), hr: href(it.path), pct, ch, bt: `<a class="hgo open" href="${esc(href(it.path))}" data-ok="1">${bt} <span aria-hidden="true">→</span></a>` });
 }
 function aprendeHtml(ls, nuevo) {

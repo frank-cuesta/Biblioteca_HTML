@@ -2,13 +2,14 @@
 /* ===== Biblioteca autodidacta: home guiado, encuesta, crear dossier ===== */
 /* ===== Inicio: un solo libro, tu biblioteca y «Aprender a aprender» ===== */
 .un{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:70px;align-items:center;min-height:min(690px,calc(100vh - 60px));padding:64px 0 36px}
-.un .sa,.sa.solo{font-size:18px;font-style:italic;color:var(--quiet);margin:0 0 26px}.sa.solo{padding-top:76px}
+.un{--tono:color-mix(in srgb,var(--bg) 88%,#000);--tono2:color-mix(in srgb,var(--bg) 62%,var(--ink))}html[data-mode=oscuro] .un{--tono:color-mix(in srgb,var(--c1) 92%,#fff);--tono2:color-mix(in srgb,var(--c2) 80%,#fff)}
+.un .sa,.sa.solo{font-size:20px;font-weight:500;font-style:italic;color:var(--tono,var(--ink-2));margin:0 0 24px}.sa.solo{padding-top:76px}
 .un .ht{font-size:clamp(36px,4.4vw,60px);line-height:1.08;font-weight:600;letter-spacing:-.005em;margin:0 0 18px;text-wrap:balance;overflow-wrap:break-word}.un .ht.largo{font-size:clamp(32px,3.6vw,48px);line-height:1.12}.un .ht.muy{font-size:clamp(26px,2.7vw,36px);line-height:1.2}
-.un .ga{font-size:clamp(19px,1.9vw,26px);line-height:1.35;font-style:italic;color:var(--ink-2);margin:0 0 36px;text-wrap:pretty}
+.un .ga{font-size:clamp(19px,1.9vw,26px);line-height:1.35;font-style:italic;color:var(--tono2);margin:0 0 36px;text-wrap:pretty}
 .un .fila{display:flex;align-items:center;flex-wrap:wrap;gap:16px 26px}
 .hgo{display:inline-flex;align-items:center;gap:10px;min-height:62px;padding:0 36px;border:0;border-radius:99px;background:var(--ink);color:var(--paper);font:600 19px/1 Lora,Georgia,serif;text-decoration:none;cursor:pointer;transition:transform .2s}.hgo span{transition:transform .25s}.hgo:hover{transform:translateY(-2px)}.hgo:hover span{transform:translateX(5px)}
 .hlk{border:0;background:none;padding:10px 0;color:var(--ink-2);font:inherit;font-size:16px;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:5px;cursor:pointer}.hlk:hover{color:var(--accent);text-decoration-color:currentColor}.hlk.otro{margin-top:14px;font-size:15px;color:var(--quiet)}
-.hch{margin:0;max-width:340px;font-size:16px;line-height:1.5;color:var(--quiet)}
+.hch{margin:0;max-width:340px;font-size:16px;line-height:1.5;color:var(--ink-2)}.hch b{font-weight:600;color:var(--tono)}
 .hgo:focus-visible,.hlk:focus-visible,.lupa:focus-visible,.lec:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .hlib{position:relative;display:block;justify-self:end;width:min(100%,max(250px,calc((100vh - 236px)*.755)));aspect-ratio:400/530;perspective:1900px;text-decoration:none}
 /* el libro: las hojas quedan quietas y la tapa gira sobre el lomo */
