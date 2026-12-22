@@ -35,3 +35,5 @@ Lista viva. Casi todo está «en debate» hasta que Frank vea el boceto.
 - Ya decidido por Frank: un solo «Crear dossier» (el de la cuadrícula); «Importar» solo en el menú; sin cuadro de cifras (cuenta volumen y puede espantar); en «Seguir leyendo», capítulo sin su propia barra y un solo porcentaje.
 - El dossier de ejemplo casi no ha servido, porque la gente crea el suyo al entrar con la encuesta. Idea: cambiarlo por lecturas cortas sobre cómo aprender.
 - El botón del escudo es el modo administrador y se va a borrar más adelante.
+- **Propósitos que fijó Frank:** amigable para quien llega, chévere para quien ya la usa, dar a conocer las colecciones por separado y **distinguirse de los cuadernos** de Notas. Le encantó «un solo dossier en grande» (idea 3), pero no que parezca un libro.
+- **En debate:** el dossier como **carpeta** (pestaña = colección, hojas adentro, señal en el borde = cuánto lleva), y el inicio como: un dossier en grande, colecciones en carpetas y «Aprender a aprender».
