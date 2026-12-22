@@ -340,3 +340,24 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **Se aplica a: Selección, Página o Cuaderno.** La selección puede ser del texto o del título. Al elegir Cuaderno, todas las páginas la toman, pero las frases con letra propia la conservan. Al cambiar de letra, el texto se reacomoda entre páginas.
 - **En el dossier**, «Mis notas» muestra la misma letra, los títulos y las casillas (se pueden marcar ahí). La letra se cambia solo desde el cuaderno, para no cargar el panel.
 - El respaldo guarda la letra de cada cuaderno y el tipo de hoja.
+
+## 2026-12-22 — Las fotos del cuaderno se mueven como en Word
+
+- **Se arrastra la foto misma** (no una copia) a cualquier lugar de las dos páginas y el texto se acomoda alrededor mientras se mueve. Se quitaron «Mover» y «Mediana».
+- **Ocho puntos al seleccionarla:** las esquinas agrandan sin deformar y los de los lados recortan. Frank pidió los puntos; que los lados recorten en vez de estirar es para que la foto no quede deformada.
+- **La caneca** va arriba a la derecha de la foto y sale al pasar el mouse. También sirve la tecla Supr, y sigue el «Deshacer».
+- Si a los lados quedan menos de 130 px, el texto salta por debajo en vez de quedar en una columnita.
+- Un párrafo que se parte entre dos páginas se vuelve a unir con su continuación (`data-sigue`); antes cada palabra empujada quedaba en su propio renglón.
+- **El texto que la foto empuja se ve de una vez en la página siguiente**, mientras se arrastra, y vuelve si la foto se mueve o se quita (antes quedaba escondido bajo el borde hasta soltarla). Lo que el libro pasa solo a otra página lleva `data-paso`; `jalar` lo devuelve cuando hay espacio, también al borrar texto o cambiar de letra.
+
+## 2026-12-22 — Las opciones de Letra, Título y Lista van en el margen
+
+- Frank eligió la propuesta A: el panel ocupa el lugar de los tres botones y no tapa la página. Si el margen es angosto, el libro se corre lo justo y vuelve al cerrar.
+- El panel de Letra **se queda abierto** mientras se seleccionan otros textos y pasa solo a «Selección»; se cierra con la ✕ o Escape. Título y Lista se cierran al elegir.
+
+## 2026-12-22 — El inicio sin el panel de «Pasador y últimas anotaciones»
+
+- Ni Frank ni sus amigos lo usaban: repetía «Seguir leyendo» y contaba lo ya hecho sin dar nada que hacer. **«Seguir leyendo» ocupa todo el ancho por defecto**, hasta que una función nueva pida ese espacio.
+- «Tu camino» (los cinco primeros pasos) sigue saliendo a la derecha para quien empieza y desaparece al completarlo.
+- **Rechazada:** «Para recordar» (pregunta con «La sabía» / «Otra vez»); a Frank no le gusta que la persona se califique sola.
+- **Se queda la C sola.** De las cuatro ideas en boceto: «Te preguntaste» y «El llavero que viene», descartadas. «Una frase tuya» y «¿Cuánto tiempo tienes?» quedan guardadas (ver «Papelera de reciclaje» en `pendientes.md`).
