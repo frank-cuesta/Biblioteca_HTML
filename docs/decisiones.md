@@ -302,3 +302,8 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **Quitar un recorte** de la página: ✕ al pasar el mouse, con «Deshacer», en el cuaderno y en el panel. El resaltado del dossier no se borra.
 
 - **Vuelve el tipo de hoja** (corrige la entrada «Menos botones en Notas»): rayas, cuadros, Cornell y libre. Frank aclaró que eso no debía borrarse; lo que sobra en Notas es el estilo de lectura. Está en el cuaderno («Hoja») y en la página del panel del dossier, con un solo ajuste para los dos. En Cornell, el panel también muestra la columna de preguntas y palabras clave.
+
+## 2026-12-22 — Del cuaderno al dossier, y rayas de entrada
+
+- **«Volver al dossier»** en la esquina superior derecha del cuaderno. Lleva al dossier desde donde se abrió, en el mismo punto de la lectura y con el panel abierto (`sessionStorage['autodidacta-dossier-de']`). Si se entró desde Notas, dice «Ir al dossier»; si el cuaderno reúne varios, muestra la lista. En «Mis ideas» no aparece.
+- **La hoja de rayas es la predeterminada** para todos (cuaderno y panel). Quien ya eligió otra, la conserva.
