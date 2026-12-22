@@ -278,3 +278,10 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **Encuadernar:** las páginas se muestran como páginas en miniatura, con su contenido, y no como renglones.
 - **Modo oscuro del cuaderno:** papel cálido, tapa atenuada, y los resaltados pasan a tonos oscuros con letra clara (antes el texto resaltado no se leía).
 - **Se quitó la vista de lista** (reemplaza lo anotado el 21): con los cuadernos perdió sentido. La lista solo aparece como resultado de una búsqueda. Las páginas se quitan desde el libro, con la caneca de la esquina y «Deshacer».
+
+## 2026-12-22 — Menos botones en Notas
+
+- **Modo oscuro del cuaderno** (reemplaza lo de la entrada anterior): oscurece la mesa y los botones, pero **las páginas siguen siendo de papel claro**, un poco más cálido para no deslumbrar. Los resaltados conservan sus colores.
+- **Se quitaron «Lectura» y «Hoja»**, dentro del cuaderno y en la entrada a Notas, para simplificar. Todos los cuadernos usan la hoja Cornell. Lo escrito en otra hoja se conserva y se acomoda solo; lo que no cabe pasa a la página siguiente. Los estilos de lectura siguen en los dossiers.
+- **Se quitó el botón «+»**: pasar la hoja al final ya crea páginas nuevas.
+- **El volumen es vertical** en el riel del cuaderno, para no tapar la página.
