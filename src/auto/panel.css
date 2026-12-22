@@ -48,6 +48,7 @@ html[data-mode=oscuro] .nb-hoja{--paper:#f6f0e4;background:linear-gradient(90deg
 .nb-tx figure.foto{position:relative;width:fit-content;max-width:75%;margin:8px 0 12px;padding:6px 6px 22px;background:#fff;box-shadow:0 5px 12px rgba(0,0,0,.14);transform:rotate(-1deg);user-select:none}
 .nb-tx figure.foto.t-s{max-width:45%}.nb-tx figure.foto.t-l{max-width:100%}
 .nb-tx figure.foto img{display:block;max-width:100%;max-height:220px}
+.nb-tx figure.foto[style*="--w"]{width:min(calc(var(--w)*.62px),calc(100% - 12px));max-width:none;box-sizing:content-box}.nb-tx figure.foto[style*="--w"] img{width:100%;max-width:none;max-height:none;height:auto;aspect-ratio:var(--w)/var(--h);object-fit:cover}
 .nb-tx figure.foto figcaption{position:absolute;left:8px;right:8px;bottom:3px;margin:0;font:11.5px/16px system-ui,sans-serif;color:#7a7369;text-align:left;white-space:nowrap;overflow:hidden}
 .nb-pie{flex:none;display:flex;align-items:center;gap:7px;padding:6px 12px 9px 20px}
 .nb-pie span{flex:1;font:500 12px system-ui,sans-serif;color:var(--quiet)}

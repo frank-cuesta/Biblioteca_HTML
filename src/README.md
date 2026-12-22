@@ -44,3 +44,4 @@ Necesita Python 3, sin librerías extra. El resultado es idéntico byte a byte a
 
 - `letras/`: fuentes del cuaderno (woff2 libres, con `LICENCIAS.txt`) y `letras.css`; `build.py` las copia a `letras/`.
 - `notas/escritura.js`: listas, casillas, títulos y letras; lo comparten el cuaderno y «Mis notas» del dossier.
+- `notas/fotos.js`: fotos del cuaderno (arrastrar, puntos para el tamaño, caneca); la posición vive en la figura como `--w --h --x --y`.

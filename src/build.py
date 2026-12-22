@@ -101,7 +101,7 @@ rep(_ol, """  let lofiAB = await new Promise(ok => { idb().then(db => { const q 
 h = _compartir(h, None)
 _i = h.rindex('</body>'); h = h[:_i] + open(S + '/web/listo.html').read() + h[_i:]
 rep("if (REG && REG.mus && REG.mus.on) setTimeout(", (_ADOPTAR % 'musCfg().fuente') + "if (REG && REG.mus && REG.mus.on) setTimeout(")
-_nt = open(S + '/notas/notas.html').read(); assert _nt.count('/*__ESCRITURA__*/') == 1; _nt = _nt.replace('/*__ESCRITURA__*/', open(S + '/notas/escritura.js').read()); _i = _nt.rindex('</body>')
+_nt = open(S + '/notas/notas.html').read(); assert _nt.count('/*__ESCRITURA__*/') == 1; _nt = _nt.replace('/*__ESCRITURA__*/', open(S + '/notas/escritura.js').read()); assert _nt.count('/*__FOTOS__*/') == 1; _nt = _nt.replace('/*__FOTOS__*/', open(S + '/notas/fotos.js').read()); _i = _nt.rindex('</body>')
 open(DEST + '/notas.html', 'w').write(_nt[:_i] + open(S + '/web/listo.html').read() + _nt[_i:])
 open(DEST + '/worker.js', 'w').write(open(S + '/web/worker.js').read())
 import shutil as _sh
