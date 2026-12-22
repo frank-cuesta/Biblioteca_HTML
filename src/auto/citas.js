@@ -18,7 +18,7 @@
   }
   var Y = '(?:1[5-9]|20)\\d\\d[a-z]?(?:\\/\\d{4})?', AP = "(?:(?:van|von|de|del|der|den|la|di|da|le|ten) ){0,3}[A-ZÁÉÍÓÚÑÖÜ][\\wÁÉÍÓÚÑáéíóúñöüçèà'’-]+";
   var RE = new RegExp('(' + AP + '(?:(?:,? (?:y|e|&|and) |, | )' + AP + ')*(?: et al\\.)?)(,? \\(|, )(' + Y + ')(?![\\d\\w])', 'g'), MAS = new RegExp('^(, | y | e )(' + Y + ')(?![\\d\\w])');
-  var T = [], w = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { var e0 = w.currentNode.parentElement; if (!e0.closest('#refs,.nohl,.toc,h1,h2,h3,h4,script,style,a,button')) T.push(w.currentNode); }
+  var T = [], w = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { var e0 = w.currentNode.parentElement; if (!e0.closest('#refs,.nohl,.toc,svg,h1,h2,h3,h4,script,style,a,button')) T.push(w.currentNode); }
   T.forEach(function (n) {
     var m, L = [], d = n.data; RE.lastIndex = 0;
     while ((m = RE.exec(d))) {
@@ -39,10 +39,10 @@
   // en la bibliografía, cada referencia lleva a los lugares donde se citó
   REFS.forEach(function (r) {
     if (!r.usos.length) return; var u = document.createElement('span'); u.className = 'cita-u hl-ui nohl';
-    r.usos.forEach(function (c, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = '↩ ' + (i + 1); b.title = r.usos.length === 1 ? 'Ver dónde se cita' : 'Ver la cita ' + (i + 1) + ' de ' + r.usos.length; b.setAttribute('aria-label', b.title); b.addEventListener('click', function () { ir(c, r.p, 'Volver a la bibliografía', .36); }); u.appendChild(b); }); r.p.appendChild(u);
+    r.usos.forEach(function (c, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = '↩ ' + (i + 1); b.title = r.usos.length === 1 ? 'Ver dónde se cita' : 'Ver la cita ' + (i + 1) + ' de ' + r.usos.length; b.setAttribute('aria-label', b.title); b.addEventListener('click', function () { ir(c); }); u.appendChild(b); }); r.p.appendChild(u);
   });
-  var tar = document.createElement('div'), vol = document.createElement('button'), act = null, ret = null, quita = 0;
-  tar.className = 'cita-c hl-ui nohl'; tar.setAttribute('role', 'dialog'); tar.setAttribute('aria-label', 'Referencia'); vol.type = 'button'; vol.className = 'cita-v hl-ui nohl'; document.body.appendChild(tar); document.body.appendChild(vol);
+  var tar = document.createElement('div'), vol = document.createElement('div'), act = null, ret = null, quita = 0;
+  tar.className = 'cita-c hl-ui nohl'; tar.setAttribute('role', 'dialog'); tar.setAttribute('aria-label', 'Referencia'); vol.className = 'cita-v hl-ui nohl'; vol.innerHTML = '<button type="button" class="v"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Volver a donde leía</button><button type="button" class="x" title="Quedarme aquí" aria-label="Quedarme aquí y quitar este botón"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'; document.body.appendChild(tar); document.body.appendChild(vol);
   function cerrar(foco) { if (!act) return; act.classList.remove('on'); if (foco) act.focus({ preventScroll: true }); act = null; tar.classList.remove('ver'); }
   function abrir(c) {
     if (act === c) { cerrar(); return; } cerrar(); act = c; c.classList.add('on'); var r = c._r, k = r.p.cloneNode(true); k.querySelectorAll('.cita-u').forEach(function (x) { x.remove(); }); k.querySelectorAll('mark').forEach(function (x) { x.replaceWith.apply(x, Array.prototype.slice.call(x.childNodes)); }); k.normalize();
@@ -52,7 +52,7 @@
     k.querySelectorAll('a').forEach(function (a) { a.target = '_blank'; a.rel = 'noopener'; });
     tar.innerHTML = '<small>Referencia</small><div class="tx"></div><div class="ac"><button type="button">Ver en la bibliografía ↓</button><span>' + (r.usos.length === 1 ? 'Citada 1 vez' : 'Citada ' + r.usos.length + ' veces') + '</span></div>';
     var tx = tar.querySelector('.tx'); while (k.firstChild) tx.appendChild(k.firstChild);
-    tar.querySelector('.ac button').addEventListener('click', function () { cerrar(); ir(r.p, c, 'Volver a donde leía', .36, true); });
+    tar.querySelector('.ac button').addEventListener('click', function () { cerrar(); ir(r.p, c, true); });
     tar.classList.add('ver');
     var R = c.getClientRects(), q = R[R.length - 1], dr = $('drawer'), ancho = document.documentElement.clientWidth - (dr && dr.classList.contains('open') && innerWidth > 760 ? dr.offsetWidth : 0), y = q.bottom + 9;
     if (y + tar.offsetHeight > innerHeight - 10 && R[0].top - tar.offsetHeight - 9 > 6) y = R[0].top - tar.offsetHeight - 9;
@@ -60,17 +60,18 @@
   }
   function saltar(el, alto) { var h = document.documentElement, b = h.style.scrollBehavior; h.style.scrollBehavior = 'auto'; scrollTo(0, el.getBoundingClientRect().top + scrollY - innerHeight * alto); h.style.scrollBehavior = b; }
   function destello(el, fija) { document.querySelectorAll('.lle').forEach(function (x) { x.classList.remove('lle', 'fija'); }); void el.offsetWidth; el.classList.add('lle'); if (fija) el.classList.add('fija'); clearTimeout(quita); if (!fija) quita = setTimeout(function () { el.classList.remove('lle'); }, 2700); }
-  // ir a un lugar recordando de dónde se salió, a la misma altura de la pantalla
-  function ir(a, de, letrero, alto, fija) {
+  // Ir a un lugar. Solo al salir de la lectura se recuerda el punto; desde la bibliografía se puede saltar a otra cita sin perderlo
+  function ir(a, de, fija) {
     if (innerWidth < 760) $('drawer').classList.remove('open');
-    ret = { el: de, alto: Math.max(.06, Math.min(.85, de.getBoundingClientRect().top / innerHeight)) }; saltar(a, alto); destello(a, fija);
-    vol.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>' + letrero; vol.classList.add('ver');
+    if (de) { ret = { el: de, alto: Math.max(.06, Math.min(.85, de.getBoundingClientRect().top / innerHeight)) }; vol.classList.add('ver'); }
+    saltar(a, .36); destello(a, fija);
   }
-  vol.addEventListener('click', function () { var o = ret; if (!o) return; ret = null; vol.classList.remove('ver'); saltar(o.el, o.alto); destello(o.el); });
+  function olvidar() { ret = null; vol.classList.remove('ver'); document.querySelectorAll('.lle.fija').forEach(function (x) { x.classList.remove('lle', 'fija'); }); }
+  vol.addEventListener('click', function (e) { var o = ret; if (e.target.closest('.x')) { olvidar(); return; } if (!o || !e.target.closest('.v')) return; olvidar(); saltar(o.el, o.alto); destello(o.el); });
   // si la persona vuelve sola hasta donde estaba, el botón ya no hace falta
   // al copiar, la cita va como texto normal: sin subrayado ni fondo
   document.addEventListener('copy', function () { document.documentElement.classList.add('copiando'); setTimeout(function () { document.documentElement.classList.remove('copiando'); }, 0); }, true);
-  var esp = 0; addEventListener('scroll', function () { if (!ret || esp) return; esp = setTimeout(function () { esp = 0; if (!ret) return; var r = ret.el.getBoundingClientRect(); if (r.top > 0 && r.bottom < innerHeight) { ret = null; vol.classList.remove('ver'); document.querySelectorAll('.lle.fija').forEach(function (x) { x.classList.remove('lle', 'fija'); }); } }, 250); }, { passive: true });
+  var esp = 0; addEventListener('scroll', function () { if (!ret || esp) return; esp = setTimeout(function () { esp = 0; if (!ret) return; var r = ret.el.getBoundingClientRect(); if (r.top > 0 && r.bottom < innerHeight) olvidar(); }, 250); }, { passive: true });
   document.addEventListener('click', function (e) {
     if (act && !e.target.closest('.cita-c,.cita')) cerrar();
     var c = e.target.closest('.cita'); if (!c || placing || AQ.picking || getSelection().toString()) return;

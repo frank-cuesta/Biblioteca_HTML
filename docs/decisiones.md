@@ -313,3 +313,6 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - Bocetos A (superíndice), B (la misma cita) y C (al margen) en `docs/bocetos-citas/`. **Frank eligió la B**: aunque el superíndice se ve más simple, la cita es más fácil de tocar en el celular y al copiar y pegar no deja números sueltos.
 - Al tocar la cita sale una tarjeta con la referencia completa; en el celular aparece abajo. «Ver en la bibliografía» lleva a la referencia y «Volver a donde leía» regresa al mismo renglón. Cada referencia tiene ↩ hacia los lugares donde se citó.
 - Se reconocen solas, también en los dossiers ya creados. Una cita sin referencia se queda como texto normal. Al copiar, el subrayado no viaja.
+
+- **Ajuste de las citas (22 dic):** sin «Volver a la bibliografía» (Frank: se vuelve más fácil por la propia cita). «Volver a donde leía» tiene una ✕ para quedarse donde uno está, y se conserva si desde la bibliografía se salta a otra cita. Además, no se tocan los textos de los diagramas (SVG): un `span` ahí los hacía desaparecer.
+- **En debate:** mostrar el gancho corto en lugar del resumen largo en la portada del home.

@@ -20,10 +20,15 @@ html[data-mode=oscuro] .cita-c{background:#24211d}
 .cita-u{display:inline;margin-left:6px;text-indent:0;white-space:normal}
 .cita-u button{display:inline-block;margin:0 0 0 4px;padding:4px 9px;border:1px solid var(--rule);border-radius:99px;background:transparent;font:500 12.5px/1.2 system-ui,sans-serif;color:var(--accent);cursor:pointer;text-indent:0}
 .cita-u button:hover{border-color:var(--accent)}
-.cita-v{position:fixed;left:50%;bottom:26px;z-index:44;display:none;align-items:center;gap:9px;transform:translateX(-50%);padding:14px 21px;border:0;border-radius:99px;background:#8a3b2e;color:#fff;font:600 15px/1 system-ui,sans-serif;white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.28);cursor:pointer}
+.cita-v{position:fixed;left:50%;bottom:26px;z-index:44;display:none;align-items:stretch;transform:translateX(-50%);border-radius:99px;background:#8a3b2e;color:#fff;white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.28);overflow:hidden}
+.cita-v button{display:flex;align-items:center;gap:9px;border:0;background:none;color:inherit;font:600 15px/1 system-ui,sans-serif;cursor:pointer}
+.cita-v .v{padding:14px 15px 14px 21px}
+.cita-v .x{padding:0 16px 0 13px;border-left:1px solid rgba(255,255,255,.28)}
+.cita-v button:hover{background:rgba(255,255,255,.14)}
+.cita-v button:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:99px}
+.cita-v .x svg{width:14px;height:14px;stroke-width:2.6}
 .au-bar.open~.cita-v{bottom:92px}
 .cita-v.ver{display:flex}
-.cita-v:hover{background:#9c4637}
 .cita-v svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:640px){.cita-c{position:fixed;left:12px!important;right:12px;top:auto!important;bottom:12px;width:auto;max-height:60vh;overflow:auto;z-index:47}.cita-c .ac button{padding:12px 0}.cita-u button{padding:8px 13px}}
 @media (prefers-reduced-motion:reduce){.cita.lle,#refs p.lle{animation:none}}
