@@ -119,7 +119,7 @@ html[data-mode=oscuro] .cr-msg.err{background:#3a221e;color:#f0b4a8}html[data-mo
 .cr-2 label:last-child .cr-q::after{left:auto;right:-8px;transform:translateY(4px)}.cr-2 label:last-child .cr-q:hover::after,.cr-2 label:last-child .cr-q:focus::after{transform:none}
 @media (max-width:900px){.gh3,#strip .desc{grid-template-columns:1fr 1fr}.accrow,.cr-2{grid-template-columns:1fr}.cont.gh.recienh{grid-template-columns:1fr}.cont.gh.recienh .cart{display:none}}
 #strip .mcar{margin-top:18px}
-.card.newcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:340px;border:2px dashed color-mix(in srgb,var(--accent) 50%,var(--rule));background:transparent;color:var(--ink);font:inherit;cursor:pointer;text-align:center;padding:28px;border-radius:var(--r,14px);transition:background .2s,border-style .2s,transform .2s}
+.card.newcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:324px;box-shadow:none;border:2px dashed color-mix(in srgb,var(--accent) 50%,var(--rule));background:transparent;color:var(--ink);font:inherit;cursor:pointer;text-align:center;padding:28px;border-radius:var(--r,14px);transition:background .2s,border-style .2s,transform .2s}
 .card.newcard:hover{background:var(--accent-tint);border-style:solid;transform:translateY(-2px)}
 .card.newcard .acc-plus{width:76px;height:76px;font-size:44px}.card.newcard:hover .acc-plus{transform:rotate(90deg)}
 .card.newcard b{font-size:22px}.card.newcard small{font-size:14.5px;color:var(--ink-2);font-style:italic;max-width:260px}
