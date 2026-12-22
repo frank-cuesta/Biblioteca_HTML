@@ -322,3 +322,9 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - La tarjeta «Seguir leyendo» muestra siempre el **gancho corto**, también con la lectura avanzada; el resumen largo queda en el detalle de cada dossier. Frank: a la gente nueva le encanta el gancho y se perdía al cambiarlo por el resumen.
 - Orden: frase guardada en `autodidacta-ganchos-v1` (`{key: frase}`), gancho del dossier, primera frase del resumen si tiene 90 letras o menos; si no, nada.
 - El prompt pide máximo 12 palabras. Las frases viajan en el respaldo, y un .zip solo con frases se importa sin tocar nada más (así llegaron las de los dossiers antiguos de Frank, que no van en el repositorio).
+
+## 2026-12-22 — Los dossiers son portadas
+
+- Frank: las tarjetas de «Todos los dossiers» estaban sobrecargadas (unos doce datos). Entre tres bocetos (portadas, tarjeta limpia y lista) eligió **las portadas**: color de la colección, ícono, título y gancho; barra de avance solo si ya empezó.
+- **Al pasar el mouse** aparecen partes, resaltados, avance, última nota, estado y la estrella para fijar. Salieron palabras, fecha de modificación, «Sin pasador» y la línea de «Dossier 1 de 4». El resumen largo sigue en el detalle de la colección.
+- **El orden en la colección** es un número grande y tenue detrás del ícono, solo si la colección reúne varios. No sale en «Otros» ni en Lecturas, que no son continuaciones.
