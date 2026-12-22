@@ -371,3 +371,7 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **El dossier de ejemplo pasa a ser «Aprender a aprender»:** cuatro lecturas cortas con fuentes verificadas (olvido, subrayado, preguntas previas y descanso). La gente ya crea su dossier desde la encuesta y el ejemplo casi no se usaba.
 - La ayuda («?») y el modo administrador pasan al menú. El administrador se borrará más adelante.
 - **Rechazada:** la carpeta o expediente como forma del dossier; a Frank se le hizo extraño que todo se viera así.
+
+## 2026-12-22 — El libro del inicio se abre como un libro
+
+- Al entrar al dossier grande, el libro viene al centro, la tapa gira sobre el lomo y la primera página crece hasta ser el dossier (≈1,6 s). Antes se desplegaba una hoja, que era de cuando el inicio tenía tarjetas. Al pasar el mouse, la tapa se entreabre; al volver, el libro se cierra. Las portadas de «Tu biblioteca» y las lecturas conservan la hoja.

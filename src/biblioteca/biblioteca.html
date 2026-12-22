@@ -1332,6 +1332,18 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { const pn = e.target.closest && e.target.closest('.pan'); if (pn && e.key === 'Enter') { e.preventDefault(); const r = pn.getBoundingClientRect(); zoomInto(pn, r.left + r.width / 2, r.top + r.height / 2); } });
 
 // ===== Transición biblioteca → dossier: la tarjeta se despliega como una hoja y termina siendo la portada =====
+// El dossier grande del inicio es un libro: viene al centro, la tapa gira sobre el lomo y la primera página crece hasta ser el dossier
+function abrirLibro(src, sh, listo) {
+  const tp = src.querySelector('.tapa'), ang = getComputedStyle(tp).transform, r = src.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+  const L = src.cloneNode(true); L.classList.add('libab'); L.removeAttribute('href'); L.style.cssText += ';left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;--bg:' + getComputedStyle(src).getPropertyValue('--bg') + ';--c1:' + getComputedStyle(src).getPropertyValue('--c1');
+  document.body.appendChild(L); src.style.visibility = 'hidden';
+  const k = Math.min(1.12, H * .84 / r.height), dx = W / 2 - r.left - r.width / 2, dy = H / 2 - r.top - r.height / 2, cs = getComputedStyle(document.documentElement), w = r.width * k, h = r.height * k;
+  L.animate([{ transform: 'none' }, { transform: `translate(${dx}px,${dy}px) scale(${k})` }], { duration: 620, easing: 'cubic-bezier(.5,0,.15,1)', fill: 'forwards' });
+  L.querySelector('.tapa').animate([{ transform: ang === 'none' ? 'rotateY(0deg)' : ang }, { transform: 'rotateY(-24deg)', offset: .18 }, { transform: 'rotateY(-176deg)' }], { duration: 860, delay: 60, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'both' });
+  const px = v => v + 'px', de = { left: px(W / 2 - w / 2 + 3), top: px(H / 2 - h / 2 + 3), width: px(w - 3), height: px(h - 6), borderRadius: '6px 15px 15px 6px', backgroundColor: '#fbf6ea' };
+  sh.style.opacity = 0;
+  sh.animate([Object.assign({ opacity: 0 }, de), Object.assign({ opacity: 1, offset: .22 }, de), { opacity: 1, left: '0px', top: '0px', width: W + 'px', height: H + 'px', borderRadius: '0px', backgroundColor: cs.getPropertyValue('--paper').trim() }], { duration: 600, delay: 700, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' }).onfinish = () => { sh.style.opacity = ''; L.remove(); listo(); };
+}
 function openSheet(a, e) {
   const url = a.getAttribute('href');
   const it = items.find(x => href(x.path) === url) || {};
@@ -1347,11 +1359,10 @@ function openSheet(a, e) {
   const to = { left: '0px', top: '0px', width: W + 'px', height: H + 'px', borderRadius: '0px', backgroundColor: cs.getPropertyValue('--paper').trim() };
   const scene = document.getElementById(VIEWS[view]);
   scene.animate([{ transform: 'none', opacity: 1, filter: 'none' }, { transform: 'scale(.965)', opacity: .35, filter: 'blur(1.5px)' }], { duration: 560, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
+  const llegar = () => { sh.classList.add('ready'); setTimeout(() => { location.href = url; }, src.classList.contains('hlib') ? 340 : 430); };
+  if (src.classList.contains('hlib')) { abrirLibro(src, sh, llegar); return; }
   const grow = sh.animate([Object.assign({ boxShadow: '0 2px 8px rgba(0,0,0,.1)' }, from), Object.assign({ boxShadow: '0 30px 80px rgba(0,0,0,.25)', offset: .7 }, { left: (r.left * .3) + 'px', top: (r.top * .3) + 'px' }), Object.assign({ boxShadow: '0 0 0 rgba(0,0,0,0)' }, to)], { duration: 620, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' });
-  grow.onfinish = () => {
-    sh.classList.add('ready');
-    setTimeout(() => { location.href = url; }, 430);
-  };
+  grow.onfinish = llegar;
 }
 document.addEventListener('click', e => {
   if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -1370,16 +1381,18 @@ function playReturn(f) {
   zooming = true;
   if (REDUCE() || !document.body.animate) { ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }).onfinish = done; return; }
   const hr = it.path ? href(it.path) : null;
-  const tgt = hr ? Array.from(document.querySelectorAll('#' + VIEWS[view] + ' a.open')).filter(a => a.getAttribute('href') === hr).map(a => a.closest('.cont,.card,.dl-r,li') || a).find(el => { const r = el.getBoundingClientRect(); return r.width > 40 && r.bottom > 60 && r.top < innerHeight - 60; }) : null;
+  const tgt = hr ? Array.from(document.querySelectorAll('#' + VIEWS[view] + ' a.open')).filter(a => a.getAttribute('href') === hr).map(a => a.closest('.un') ? a.closest('.un').querySelector('.hlib') : a.closest('.card,.dl-r,li') || a).find(el => { const r = el.getBoundingClientRect(); return r.width > 40 && r.bottom > 60 && r.top < innerHeight - 60; }) : null;
   const rc = tgt ? tgt.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
   const x = rc.left + rc.width / 2, y = rc.top + rc.height / 2, R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 20;
   const scene = document.getElementById(VIEWS[view]);
   scene.animate([{ transform: 'scale(1.06)', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 760, delay: 80, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
-  if (tgt) tgt.animate([{ transform: 'scale(.96)' }, { transform: 'scale(1.02)', offset: .7 }, { transform: 'none' }], { duration: 560, delay: 520, easing: 'ease-out' });
+  // al volver, el libro se cierra
+  if (tgt && tgt.classList.contains('hlib')) tgt.querySelector('.tapa').animate([{ transform: 'rotateY(-120deg)' }, { transform: 'rotateY(0deg)' }], { duration: 760, delay: 420, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'backwards' });
+  else if (tgt) tgt.animate([{ transform: 'scale(.96)' }, { transform: 'scale(1.02)', offset: .7 }, { transform: 'none' }], { duration: 560, delay: 520, easing: 'ease-out' });
   ov.animate([{ clipPath: `circle(${R}px at ${x}px ${y}px)` }, { clipPath: `circle(14px at ${x}px ${y}px)`, offset: .85 }, { clipPath: `circle(0px at ${x}px ${y}px)` }], { duration: 680, delay: 80, easing: 'cubic-bezier(.7,0,.3,1)', fill: 'forwards' }).onfinish = done;
 }
 window.addEventListener('pageshow', e => {
-  document.querySelectorAll('.sheet').forEach(x => x.remove());
+  document.querySelectorAll('.sheet,.libab').forEach(x => x.remove()); document.querySelectorAll('.hlib').forEach(x => { x.style.visibility = ''; });
   Object.values(VIEWS).forEach(id => { const v = document.getElementById(id); if (v) v.getAnimations().forEach(an => an.cancel()); });
   zooming = false;
   if (e.persisted) renderView();

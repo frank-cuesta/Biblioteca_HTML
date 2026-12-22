@@ -604,7 +604,7 @@ $('crd').addEventListener('change', async e => {
 const homeDemo = () => { try { return sessionStorage.getItem('autodidacta-inicio-demo') || ''; } catch (e) { return ''; } };
 const saludo = () => { const g = greet(); return g ? g.split('. Hoy es')[0] + '. ' : ''; };
 function libroHero(d, o) {
-  const dentro = `<span class="hart">${art(d.art, d, 'hl')}</span>${o.pct ? `<em style="height:${Math.max(9, Math.min(97, 6 + o.pct * .9))}%"></em>` : ''}`;
+  const dentro = `<span class="hojas"><b>${esc(o.t)}</b><i></i></span><span class="tapa"><span class="tb"></span><span class="tf"><span class="hart">${art(d.art, d, 'hl')}</span>${o.pct ? `<em style="height:${Math.max(9, Math.min(97, 6 + o.pct * .9))}%"></em>` : ''}</span></span>`;
   return o.hr ? `<a class="hlib open" href="${esc(o.hr)}" data-ok="1" tabindex="-1" aria-hidden="true">${dentro}</a>` : `<div class="hlib" aria-hidden="true">${dentro}</div>`;
 }
 function heroHtml(U, demo) {
