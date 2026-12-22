@@ -361,3 +361,13 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - «Tu camino» (los cinco primeros pasos) sigue saliendo a la derecha para quien empieza y desaparece al completarlo.
 - **Rechazada:** «Para recordar» (pregunta con «La sabía» / «Otra vez»); a Frank no le gusta que la persona se califique sola.
 - **Se queda la C sola.** De las cuatro ideas en boceto: «Te preguntaste» y «El llavero que viene», descartadas. «Una frase tuya» y «¿Cuánto tiempo tienes?» quedan guardadas (ver «Papelera de reciclaje» en `pendientes.md`).
+
+## 2026-12-22 — Rediseño del inicio: un solo libro
+
+- **Propósitos de Frank:** amigable para quien llega, chévere para quien ya la usa y distinto de los cuadernos de Notas. El inicio venía casi igual desde la prealfa.
+- **Arriba, un solo dossier en grande**, con una cinta que baja según lo leído, el capítulo y un solo porcentaje. **Abajo, «Tu biblioteca»:** una fila de colecciones; al tocar una quedan solo sus dossiers, en orden. La lupa abre el buscador. Los dossiers de una colección salen juntos.
+- **Se quitó:** el segundo «Crear dossier», «Importar» junto al buscador (sigue en el menú), el cuadro de cifras, la segunda barra de progreso, la tira de colecciones, el menú de orden con menos de 12 dossiers, «Tu camino» y «Descubre tu biblioteca».
+- **Quien apenas llega** ve su tema, un solo botón («Copiar mi prompt», y después «Pegar la respuesta»), tres pasos y lecturas para mientras su IA escribe.
+- **El dossier de ejemplo pasa a ser «Aprender a aprender»:** cuatro lecturas cortas con fuentes verificadas (olvido, subrayado, preguntas previas y descanso). La gente ya crea su dossier desde la encuesta y el ejemplo casi no se usaba.
+- La ayuda («?») y el modo administrador pasan al menú. El administrador se borrará más adelante.
+- **Rechazada:** la carpeta o expediente como forma del dossier; a Frank se le hizo extraño que todo se viera así.

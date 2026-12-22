@@ -66,8 +66,10 @@ _ad = '// Al entrar al dossier la música suena sola'
 assert t.count(_ad) == 1
 t = t.replace(_ad, (_ADOPTAR % 'musFuente()') + _ad)
 tpl64 = base64.b64encode(t.encode('utf-8')).decode()
-md = open(S + '/auto/ejemplo.md').read()
-assert '</script' not in md
+import glob as _g
+_LEC = {'1-olvido': 5, '2-subrayar': 3, '3-preguntar': 3, '4-descansar': 2}  # minutos de lectura
+mds = [(os.path.basename(f)[2:-3], _LEC[os.path.basename(f)[:-3]], open(f).read()) for f in sorted(_g.glob(S + '/lecturas/*.md'))]
+assert not any('</script' in m for _, _, m in mds)
 
 # --- claves de almacenamiento propias ---
 for k in ['biblioteca-dossiers-base-v1', 'biblioteca-dossiers-indice-v1', 'biblioteca-dossiers-estados-v1', 'biblioteca-dossiers-fijados-v1', 'biblioteca-ajustes-v1', 'biblioteca-dossiers-series-v1', 'biblioteca-musica-on', 'biblioteca-mig-otros-v1']:
@@ -121,10 +123,8 @@ rep("function render() {\n", "function render() {\n  try { guardarReversos(); } 
 rep("function art(kind, d, uid) {", "function guardarReversos() { const R = { s: {}, p: {}, d: {} }; items.filter(x => x.dossier).forEach(it => { const d = serOfItem(it); if (!R.s[d.id]) R.s[d.id] = { bg: d.bg, c1: d.c1, name: d.name, svg: art(d.art, d, 'fcr' + d.id.replace(/[^a-z0-9]/gi, '')) }; R.p[it.path] = d.id; R.d[it.path] = { t: it.title, k: it.key }; }); localStorage.setItem('autodidacta-reversos-v1', JSON.stringify(R)); }\nfunction art(kind, d, uid) {")
 
 # --- encabezado del home ---
-rep('<div class="hh-t"><p class="eyebrow">Archivo personal · Local</p>\n  <h1>Biblioteca de dossiers</h1>', '<div class="hh-t">\n  <h1>Biblioteca</h1>')
-rep('<section id="strip"></section>', '<section id="strip"></section>\n<section id="accion"></section>')
 # botón de guía + menú
-rep('<div class="topright"><button id="musBtn"', '<div class="gmenu" id="guiaMenu" hidden><button type="button" data-gm="ver">Mostrar u ocultar la guía<small>«Tu camino» y «Descubre tu dossier»</small></button><button type="button" data-gm="ejemplo">Abrir el dossier de ejemplo<small>Para practicar sin miedo a dañar nada</small></button><button type="button" data-gm="encuesta">Responder de nuevo la bienvenida<small>Cambia tu nombre, tu tema y tu tiempo</small></button></div>\n<div class="topright"><button id="guiaBtn" class="mus guia" type="button" title="Guía" aria-label="Guía">?</button><button id="musBtn"')
+rep('  <button class="side-item risk" id="delBtn">', '  <button class="side-item" id="guiaBtn" data-gm="encuesta"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 1 3 6.2L4 19l.9-2.9A8 8 0 0 1 4 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg><span>Volver a la bienvenida</span></button>\n  <button class="side-item risk" id="delBtn">')
 
 # --- encuesta, diálogo de crear, plantilla y ejemplo ---
 extra = '''<div class="enc" id="enc" hidden><p class="enc-brand">Biblioteca · bienvenida</p><div class="enc-c" id="encBox"></div><button type="button" class="enc-skip" id="encSkip">Omitir por ahora</button></div>
@@ -134,7 +134,7 @@ extra = '''<div class="enc" id="enc" hidden><p class="enc-brand">Biblioteca · b
   <div class="crd-b" id="crdBody"></div>
 </dialog>
 <script id="tplDossier" type="application/octet-stream">''' + tpl64 + '''</script>
-<script id="mdEjemplo" type="text/plain">''' + md + '''</script>
+''' + ''.join('<script class="lectura-md" type="text/plain" data-id="%s" data-min="%d">%s</script>\n' % x for x in mds) + '''
 '''
 rep('<div class="toast" id="toast"></div>', extra + '<div class="toast" id="toast"></div>')
 
@@ -154,23 +154,6 @@ rep("async function pick() {", "async function pick() { $('impBtn').click(); }\n
 rep("function href(p) {", "function href(p) { return '?leer=' + encodeURIComponent(p); }\nfunction href0(p) {")
 rep("$('rescan').hidden = !items.length; $('pick').textContent = items.length ? 'Cambiar carpeta' : 'Elegir carpeta';", "$('rescan').hidden = true; $('pick').textContent = 'Importar'; $('empty').hidden = true;")
 
-# --- render: cifras, bloque grande, camino, descubre, acciones ---
-rep("""  $('stats').innerHTML = items.length ? `<div><b>${fmtNum(dossiers.length)}</b><span>dossiers</span></div><div><b>${fmtNum(totalW)}</b><span>palabras</span></div><div><b>${fmtNum(totalN)}</b><span>resaltados</span></div><div><b>${leidos}</b><span>leídos</span></div>` : '';""",
-"""  const UD = userDs(dossiers), tEnf = allSessions().reduce((a, s) => a + (s.dur || 0), 0);
-  $('stats').innerHTML = UD.length ? `<div><b>${fmtNum(UD.length)}</b><span>${UD.length === 1 ? 'dossier' : 'dossiers'}</span></div><div><b>${UD.filter(x => effState(x).s === 'leido').length}</b><span>leídos</span></div><div><b>${tEnf ? fmtDur(tEnf) : '0 min'}</b><span>de enfoque</span></div>` : '';""")
-rep("""  if (pick && AJ.secciones.hero) {""", """  const GH = guiaHero(dossiers), verC = !caminoListo(dossiers) || verGuia();
-  if (GH) { $('hero').classList.remove('nohero', 'nofeed'); $('hero').innerHTML = GH + caminoHtml(dossiers); }
-  else if (pick && AJ.secciones.hero) {""")
-rep("""  } else $('hero').innerHTML = '';
-  // tira de series""", """  } else $('hero').innerHTML = '';
-  if (!GH && verC) { const f = $('hero').querySelector('.feed'); if (f) f.outerHTML = caminoHtml(dossiers); else if ($('hero').innerHTML) $('hero').insertAdjacentHTML('beforeend', caminoHtml(dossiers)); }
-  // tira de series""")
-rep("""  $('strip').innerHTML = L.length && AJ.secciones.series ? (() => {""", """  $('strip').innerHTML = (!descListo() || verGuia() ? descubreHtml() : '') + (L.length && AJ.secciones.series ? (() => {""")
-rep("""<div class="mview"><div class="mtrack" id="mtrack">${pages.map(pg => `<div class="minis">${pg}</div>`).join('')}</div></div><button class="carw next" id="mnext" aria-label="Más series">${chev('M9 5l7 7-7 7')}</button></div>`; })() : '';""",
-"""<div class="mview"><div class="mtrack" id="mtrack">${pages.map(pg => `<div class="minis">${pg}</div>`).join('')}</div></div><button class="carw next" id="mnext" aria-label="Más series">${chev('M9 5l7 7-7 7')}</button></div>`; })() : '');
-  $('accion').innerHTML = accionHtml(dossiers);""")
-rep("return `<div class=\"libhead\"><h2 class=\"vsec\">Tus series</h2>", "return `<div class=\"libhead\"><h2 class=\"vsec\">Tus colecciones</h2>")
-
 # --- aviso: solo el de respaldo ---
 rep("function renderBanner() {\n  const bn = $('banner'); let html = '';", "function renderBanner() {\n  const bn = $('banner'); let html = '';\n  if (true) { const ds = withN().filter(x => x.dossier); html = respaldoPendiente(ds) ? '<p><strong>Guarda un respaldo de tu biblioteca.</strong> Tus dossiers y tus notas viven en este navegador: si borras sus datos, se pierden. El respaldo es un archivo .zip que puedes volver a importar cuando quieras.</p><div class=\"bk\"><button class=\"btn pri\" id=\"bkGo\">Descargar respaldo</button><button class=\"btn\" id=\"bkNo\">Hoy no</button></div>' : ''; bn.innerHTML = html; bn.hidden = !html; return; }")
 
@@ -188,7 +171,7 @@ h = h[:i] + open(S + '/auto/mente.js').read() + h[j:]
 rep("  const n = it.n !== undefined ? it.n : notesOf(it.key), pct = n && n.pct;", "  const stf = it.key ? load(it.key, null) : null; if (stf && stf.fin && stf.fin.lectura) return { s: 'leido', auto: true };\n  const n = it.n !== undefined ? it.n : notesOf(it.key), pct = n && n.pct;")
 # --- tarjeta grande «Crear dossier» al inicio de Todos los dossiers ---
 rep("  $('grid').innerHTML = list.length ? list.map(it => card(it, numIn[it.path], totIn[it.path])).join('') : (items.length ? '<p class=\"progress\">Nada coincide con la búsqueda.</p>' : '');",
-    "  $('grid').innerHTML = '<button type=\"button\" class=\"card newcard\" data-g=\"crear\"><span class=\"acc-plus\">+</span><b>Crear dossier</b><small>Sobre un tema nuevo, con tu bibliografía o ampliando uno a partir de tus notas.</small></button>' + (list.length ? list.map(it => card(it, numIn[it.path], totIn[it.path])).join('') : (items.length ? '<p class=\"progress\">Nada coincide con la búsqueda.</p>' : ''));")
+    "  $('grid').innerHTML = (filtro !== 'Todos' || q ? '' : '<button type=\"button\" class=\"card newcard\" data-g=\"crear\"><span class=\"acc-plus\">+</span><b>Crear dossier</b><small>Sobre un tema nuevo, con tu bibliografía o ampliando uno a partir de tus notas.</small></button>') + (list.length ? list.map(it => card(it, numIn[it.path], totIn[it.path])).join('') : (items.length ? '<p class=\"progress\">Nada coincide con la búsqueda.</p>' : ''));")
 # --- exportar: respaldo completo con el formato nuevo ---
 i = h.index('<div class="opt"><h3>Toda la biblioteca</h3>'); j = h.index('</div></div>', i) + len('</div></div>')
 h = h[:i] + '<div class="opt"><h3>Respaldo completo</h3><p>Tus dossiers, notas, resaltados, respuestas, pasadores, colecciones, progreso y ajustes en un solo .zip. Impórtalo desde «Importar» para recuperar todo, en este navegador o en otro.</p>\n    <div class="acts"><button class="btn pri" data-x="respaldo">Descargar respaldo .zip</button></div></div>' + h[j:]
@@ -220,7 +203,7 @@ rep("function render() {", "function render() {\n  try { guardarInsignias(); } c
 rep("if (location.protocol === 'file:') { try { localStorage.setItem('biblioteca-url', location.href.split('#')[0]); } catch (e) {} }",
     "try { localStorage.setItem('autodidacta-url', location.href.split('#')[0].split('?')[0]); } catch (e) {}")
 a = h.index("getHandle().then(async h => {"); b = h.index("\n});", a) + 4
-h = h[:a] + "dirHandle = VROOT; actualizarPlantillas().catch(() => 0).then(() => syncNow(true)).then(() => { renderView(); abrirCrearDesdeRuta(); abrirCrearDesdeNotas(); if (!perfil()) encAbrir(); else if (!guia().ejemplo) instalarEjemplo().then(renderView); });" + h[b:]
+h = h[:a] + "dirHandle = VROOT; actualizarPlantillas().catch(() => 0).then(() => syncNow(true)).then(() => { renderView(); abrirCrearDesdeRuta(); abrirCrearDesdeNotas(); if (!perfil()) encAbrir(); else instalarLecturas().then(n => { if (n) renderView(); }); });" + h[b:]
 
 # --- módulo nuevo, dentro del bloque principal ---
 rep("renderMode(); route();", open(S + '/auto/auto.js').read() + "\nrenderMode(); route();")

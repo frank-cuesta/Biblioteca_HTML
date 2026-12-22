@@ -1,8 +1,8 @@
 ---
 titulo: La curva del olvido
 subtitulo: Por qué olvidamos lo que leemos y qué hacer para recordarlo
-coleccion: Ejemplo
-descripcion_coleccion: Un dossier para practicar con todas las herramientas antes de crear el tuyo.
+coleccion: Aprender a aprender
+descripcion_coleccion: Lecturas cortas para que lo que lees se quede contigo.
 icono: mente
 color: Ciruela
 tipo: dossier
@@ -10,7 +10,7 @@ gancho: Vas a entender por qué olvidas casi todo lo que lees, y cómo evitarlo 
 resumen: Un recorrido corto por la curva del olvido de Ebbinghaus y por dos técnicas con mucha evidencia para recordar mejor: practicar la recuperación y espaciar el estudio.
 ---
 
-Este es un dossier de ejemplo. Sirve para que pruebes todo lo que trae un dossier antes de crear el tuyo: resalta una frase, deja un comentario, marca con el pasador dónde vas, escúchalo como audiolibro o lee con el pomodoro y la música. Además, el tema te va a servir para leer mejor todos los dossiers que vengan.
+Esta lectura también sirve para practicar. Prueba aquí todo lo que trae un dossier: resalta una frase, deja un comentario, marca con el pasador dónde vas, escúchalo como audiolibro o lee con el pomodoro y la música. Además, el tema te va a servir para leer mejor todos los dossiers que vengan.
 
 ## Olvidar es lo normal
 Resumen: Olvidar no es un defecto: es la forma normal en que funciona la memoria cuando no volvemos sobre lo aprendido.

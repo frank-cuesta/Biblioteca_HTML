@@ -146,7 +146,7 @@ function romanoN(r) { const V = { I: 1, V: 5, X: 10, L: 50, C: 100 }; r = r.toUp
 
 // Arma el HTML completo del dossier: el contenido de la IA + todas las herramientas de la plantilla.
 // Versión de la plantilla: al subirla, los dossiers guardados se «revisten» solos con las herramientas nuevas
-const TPLV = '40';
+const TPLV = '41';
 function revestir(html, mainNuevo) {
   const m = html.match(/<main class="page">\n?([\s\S]*?)\n?<\/main>/), k = html.match(/var KEY = '([^']+)'/); if (!m || !k) return null;
   const metas = html.match(/<meta name="(?:tipo|resumen|serie|gancho|generado|ejemplo)" content="[^"]*"[^>]*>/g) || [];
@@ -167,7 +167,7 @@ async function actualizarPlantillas() {
     if (((html.match(/<meta name="plantilla" content="([^"]*)">/) || [])[1] || '1') === TPLV) continue;
     // El dossier de ejemplo también trae su contenido nuevo (figuras, etc.), y conserva sus notas porque guarda la misma clave
     let mn = null;
-    if (/<meta name="ejemplo"/.test(html)) { try { const A = armarDossier(leerRespuesta($('mdEjemplo').textContent), { ejemplo: true }); mn = (A.html.match(/<main class="page">\n?([\s\S]*?)\n?<\/main>/) || [])[1] || null; } catch (e) {} }
+    if (/<meta name="ejemplo"/.test(html)) { try { const tt = (html.match(/<title>([^<]*)<\/title>/) || [])[1], lc = LECTURAS().find(x => esc(x.titulo) === tt); if (!lc) throw 0; const A = armarDossier(leerRespuesta(lc.md), { ejemplo: true }); mn = (A.html.match(/<main class="page">\n?([\s\S]*?)\n?<\/main>/) || [])[1] || null; } catch (e) {} }
     const nh = revestir(html, mn); if (!nh) continue;
     await vput(p, { blob: new Blob([nh]), mod: r.mod }); n++;
   }
@@ -179,7 +179,7 @@ function armarDossier(R, opts) {
   const titulo = m.titulo.trim(), sl = slug(titulo).slice(0, 48) || 'dossier';
   const key = 'dossier-' + sl + '-' + Date.now().toString(36);
   const fecha = new Date().toLocaleDateString('es-CO', { month: 'long', year: 'numeric' }).replace(/^\w/, c => c.toUpperCase());
-  const quien = (opts && opts.ejemplo) ? 'Dossier de ejemplo' : 'Preparado con IA' + (AJ.nombre ? ' para ' + AJ.nombre : '');
+  const quien = (opts && opts.ejemplo) ? 'Lectura de la biblioteca' : 'Preparado con IA' + (AJ.nombre ? ' para ' + AJ.nombre : '');
   const toc = R.parts.map((p, i) => `<li><a href="#p${i + 1}">${mdInline(p.h)}</a></li>`).concat(R.preguntas ? ['<li><a href="#preguntas">' + mdInline(R.preguntas.h) + '</a></li>'] : [], R.refs ? ['<li><a href="#refs">Referencias</a></li>'] : []).join('\n');
   let intro = mdBlocks(R.intro); intro = intro.replace(/^<p>/, '<p class="lead">');
   const secs = R.parts.map((p, i) => `<section id="p${i + 1}"${p.resumen ? ` data-resumen="${esc(p.resumen)}"` : ''}>\n<h2><span class="num">Parte ${ROMAN(i + 1)}</span>${mdInline(p.h)}</h2>\n${mdBlocks(p.lines)}\n</section>`).join('\n\n');
@@ -232,16 +232,23 @@ async function guardarDossier(A, opts) {
     const ic = ICONOS.find(x => sslug(x[0]) === sslug(A.meta.icono || '') || sslug(x[1]) === sslug(A.meta.icono || ''));
     serCfg.custom = (serCfg.custom || []).concat({ id, name: A.col, desc: dcol, art: ic ? ic[0] : ICONOS[h % ICONOS.length][0], bg: p[1], c1: p[2], c2: p[3] });
   }
-  serCfg.assign[path] = { s: id, o: items.filter(x => serieOf(x) === id).length };
+  serCfg.assign[path] = { s: id, o: opts && opts.o != null ? opts.o : items.filter(x => serieOf(x) === id).length };
   store(SER, serCfg);
   if (!(opts && opts.ejemplo)) { const g = guia(); g.nuevo = path; g.pasos = g.pasos || {}; g.pasos.pegar = g.pasos.pegar || Date.now(); store(GK, g); }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
-  await syncNow(true);
+  if (!(opts && opts.sinSync)) await syncNow(true);
   return path;
 }
-async function instalarEjemplo() {
-  const g = guia(); if (g.ejemplo) return; g.ejemplo = Date.now(); store(GK, g);
-  try { const R = leerRespuesta($('mdEjemplo').textContent); const A = armarDossier(R, { ejemplo: true }); await guardarDossier(A, { ejemplo: true }); } catch (e) { console.error(e); }
+// ----- «Aprender a aprender»: lecturas cortas que trae la biblioteca (src/lecturas) -----
+const LECTURAS = () => LECTURAS.l || (LECTURAS.l = Array.from(document.querySelectorAll('.lectura-md')).map(s => { const R = leerRespuesta(s.textContent); return { id: s.dataset.id, min: +s.dataset.min, md: s.textContent, titulo: R.meta.titulo, gancho: R.meta.gancho }; }));
+async function instalarLecturas() {
+  const g = guia(), ya = g.lect || {}; if (g.ejemplo) ya.olvido = ya.olvido || g.ejemplo;
+  // la colección «Ejemplo» de antes pasa a llamarse como la nueva
+  const ce = (serCfg.custom || []).find(c => c.id === 'ejemplo' && c.name === 'Ejemplo'); if (ce) { ce.name = 'Aprender a aprender'; ce.desc = 'Lecturas cortas para que lo que lees se quede contigo.'; store(SER, serCfg); }
+  const faltan = LECTURAS().filter(x => !ya[x.id]); let n = 0;
+  for (const x of faltan) { try { await guardarDossier(armarDossier(leerRespuesta(x.md), { ejemplo: true }), { ejemplo: true, sinSync: true, o: LECTURAS().indexOf(x) }); ya[x.id] = Date.now(); n++; } catch (e) { console.error(e); } }
+  const g2 = guia(); g2.lect = Object.assign(g2.lect || {}, ya); g2.ejemplo = g2.ejemplo || ya.olvido; store(GK, g2);
+  if (n) await syncNow(true); return n;
 }
 
 // ----- El prompt: todo lo que la IA necesita para no equivocarse -----
@@ -423,7 +430,7 @@ async function encFin(epica) {
   if (epica && primera && !matchMedia('(prefers-reduced-motion: reduce)').matches) { await entradaEpica(r.nombre); return; }
   $('enc').classList.add('out'); setTimeout(() => { $('enc').hidden = true; $('enc').classList.remove('out'); }, 450);
   document.documentElement.classList.remove('encuesta');
-  await instalarEjemplo(); renderView();
+  await instalarLecturas(); renderView();
   toast('Listo' + (AJ.nombre ? ', ' + AJ.nombre : '') + '. Tu primer prompt ya está preparado.');
 }
 function encNext() {
@@ -456,7 +463,7 @@ function entradaEpica(nombre) {
     setTimeout(() => lluvia(innerWidth / 2, innerHeight * 0.42, 160, 13), 900);
     requestAnimationFrame(() => ov.classList.add('on'));
     // por debajo: se prepara la biblioteca
-    setTimeout(async () => { $('enc').hidden = true; document.documentElement.classList.remove('encuesta'); if (go) go.classList.remove('epi-go'); await instalarEjemplo(); renderView(); }, 700);
+    setTimeout(async () => { $('enc').hidden = true; document.documentElement.classList.remove('encuesta'); if (go) go.classList.remove('epi-go'); await instalarLecturas(); renderView(); }, 700);
     let hecho = false;
     const fin = () => { if (hecho) return; hecho = true; document.documentElement.classList.add('epi-entra'); ov.classList.add('sale');
       setTimeout(() => { vivo = false; ov.remove(); }, 1100); setTimeout(() => document.documentElement.classList.remove('epi-entra'), 2200);
@@ -577,7 +584,7 @@ $('crd').addEventListener('click', async e => {
   if (e.target.closest('#crMake')) {
     const R = leerRespuesta($('crPaste').value); crdMsg(R); if (R.errs.length) return;
     $('crMake').disabled = true; $('crMake').textContent = 'Armando…';
-    try { const A = armarDossier(R); await guardarDossier(A); CRD.o = {}; $('crd').close(); renderView(); toast('¡Listo! «' + A.titulo + '» ya está en tu biblioteca.'); const h = $('hero'); if (h) { h.scrollIntoView({ behavior: 'smooth', block: 'center' }); h.classList.add('recien'); setTimeout(() => h.classList.remove('recien'), 2400); } }
+    try { const A = armarDossier(R); await guardarDossier(A); CRD.o = {}; $('crd').close(); renderView(); toast('¡Listo! «' + A.titulo + '» ya está en tu biblioteca.'); const h = $('hero'); if (h) { scrollTo({ top: 0, behavior: 'smooth' }); h.classList.add('recien'); setTimeout(() => h.classList.remove('recien'), 2400); } }
     catch (er) { console.error(er); $('crMake').disabled = false; $('crMake').textContent = 'Crear mi dossier'; toast('No pude guardar el dossier. Inténtalo de nuevo.'); }
   }
 });
@@ -593,83 +600,50 @@ $('crd').addEventListener('change', async e => {
   if (e.target.id === 'crBibFile') { const fs = Array.from(e.target.files || []); e.target.value = ''; for (const f of fs) await agregarBib(f); crdRender(); }
 });
 
-// ----- El home guiado: bloque grande (3 estados), «Tu camino» y «Descubre tu dossier» -----
-const PASOS = [['copiar', 'Prepara tu primer dossier', 'Copia el prompt hecho a tu medida'], ['pegar', 'Pégalo en la biblioteca', 'La respuesta de tu IA se vuelve dossier'], ['entrar', 'Entra y lee', 'Tu dossier ya trae todas las herramientas'], ['resaltar', 'Resalta una idea', 'Selecciona un fragmento que te sirva'], ['pasador', 'Pon tu pasador', 'Marca dónde vas para seguir después']];
-const DESC = [['musica', 'Música lofi', 'Un fondo suave mientras lees. Pruébala aquí mismo.', '#55384a'], ['oscuro', 'Modo oscuro', 'Para leer de noche. Pruébalo aquí mismo.', '#2b2722'], ['menu', 'El menú', 'Arriba a la izquierda: colecciones, estadísticas, importar y respaldo.', '#3a4a6b'], ['colecciones', 'Colecciones', 'Tus dossiers agrupados por tema, en orden de lectura.', '#2c5a60'], ['estadisticas', 'Estadísticas', 'Tu tiempo de enfoque, tus colores y tus días de estudio.', '#7b4a2e']];
-function pasosHechos(ds) {
-  const g = guia(), P = g.pasos || {}, U = userDs(ds), ab = g.abiertos || {};
-  return { copiar: !!P.copiar || U.length > 0, pegar: U.length > 0, entrar: !!P.entrar || U.some(x => ab[x.path]), resaltar: ds.some(x => x.n && x.n.hl > 0), pasador: ds.some(x => x.n && x.n.bmTs) };
+// ----- El inicio: un solo libro en grande, tu biblioteca y «Aprender a aprender» -----
+const homeDemo = () => { try { return sessionStorage.getItem('autodidacta-inicio-demo') || ''; } catch (e) { return ''; } };
+const saludo = () => { const g = greet(); return g ? g.split('. Hoy es')[0] + '. ' : ''; };
+function libroHero(d, o) {
+  const dentro = `<span class="hart">${art(d.art, d, 'hl')}</span>${o.pct ? `<em style="height:${Math.max(9, Math.min(97, 6 + o.pct * .9))}%"></em>` : ''}`;
+  return o.hr ? `<a class="hlib open" href="${esc(o.hr)}" data-ok="1" tabindex="-1" aria-hidden="true">${dentro}</a>` : `<div class="hlib" aria-hidden="true">${dentro}</div>`;
 }
-const caminoListo = ds => { const h = pasosHechos(ds); return PASOS.every(p => h[p[0]]); };
-const descListo = () => { const d = guia().desc || {}; return DESC.every(x => d[x[0]]); };
-const verGuia = () => !!guia().ver;
-function caminoHtml(ds) {
-  const h = pasosHechos(ds), n = PASOS.filter(p => h[p[0]]).length, now = PASOS.findIndex(p => !h[p[0]]);
-  return `<aside class="feed camino"><h3>Tu camino</h3><div class="cm-prog"><div class="pbar2"><i style="width:${n / PASOS.length * 100}%"></i></div><span>${n} de ${PASOS.length}</span></div>
-    ${PASOS.map((p, i) => `<button type="button" class="cm-step${h[p[0]] ? ' done' : ''}${i === now ? ' now' : ''}" data-paso-g="${p[0]}"><span class="ck">${h[p[0]] ? '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</span><span><b>${p[1]}</b><small>${p[2]}</small></span></button>`).join('')}
-    ${n === PASOS.length ? '<p class="cm-fin">¡Completaste el camino! Esta columna vuelve a mostrar tu pasador y tus anotaciones.</p>' : ''}</aside>`;
-}
-function guiaHero(ds) {
-  const U = userDs(ds), g = guia(), p = perfil() || {};
+function heroHtml(U, demo) {
+  const g = guia(), p = perfil() || {}, col = d => `--bg:${d.bg};--c1:${d.c1};--c2:${d.c2}`, tam = t => t.length > 95 ? ' muy' : t.length > 52 ? ' largo' : '';
+  const caja = (d, o) => `<div class="un" style="${col(d)}"><div class="un-t"><p class="sa">${esc(o.sa)}</p><h1 class="ht${tam(o.t)}">${esc(o.t)}</h1>${o.ga ? `<p class="ga">${esc(o.ga)}</p>` : ''}<div class="fila">${o.bt}${o.ch ? `<p class="hch">${o.ch}</p>` : ''}</div>${o.mas || ''}</div>${libroHero(d, o)}</div>`;
   if (!U.length) {
-    const d = { bg: '#3d4a24', c1: '#d2b46f', c2: '#efe6cf' };
-    return `<article class="cont gh" style="--bg:${d.bg};--c1:${d.c1};--c2:${d.c2}"><div class="gh-in">
-      <p class="k">Tu primer dossier · hecho a tu medida</p><h2>${esc(p.tema ? p.tema.charAt(0).toUpperCase() + p.tema.slice(1) : 'Lo que quieras aprender')}</h2>
-      <p class="r">Preparamos un prompt con lo que nos contaste. Solo sigue estos tres pasos y tendrás tu dossier listo para leer.</p>
-      <div class="gh3"><div class="gs"><span class="n">1</span><b>Copia el prompt</b><small>Ya incluye todo lo que tu IA necesita.</small><button type="button" class="gbtn gold" data-g="copiar">Copiar prompt</button></div>
-      <div class="gs"><span class="n">2</span><b>Pégalo en tu IA</b><small>Claude, ChatGPT o la que prefieras. Luego copia su respuesta completa.</small></div>
-      <div class="gs"><span class="n">3</span><b>Pégala aquí</b><small>La biblioteca arma el dossier al instante.</small><button type="button" class="gbtn ghost" data-g="pegar">Pegar mi dossier</button></div></div>
-      <button type="button" class="gh-alt" data-g="crear">Prefiero otro tema o ajustar el prompt</button></div><div class="gh-ring"></div></article>`;
+    // Quien apenas llega: su tema, un solo botón y tres pasos
+    const cop = !!(g.pasos || {}).copiar && !demo, tema = p.tema ? p.tema.trim().charAt(0).toUpperCase() + p.tema.trim().slice(1) : 'Lo que quieras aprender';
+    const pasos = ['Cópialo', 'Pégalo en tu IA', 'Vuelve con su respuesta'].map((x, i) => `<li class="${(cop ? i === 2 : i === 0) ? 'on' : cop ? 'ya' : ''}"><i>${i + 1}</i>${x}</li>`).join('');
+    return caja({ bg: '#5a3a52', c1: '#e3b7c4', c2: '#f3dfe4', art: 'libros' }, { sa: saludo() + (cop ? 'Trae la respuesta de tu IA y armamos:' : 'Tu primer dossier está casi listo:'), t: tema, ga: 'Hecho a tu medida, con lo que nos contaste.',
+      bt: cop ? '<button type="button" class="hgo" data-g="pegar">Pegar la respuesta</button><button type="button" class="hlk" data-g="copiar">Copiar el prompt otra vez</button>' : '<button type="button" class="hgo" data-g="copiar">Copiar mi prompt</button><button type="button" class="hlk" data-g="pegar">Ya tengo la respuesta</button>',
+      mas: `<ol class="pas">${pasos}</ol><button type="button" class="hlk otro" data-g="crear">Prefiero otro tema</button>` });
   }
-  const nuevo = g.nuevo && U.find(x => x.path === g.nuevo);
-  if (nuevo && !(g.abiertos || {})[nuevo.path]) {
-    const d = serOfItem(nuevo), hr = href(nuevo.path);
-    return `<article class="cont gh recienh" style="--bg:${d.bg};--c1:${d.c1};--c2:${d.c2}"><div class="cart">${art(d.art, d, 'ghn')}</div><div class="gh-in">
-      <p class="k">¡Listo! Tu dossier está armado · ${esc(d.name)}</p><h2>${esc(nuevo.title)}</h2>
-      <p class="r gancho">${esc(nuevo.gancho || nuevo.sub || 'Tu dossier te está esperando.')}</p>
-      <a class="go big open" href="${esc(hr)}" data-ok="1">Entrar a mi dossier <span aria-hidden="true">→</span></a></div></article>`;
-  }
-  return null;
+  const nuevo = demo === 'listo' ? U[0] : g.nuevo && !(g.abiertos || {})[g.nuevo] && U.find(x => x.path === g.nuevo);
+  if (nuevo) return caja(serOfItem(nuevo), { sa: '¡Listo! Tu dossier ya está armado:', t: nuevo.title, ga: ganchoOf(nuevo), hr: href(nuevo.path), bt: `<a class="hgo open" href="${esc(href(nuevo.path))}" data-ok="1">Entrar a mi dossier <span aria-hidden="true">→</span></a>` });
+  const mov = x => Math.max((x.n && x.n.bmTs) || 0, (x.n && x.n.last) || 0), leido = x => effState(x).s === 'leido', rec = (a, b) => mov(b) - mov(a) || b.mod - a.mod;
+  let it = U.filter(x => effState(x).s === 'leyendo').sort(rec)[0] || U.filter(x => mov(x) && !leido(x)).sort(rec)[0], sa = 'Vas por aquí:', bt = 'Seguir leyendo';
+  if (!it) { it = U.filter(x => !leido(x)).sort((a, b) => b.mod - a.mod)[0]; sa = 'Para empezar:'; bt = 'Empezar a leer'; }
+  if (!it) { it = U.slice().sort(rec)[0]; sa = 'Lo último que leíste:'; bt = 'Volver a leerlo'; }
+  const st = load(it.key, null), cp = st && st.bookmark ? chapterProg(it, st.bookmark) : null, pct = leido(it) ? 100 : (it.n && it.n.pct) || 0;
+  const ch = pct === 100 ? 'Leído' : cp ? `${esc(cp.name)}<br>${pct} % leído` : mov(it) ? 'Pon tu pasador donde termines,<br>y aquí verás por dónde vas' : it.parts ? pl(it.parts, 'parte', 'partes') : '';
+  return caja(serOfItem(it), { sa: saludo() + sa, t: it.title, ga: ganchoOf(it), hr: href(it.path), pct, ch, bt: `<a class="hgo open" href="${esc(href(it.path))}" data-ok="1">${bt} <span aria-hidden="true">→</span></a>` });
 }
-function descubreHtml() {
-  const d = guia().desc || {}, n = DESC.filter(x => d[x[0]]).length;
-  return `<div class="libhead"><h2 class="vsec">Descubre tu biblioteca</h2><span class="mpg">${n} de ${DESC.length}</span><span class="syncinfo">Lo que tiene tu biblioteca · desaparece al completarlo</span></div>
-    <div class="desc">${DESC.map((x, i) => `<button type="button" class="dc${d[x[0]] ? ' done' : ''}" data-desc="${x[0]}" style="--bg:${x[3]}"><small>${i + 1} · Función</small><b>${x[1]}</b><span>${x[2]}</span>${d[x[0]] ? '<i class="dck"><svg viewBox="0 0 24 24" width="12" height="12"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>' : ''}</button>`).join('')}</div>`;
+function aprendeHtml(ls, nuevo) {
+  const X = LECTURAS().map(l => ({ l, it: ls.find(x => x.title === l.titulo) })).filter(x => x.it); if (!X.length) return '';
+  return `<div class="bibh"><h2>${nuevo ? 'Mientras tu IA escribe' : 'Aprender a aprender'}<small>${nuevo ? 'una lectura corta para empezar ya' : 'lecturas cortas'}</small></h2></div><div class="lecs${nuevo ? ' nuevo' : ''}">${X.slice(0, nuevo ? 3 : 4).map(x => { const ok = effState(x.it).s === 'leido'; return `<a class="lec open" href="${esc(href(x.it.path))}" data-ok="1"><b>${esc(x.l.titulo)}</b>${nuevo ? `<span>${esc(x.l.gancho)}</span>` : ''}<small>${ok ? 'Leída' : x.l.min + ' min'}</small></a>`; }).join('')}</div>`;
 }
-function accionHtml(ds) {
-  const ej = ds.find(x => x.ejemplo), hr = ej ? href(ej.path) : '';
-  return `<div class="accrow"><button type="button" class="acc-new" data-g="crear"><span class="acc-plus">+</span><span><b>Crear dossier</b><small>Sobre un tema nuevo, o ampliando uno a partir de tus notas.</small></span></button>
-    ${ej ? `<a class="acc-ej open" href="${esc(hr)}" data-ok="1"><span class="acc-ic"></span><span><b>Dossier de ejemplo</b><small>Explora uno ya hecho antes de crear el tuyo: resalta, comenta y prueba el pasador.</small></span><span class="acc-go">Abrir →</span></a>` : ''}</div>`;
-}
+$('lupa').addEventListener('click', () => { const t = $('tools'); t.hidden = !t.hidden; $('lupa').setAttribute('aria-expanded', String(!t.hidden)); if (!t.hidden) $('q').focus(); else if ($('q').value) { $('q').value = ''; render(); } });
+$('q').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); $('q').value = ''; $('lupa').click(); $('lupa').focus(); render(); } });
 function abrirDossier(it, tip) { if (!it) return; if (tip) { try { sessionStorage.setItem('autodidacta-tip', tip); } catch (e) {} } location.href = href(it.path); }
 document.addEventListener('click', async e => {
-  const t = e.target.closest && e.target.closest('[data-g],[data-paso-g],[data-desc],#guiaBtn,#guiaMenu [data-gm]'); if (!t) return;
-  const ds = withN().filter(x => x.dossier), U = userDs(ds), ult = U.slice().sort((a, b) => b.mod - a.mod)[0] || ds[0];
-  const g = t.dataset.g || t.dataset.pasoG;
-  if (g === 'copiar') { const ok = await copiar(perfilPrompt()); marca('pasos', 'copiar'); toast(ok ? 'Prompt copiado. Pégalo en tu IA y vuelve con su respuesta.' : 'No pude copiar. Usa «Prefiero otro tema o ajustar el prompt».'); renderView(); return; }
+  const t = e.target.closest && e.target.closest('[data-g],[data-gm]'); if (!t) return;
+  const g = t.dataset.g;
+  if (g === 'copiar') { const ok = await copiar(perfilPrompt()); marca('pasos', 'copiar'); toast(ok ? 'Prompt copiado. Pégalo en tu IA y vuelve con su respuesta.' : 'No pude copiar. Usa «Prefiero otro tema».'); renderView(); return; }
   if (g === 'pegar') { crdAbrir(2); return; }
   if (g === 'crear') { crdAbrir(1); return; }
-  if (g === 'entrar' || g === 'resaltar' || g === 'pasador') { if (!ult) { toast('Primero crea tu dossier.'); return; } abrirDossier(ult); return; }
-  const dk = t.dataset.desc;
-  if (dk === 'musica') { $('musBtn').click(); return; }
-  if (dk === 'oscuro') { $('mode').click(); return; }
-  if (dk === 'menu') { $('menuBtn').click(); return; }
-  if (dk === 'colecciones' || dk === 'estadisticas') { location.hash = dk; return; }
-  if (t.id === 'guiaBtn') { $('guiaMenu').hidden = !$('guiaMenu').hidden; return; }
-  const gm = t.dataset.gm;
-  if (gm) { $('guiaMenu').hidden = true;
-    if (gm === 'ver') { const s = guia(); s.ver = !s.ver; store(GK, s); renderView(); toast(s.ver ? 'La guía se queda visible en el inicio.' : 'La guía se oculta cuando la completes.'); }
-    if (gm === 'encuesta') encAbrir();
-    if (gm === 'ejemplo') { if (ds.find(x => x.ejemplo)) abrirDossier(ds.find(x => x.ejemplo)); else { const s = guia(); delete s.ejemplo; store(GK, s); await instalarEjemplo(); renderView(); toast('Dossier de ejemplo restaurado.'); } }
-  }
+  if (t.dataset.gm === 'encuesta') { openSide(false); encAbrir(); }
 });
-document.addEventListener('click', e => { if (!$('guiaMenu').hidden && !e.target.closest('#guiaMenu,#guiaBtn')) $('guiaMenu').hidden = true; });
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a.open'); if (!a) return; const m = (a.getAttribute('href') || '').match(/[?&]leer=([^&]+)/); if (m) { const s = guia(); s.abiertos = s.abiertos || {}; s.abiertos[decodeURIComponent(m[1])] = Date.now(); store(GK, s); } }, true);
-$('musBtn').addEventListener('click', () => { marca('desc', 'musica'); setTimeout(renderView, 60); });
-$('mode').addEventListener('click', () => { marca('desc', 'oscuro'); setTimeout(renderView, 60); });
-$('menuBtn').addEventListener('click', () => marca('desc', 'menu'));
-const marcaVista = () => { const v = (location.hash || '').slice(1).split('/')[0]; if (v === 'colecciones' || v === 'estadisticas') marca('desc', v); };
-addEventListener('hashchange', marcaVista); marcaVista();
 
 // ----- Respaldo: aviso una vez al día, solo si hubo cambios desde el último -----
 function respaldoPendiente(ds) {
@@ -751,7 +725,7 @@ async function restaurarRespaldo(E) {
   if (est.ganchos) store('autodidacta-ganchos-v1', Object.assign({}, load('autodidacta-ganchos-v1', {}) || {}, est.ganchos));
   if (est.estados) { Object.assign(estados, est.estados, estados); store(EST, estados); }
   if (est.fijados) { Object.assign(fijados, est.fijados, fijados); store(FIJ, fijados); }
-  if (est.guia) { const g = guia(); ['pasos', 'desc', 'abiertos'].forEach(k => { g[k] = Object.assign({}, (est.guia || {})[k] || {}, g[k] || {}); }); g.ejemplo = g.ejemplo || est.guia.ejemplo; store(GK, g); }
+  if (est.guia) { const g = guia(); ['pasos', 'desc', 'abiertos'].forEach(k => { g[k] = Object.assign({}, (est.guia || {})[k] || {}, g[k] || {}); }); g.ejemplo = g.ejemplo || est.guia.ejemplo; g.lect = Object.assign({}, est.guia.lect || {}, g.lect || {}); store(GK, g); }
   if (est.perfil && !perfil()) store(PK, est.perfil);
   if (est.ajustes && !AJ.nombre && est.ajustes.nombre) { AJ.nombre = est.ajustes.nombre; store(AJK, AJ); }
   if (est.pomodoro && !load('autodidacta-pomodoro-v1', null)) store('autodidacta-pomodoro-v1', est.pomodoro);

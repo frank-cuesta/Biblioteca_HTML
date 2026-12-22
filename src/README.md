@@ -27,7 +27,7 @@ Necesita Python 3, sin librerías extra. El resultado es idéntico byte a byte a
 | `auto/pistas.js` | El reproductor de pistas del dossier. |
 | `auto/volnum_js.txt`, `auto/volnum_css.txt` | El número de volumen editable a mano. |
 | `auto/iconos.js`, `auto/mente.js` | Íconos y la ilustración de la colección del ejemplo. |
-| `auto/ejemplo.md` | El dossier de ejemplo («La curva del olvido»), con sus 24 tarjetas. |
+| `auto/../lecturas/1-olvido.md` | El dossier de ejemplo («La curva del olvido»), con sus 24 tarjetas. |
 | `llaveros/motor.js` | Todo lo de los llaveros: cajas, animación de apertura, cartas, «Tus llaveros» y el modo administrador. |
 | `llaveros/datos.js`, `llaveros/estado.json` | Los 72 llaveros (nombre, rareza, historia) y su estado. Las imágenes están en `/llaveros` en la raíz. |
 | `musica/pistas_data.js` | Las pistas de música ya codificadas (MP3 en base64), listas para incrustar. |
@@ -45,3 +45,4 @@ Necesita Python 3, sin librerías extra. El resultado es idéntico byte a byte a
 - `letras/`: fuentes del cuaderno (woff2 libres, con `LICENCIAS.txt`) y `letras.css`; `build.py` las copia a `letras/`.
 - `notas/escritura.js`: listas, casillas, títulos y letras; lo comparten el cuaderno y «Mis notas» del dossier.
 - `notas/fotos.js`: fotos del cuaderno (arrastrar, puntos para el tamaño, caneca); la posición vive en la figura como `--w --h --x --y`.
+- `lecturas/*.md`: las lecturas de «Aprender a aprender».

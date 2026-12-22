@@ -558,18 +558,12 @@ html[data-mode=oscuro] .btn.pri{color:#1b1916}
 </style>
 <div id="vInicio">
 <div class="wrap">
-<header class="hh">
-  <div class="hh-t"><p class="eyebrow">Archivo personal · Local</p>
-  <h1>Biblioteca de dossiers</h1>
-  <p class="lede" id="greet"></p></div>
-  <div class="tiles" id="stats"></div>
-</header>
 <div class="banner" id="banner" hidden></div>
 <p class="progress" id="progress" role="status"></p>
-<section id="hero" class="hero2"></section>
-<section id="strip"></section>
-<div class="libhead"><h2 class="vsec">Todos los dossiers</h2><p class="syncinfo" id="syncInfo" role="status"></p></div>
-<div class="tools">
+<section id="hero"></section>
+<section id="aprende1"></section>
+<div class="bibh" id="bibh"><h2>Tu biblioteca</h2><p class="syncinfo" id="syncInfo" role="status" hidden></p><button type="button" class="lupa" id="lupa" aria-label="Buscar en tu biblioteca" title="Buscar" aria-expanded="false" aria-controls="tools"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button></div>
+<div class="tools" id="tools" hidden>
   <label class="search"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Buscar por título, tema o autor…" aria-label="Buscar"></label>
   <select id="sort" aria-label="Ordenar">
     <option value="mod">Modificados recientemente</option>
@@ -580,10 +574,11 @@ html[data-mode=oscuro] .btn.pri{color:#1b1916}
   <button class="btn" id="rescan" hidden title="Volver a leer la carpeta"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Actualizar</button>
   <button class="btn" id="pick">Elegir carpeta</button>
 </div>
-<nav class="chips" id="chips" aria-label="Filtros"></nav>
+<nav class="chips cols" id="chips" aria-label="Colecciones"></nav>
 </div>
 <main class="wrap">
   <div class="grid" id="grid"></div>
+  <section id="aprende2"></section>
   <div class="empty" id="empty" hidden>
     <h2>Tu biblioteca está vacía</h2>
     <p>Para llenarla solo hace falta hacer esto una vez:</p>
@@ -642,7 +637,7 @@ const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 let cfg = load(BASE, { mode: 'legacy', depth: 0, base: '', root: '' }), items = load(IDX, []), estados = load(EST, {}), fijados = load(FIJ, {}), filtro = 'Todos', dirHandle = null;
 const STATES = [['', 'Sin estado'], ['porleer', 'Por leer'], ['leyendo', 'Leyendo'], ['leido', 'Leído']];
 const AJK = 'biblioteca-ajustes-v1';
-const AJ_DEF = { nombre: 'Frank', saludo: true, secciones: { hero: true, series: true }, orden: 'mod', recientes: 30, autoEstado: true, umbral: 98, animaciones: 'completas', intervalo: 15, musica: { fuente: 'lofi', vol: 45, auto: true }, lecturas: 'Folios' };
+const AJ_DEF = { nombre: 'Frank', saludo: true, secciones: { hero: true }, orden: 'mod', recientes: 30, autoEstado: true, umbral: 98, animaciones: 'completas', intervalo: 15, musica: { fuente: 'lofi', vol: 45, auto: true }, lecturas: 'Folios' };
 let AJ = (() => { const d = JSON.parse(JSON.stringify(AJ_DEF)), s = load(AJK, {}); return Object.assign(d, s, { secciones: Object.assign(d.secciones, s.secciones || {}), musica: Object.assign(d.musica, s.musica || {}) }); })();
 const RECENT_DAYS = 30;
 function effState(it) {
@@ -850,50 +845,33 @@ function relTime(t) {
 function serOfItem(it) { return it.dossier ? (isLect(it) ? LECTDEF() : serieDef(serieOf(it))) : GEN; }
 function render() {
   const q = $('q').value.trim().toLowerCase(), sort = $('sort').value;
-  const withNotes = items.map(it => Object.assign({}, it, { n: notesOf(it.key) }));
-  const dossiers = withNotes.filter(x => x.dossier), others = withNotes.filter(x => !x.dossier);
-  const isRecent = x => x.n && x.n.last && Date.now() - x.n.last < AJ.recientes * 864e5;
-  $('greet').textContent = greet();
-  // cifras
-  const totalW = dossiers.reduce((a, x) => a + x.words, 0), totalN = dossiers.reduce((a, x) => a + (x.n ? x.n.hl : 0), 0);
-  const leidos = dossiers.filter(x => effState(x).s === 'leido').length;
-  $('stats').innerHTML = items.length ? `<div><b>${fmtNum(dossiers.length)}</b><span>dossiers</span></div><div><b>${fmtNum(totalW)}</b><span>palabras</span></div><div><b>${fmtNum(totalN)}</b><span>resaltados</span></div><div><b>${leidos}</b><span>leídos</span></div>` : '';
-  // seguir leyendo
-  let pick = dossiers.filter(x => effState(x).s === 'leyendo').sort((a, b) => Math.max((b.n && b.n.bmTs) || 0, (b.n && b.n.last) || 0) - Math.max((a.n && a.n.bmTs) || 0, (a.n && a.n.last) || 0))[0], kicker = 'Seguir leyendo';
-  if (!pick) { pick = dossiers.filter(x => x.n && x.n.last).sort((a, b) => b.n.last - a.n.last)[0]; kicker = 'Lo último que anotaste'; }
-  if (!pick) { pick = dossiers.slice().sort((a, b) => b.mod - a.mod)[0]; kicker = 'Para empezar'; }
-  $('hero').classList.toggle('nohero', !AJ.secciones.hero);
-  if (pick && AJ.secciones.hero) {
-    const d = serOfItem(pick), pct = effState(pick).s === 'leido' ? 100 : (pick.n && pick.n.pct) || 0, hr = href(pick.path);
-    $('hero').innerHTML = `<article class="cont" style="--bg:${d.bg};--c1:${d.c1};--c2:${d.c2}"><div class="cart">${art(d.art, d, 'hero')}</div>
-      <div><p class="k">${kicker} · ${esc(d.name)}</p><h2>${esc(pick.title)}</h2>${ganchoOf(pick) ? `<p class="r gancho">${esc(ganchoOf(pick))}</p>` : ''}
-      ${(() => { const st0 = load(pick.key, null), cp = st0 && st0.bookmark ? chapterProg(pick, st0.bookmark) : null; return cp ? `<p class="chap"><span>Vas en</span> ${esc(cp.name)}</p><div class="cbar"><div class="pbar2"><i style="width:${cp.pct}%"></i></div><small>${cp.pct} % del capítulo</small></div>` : ''; })()}<div class="pr"><span>${pick.n && pick.n.pct != null ? pct + ' % del dossier' : 'Sin pasador todavía'}</span><span>${pick.n && pick.n.bmTs ? 'pasador: ' + esc(relTime(pick.n.bmTs)) : ''}</span></div><div class="pbar2"><i style="width:${pct}%"></i></div>
-      <a class="go open" href="${esc(hr || '#')}" data-ok="${hr ? 1 : 0}">${pct ? 'Continuar' : 'Abrir'} <span aria-hidden="true">→</span></a></div></article>`;
-  } else $('hero').innerHTML = '';
-  // tira de series
-  const L = items.length ? seriesList() : [];
-  $('strip').innerHTML = L.length && AJ.secciones.series ? (() => { const cards = L.map((s, i) => { const p = serieProg(s.items), d = s.def; return `<button class="mini" data-s="${esc(d.id)}" style="--bg:${d.bg};--c1:${d.c1};--c2:${d.c2}"><div class="mart">${art(d.art, d, 'm' + i)}</div><div><p>Serie · ${s.items.length}</p><h3>${esc(d.name)}</h3></div><div class="mb"><span>${p.leidos}/${s.items.length} · ${p.pct} %</span><div class="pbar2"><i style="width:${p.pct}%"></i></div></div></button>`; });
-    const pages = []; for (let k = 0; k < cards.length; k += 5) pages.push(cards.slice(k, k + 5).join(''));
-    MCAR.n = pages.length; MCAR.p = Math.min(MCAR.p, MCAR.n - 1);
-    const chev = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-    return `<div class="libhead"><h2 class="vsec">Tus series</h2><span class="mpg"><span id="mnum"></span><span class="cdots" id="mdots">${pages.map((_, k) => `<i data-pg="${k}"></i>`).join('')}</span></span><a class="syncinfo" href="#colecciones" style="text-decoration:none">Ver colecciones →</a></div>
-      <div class="mcar" id="mcar"><button class="carw prev" id="mprev" aria-label="Series anteriores">${chev('M15 5l-7 7 7 7')}</button><div class="mview"><div class="mtrack" id="mtrack">${pages.map(pg => `<div class="minis">${pg}</div>`).join('')}</div></div><button class="carw next" id="mnext" aria-label="Más series">${chev('M9 5l7 7-7 7')}</button></div>`; })() : '';
-  if (L.length && AJ.secciones.series) mcarGo(MCAR.p, true);
-  // filtros
-  const chips = [['Todos', 'Todos', dossiers.length], ['Fijados', 'Fijados', withNotes.filter(x => fijados[x.path]).length], ['Recientes', 'Recientes', dossiers.filter(isRecent).length]]
+  const withNotes = items.map(it => Object.assign({}, it, { n: notesOf(it.key) })), DEMO = homeDemo();
+  const lect = withNotes.filter(x => x.ejemplo), dossiers = DEMO === 'nuevo' ? [] : withNotes.filter(x => x.dossier && !x.ejemplo), others = withNotes.filter(x => !x.dossier), hay = dossiers.length > 0;
+  $('hero').innerHTML = AJ.secciones.hero || !hay ? heroHtml(dossiers, DEMO) : `<p class="sa solo">${esc(greet())}</p>`;
+  $('aprende1').innerHTML = hay ? '' : aprendeHtml(lect, true); $('aprende2').innerHTML = hay ? aprendeHtml(lect, false) : '';
+  $('bibh').hidden = $('grid').hidden = !hay; if (!hay) $('tools').hidden = true;
+  // colecciones: una sola fila, y tocar una deja solo sus dossiers, en orden
+  const L = seriesList().map(s => ({ def: s.def, items: s.items.filter(x => !x.ejemplo) })).filter(s => s.items.length);
+  const chips = [['Todos', 'Todos', dossiers.length], ['Fijados', 'Fijados', dossiers.filter(x => fijados[x.path]).length]]
     .concat(L.map(s => ['serie:' + s.def.id, s.def.name, s.items.length, s.def.bg]))
     .concat([['lecturas', lectName(), dossiers.filter(isLect).length, LECTDEF().bg]])
-    .concat(others.length ? [['Otros archivos', 'Otros archivos', others.length]] : []);
+    .concat(others.length ? [['Otros archivos', 'Otros archivos', others.length]] : []).filter(c => c[0] === 'Todos' || c[2]);
   if (!chips.some(c => c[0] === filtro)) filtro = 'Todos';
-  $('chips').innerHTML = chips.filter(c => c[0] === 'Todos' || c[2]).map(c => `<button class="chip${c[0] === filtro ? ' on' : ''}" data-c="${esc(c[0])}">${c[3] ? `<span class="cd" style="background:${c[3]}"></span>` : ''}${esc(c[1])}<i>${c[2]}</i></button>`).join('');
-  let list = withNotes.filter(it => filtro === 'Todos' ? it.dossier : filtro === 'Fijados' ? fijados[it.path] : filtro === 'Recientes' ? it.dossier && isRecent(it) : filtro === 'Otros archivos' ? !it.dossier : filtro === 'lecturas' ? it.dossier && isLect(it) : filtro.startsWith('serie:') ? it.dossier && !isLect(it) && serieOf(it) === filtro.slice(6) : true);
+  $('chips').hidden = !hay || chips.length < 3;
+  $('chips').innerHTML = chips.map(c => `<button class="chip${c[0] === filtro ? ' on' : ''}" data-c="${esc(c[0])}" aria-pressed="${c[0] === filtro}">${c[3] ? `<span class="cd" style="background:${c[3]}"></span>` : ''}${esc(c[1])}</button>`).join('');
+  let list = filtro === 'Otros archivos' ? others : dossiers.filter(it => filtro === 'Todos' ? true : filtro === 'Fijados' ? fijados[it.path] : filtro === 'lecturas' ? isLect(it) : filtro.startsWith('serie:') ? !isLect(it) && serieOf(it) === filtro.slice(6) : true);
   if (q) list = list.filter(it => (it.title + ' ' + it.eyebrow + ' ' + it.sub + ' ' + it.path + ' ' + (it.lead || '')).toLowerCase().includes(q));
   const by = { mod: (a, b) => b.mod - a.mod, note: (a, b) => ((b.n && b.n.last) || 0) - ((a.n && a.n.last) || 0), title: (a, b) => a.title.localeCompare(b.title, 'es'), len: (a, b) => b.words - a.words };
   if (filtro.startsWith('serie:')) { const s = L.find(x => 'serie:' + x.def.id === filtro); const ord = s ? s.items.map(x => x.path) : []; list.sort((a, b) => ord.indexOf(a.path) - ord.indexOf(b.path)); }
-  else list.sort(filtro === 'Recientes' ? by.note : (a, b) => (fijados[b.path] ? 1 : 0) - (fijados[a.path] ? 1 : 0) || by[sort](a, b));
+  else if (sort === 'mod') {
+    // las colecciones van juntas y en su orden de lectura; primero la que tuvo movimiento más reciente
+    const lugar = {}; L.map(s => ({ s, t: Math.max(...s.items.map(x => x.mod || 0)) })).sort((a, b) => b.t - a.t).forEach((g, i) => g.s.items.forEach((x, k) => { lugar[x.path] = i * 1000 + k; }));
+    const l = x => lugar[x.path] == null ? 1e9 : lugar[x.path]; list.sort((a, b) => (fijados[b.path] ? 1 : 0) - (fijados[a.path] ? 1 : 0) || l(a) - l(b) || b.mod - a.mod);
+  }
+  else list.sort((a, b) => (fijados[b.path] ? 1 : 0) - (fijados[a.path] ? 1 : 0) || by[sort](a, b));
   $('empty').hidden = items.length > 0;
   $('rescan').hidden = !items.length; $('pick').textContent = items.length ? 'Cambiar carpeta' : 'Elegir carpeta';
-  document.querySelector('.libhead').hidden = !items.length; document.querySelector('#vInicio .tools').hidden = !items.length; $('chips').hidden = !items.length;
+  $('sort').hidden = dossiers.length < 12;
   renderBanner();
   const numIn = {}, totIn = {}; L.forEach(s => { if (s.items.length < 2 || s.def.id === 'otros' || s.def.id === 'lecturas') return; s.items.forEach((x, k) => { numIn[x.path] = k + 1; totIn[x.path] = s.items.length; }); });
   $('grid').innerHTML = list.length ? list.map(it => card(it, numIn[it.path], totIn[it.path])).join('') : (items.length ? '<p class="progress">Nada coincide con la búsqueda.</p>' : '');
@@ -1357,7 +1335,7 @@ document.addEventListener('keydown', e => { const pn = e.target.closest && e.tar
 function openSheet(a, e) {
   const url = a.getAttribute('href');
   const it = items.find(x => href(x.path) === url) || {};
-  const src = a.closest('.card,.dl-r,.drow,li,.tocd,.cont,.feed a') || a, r = src.getBoundingClientRect();
+  const src = (a.closest('.un') ? a.closest('.un').querySelector('.hlib') : a.closest('.card,.dl-r,.drow,li,.tocd,.lec')) || a, r = src.getBoundingClientRect();
   const dlg = a.closest('dialog'); if (dlg) dlg.close();
   const ser = it.path ? serieDef(serieOf(it)) : null;
   const sh = document.createElement('div'); sh.className = 'sheet';
@@ -1520,10 +1498,8 @@ function renderCfgDialog() {
     <label class="cf-row"><span><b>Tu nombre en el saludo</b><small>Déjalo vacío para un saludo sin nombre.</small></span><input type="text" class="cf-txt" data-k="nombre" value="${esc(c.nombre)}" maxlength="40"></label>
     ${sw('saludo', 'Mostrar el saludo con la fecha')}
     <label class="cf-row"><span><b>Nombre de tus lecturas propias</b><small>Cómo se llaman los documentos que no son dossiers, en la pestaña Lecturas. Por defecto, «Folios».</small></span><input type="text" class="cf-txt" data-k="lecturas" value="${esc(c.lecturas || 'Folios')}" maxlength="30"></label>
-    ${sw('secciones.hero', 'Panel «Seguir leyendo»')}
-    ${sw('secciones.series', 'Tira «Tus series»')}
+    ${sw('secciones.hero', 'Mostrar en grande lo que estás leyendo')}
     ${sel('orden', 'Orden de la lista', [['mod', 'Modificados recientemente'], ['note', 'Anotados recientemente'], ['title', 'Título (A–Z)'], ['len', 'Más largos primero']], 'Cómo se ordenan tus dossiers cada vez que abres la biblioteca.')}
-    ${sel('recientes', 'Qué cuenta como «Recientes»', [[7, 'Últimos 7 días'], [14, 'Últimos 14 días'], [30, 'Últimos 30 días'], [60, 'Últimos 60 días']])}
   </section>
   <section class="cf-sec"><h3>Lectura</h3>
     ${sw('autoEstado', 'Estado automático por el pasador', 'Con avance, el dossier pasa a «Leyendo»; al llegar al umbral, a «Leído». Un estado que elijas a mano siempre manda.')}

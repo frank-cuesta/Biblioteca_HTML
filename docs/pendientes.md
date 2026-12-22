@@ -29,11 +29,3 @@ Lista viva. Casi todo está «en debate» hasta que Frank vea el boceto.
 
 - **Frases en el inicio** (22 dic 2026): una franja con frases que motiven a leer, no con los resaltados de la persona. Riesgo que ve Frank: más elementos y una interfaz menos sencilla.
 - **«¿Cuánto tiempo tienes?»** (22 dic 2026): 10, 25 o 50 min dentro de «Seguir leyendo», con el pomodoro andando y hasta dónde se alcanza a leer. Muy útil, pero así como está causaría **pomodoros accidentales**. Para retomarla, elegir el tiempo no debería arrancar el reloj por sí solo.
-
-## Rediseño del inicio (en bocetos, 22 dic 2026)
-
-- Ya decidido por Frank: un solo «Crear dossier» (el de la cuadrícula); «Importar» solo en el menú; sin cuadro de cifras (cuenta volumen y puede espantar); en «Seguir leyendo», capítulo sin su propia barra y un solo porcentaje.
-- El dossier de ejemplo casi no ha servido, porque la gente crea el suyo al entrar con la encuesta. Idea: cambiarlo por lecturas cortas sobre cómo aprender.
-- El botón del escudo es el modo administrador y se va a borrar más adelante.
-- **Propósitos que fijó Frank:** amigable para quien llega, chévere para quien ya la usa, dar a conocer las colecciones por separado y **distinguirse de los cuadernos** de Notas. Le encantó «un solo dossier en grande» (idea 3), pero no que parezca un libro.
-- **En debate:** el dossier como **carpeta** (pestaña = colección, hojas adentro, señal en el borde = cuánto lleva), y el inicio como: un dossier en grande, colecciones en carpetas y «Aprender a aprender».
