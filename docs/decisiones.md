@@ -354,3 +354,10 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 
 - Frank eligió la propuesta A: el panel ocupa el lugar de los tres botones y no tapa la página. Si el margen es angosto, el libro se corre lo justo y vuelve al cerrar.
 - El panel de Letra **se queda abierto** mientras se seleccionan otros textos y pasa solo a «Selección»; se cierra con la ✕ o Escape. Título y Lista se cierran al elegir.
+
+## 2026-12-22 — El inicio sin el panel de «Pasador y últimas anotaciones»
+
+- Ni Frank ni sus amigos lo usaban: repetía «Seguir leyendo» y contaba lo ya hecho sin dar nada que hacer. **«Seguir leyendo» ocupa todo el ancho por defecto**, hasta que una función nueva pida ese espacio.
+- «Tu camino» (los cinco primeros pasos) sigue saliendo a la derecha para quien empieza y desaparece al completarlo.
+- **Rechazada:** «Para recordar» (pregunta con «La sabía» / «Otra vez»); a Frank no le gusta que la persona se califique sola.
+- **En debate:** cuatro ideas en bocetos (¿Cuánto tiempo tienes?, Una frase tuya, Te preguntaste, El llavero que viene).

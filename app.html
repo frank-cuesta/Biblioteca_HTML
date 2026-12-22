@@ -1050,8 +1050,9 @@ html.encuesta .musvol{left:auto;right:-6px;margin-left:0}
 .tiles{display:grid;grid-template-columns:repeat(4,auto);gap:0;border:1px solid var(--rule);border-radius:12px;background:var(--card);overflow:hidden}
 .tiles div{padding:12px 18px;border-left:1px solid var(--rule-soft);min-width:96px}.tiles div:first-child{border-left:0}
 .tiles b{display:block;font-size:24px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}.tiles span{font-size:12.5px;color:var(--quiet)}
-.hero2.nohero,.hero2.nofeed{grid-template-columns:minmax(0,1fr)}.hero2.nohero .cont,.hero2.nofeed .feed{display:none}
+.hero2.nohero .cont{display:none}
 .hero2{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:18px;margin:30px 0 0}
+.hero2.nohero,.hero2:not(:has(.feed)){grid-template-columns:minmax(0,1fr)}
 .cont{position:relative;display:grid;grid-template-columns:190px minmax(0,1fr);gap:26px;align-items:center;background:var(--bg);color:var(--c2);border-radius:14px;padding:30px 32px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.12)}
 .cont::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 120% at 15% 40%,rgba(255,255,255,.12),transparent 60%);pointer-events:none}
 .cont .cart{width:180px;height:180px;transform:rotate(-6deg);transition:transform .6s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 14px 18px rgba(0,0,0,.28))}
@@ -1924,7 +1925,7 @@ const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 let cfg = load(BASE, { mode: 'legacy', depth: 0, base: '', root: '' }), items = load(IDX, []), estados = load(EST, {}), fijados = load(FIJ, {}), filtro = 'Todos', dirHandle = null;
 const STATES = [['', 'Sin estado'], ['porleer', 'Por leer'], ['leyendo', 'Leyendo'], ['leido', 'Leído']];
 const AJK = 'autodidacta-ajustes-v1';
-const AJ_DEF = { nombre: '', saludo: true, secciones: { hero: true, feed: true, series: true }, orden: 'mod', recientes: 30, autoEstado: true, umbral: 98, animaciones: 'completas', intervalo: 15, musica: { fuente: 'lofi', vol: 45, auto: true }, lecturas: 'Folios' };
+const AJ_DEF = { nombre: '', saludo: true, secciones: { hero: true, series: true }, orden: 'mod', recientes: 30, autoEstado: true, umbral: 98, animaciones: 'completas', intervalo: 15, musica: { fuente: 'lofi', vol: 45, auto: true }, lecturas: 'Folios' };
 let AJ = (() => { const d = JSON.parse(JSON.stringify(AJ_DEF)), s = load(AJK, {}); return Object.assign(d, s, { secciones: Object.assign(d.secciones, s.secciones || {}), musica: Object.assign(d.musica, s.musica || {}) }); })();
 const RECENT_DAYS = 30;
 function effState(it) {
@@ -2150,21 +2151,19 @@ function render() {
   const leidos = dossiers.filter(x => effState(x).s === 'leido').length;
   const UD = userDs(dossiers), tEnf = allSessions().reduce((a, s) => a + (s.dur || 0), 0);
   $('stats').innerHTML = UD.length ? `<div><b>${fmtNum(UD.length)}</b><span>${UD.length === 1 ? 'dossier' : 'dossiers'}</span></div><div><b>${UD.filter(x => effState(x).s === 'leido').length}</b><span>leídos</span></div><div><b>${tEnf ? fmtDur(tEnf) : '0 min'}</b><span>de enfoque</span></div>` : '';
-  // seguir leyendo + últimas anotaciones
+  // seguir leyendo
   let pick = dossiers.filter(x => effState(x).s === 'leyendo').sort((a, b) => Math.max((b.n && b.n.bmTs) || 0, (b.n && b.n.last) || 0) - Math.max((a.n && a.n.bmTs) || 0, (a.n && a.n.last) || 0))[0], kicker = 'Seguir leyendo';
   if (!pick) { pick = dossiers.filter(x => x.n && x.n.last).sort((a, b) => b.n.last - a.n.last)[0]; kicker = 'Lo último que anotaste'; }
   if (!pick) { pick = dossiers.slice().sort((a, b) => b.mod - a.mod)[0]; kicker = 'Para empezar'; }
-  const allEv = [].concat(...dossiers.map(eventsOf)).sort((a, b) => b.t - a.t), bmEv = allEv.find(e => e.k === 'Pasador'), ev = allEv.filter(e => e.k !== 'Pasador').slice(0, bmEv ? 3 : 4);
-  $('hero').classList.toggle('nohero', !AJ.secciones.hero); $('hero').classList.toggle('nofeed', !AJ.secciones.feed);
+  $('hero').classList.toggle('nohero', !AJ.secciones.hero);
   const GH = guiaHero(dossiers), verC = !caminoListo(dossiers) || verGuia();
   if (GH) { $('hero').classList.remove('nohero', 'nofeed'); $('hero').innerHTML = GH + caminoHtml(dossiers); }
-  else if (pick && (AJ.secciones.hero || AJ.secciones.feed)) {
+  else if (pick && AJ.secciones.hero) {
     const d = serOfItem(pick), pct = effState(pick).s === 'leido' ? 100 : (pick.n && pick.n.pct) || 0, hr = href(pick.path);
     $('hero').innerHTML = `<article class="cont" style="--bg:${d.bg};--c1:${d.c1};--c2:${d.c2}"><div class="cart">${art(d.art, d, 'hero')}</div>
       <div><p class="k">${kicker} · ${esc(d.name)}</p><h2>${esc(pick.title)}</h2>${ganchoOf(pick) ? `<p class="r gancho">${esc(ganchoOf(pick))}</p>` : ''}
       ${(() => { const st0 = load(pick.key, null), cp = st0 && st0.bookmark ? chapterProg(pick, st0.bookmark) : null; return cp ? `<p class="chap"><span>Vas en</span> ${esc(cp.name)}</p><div class="cbar"><div class="pbar2"><i style="width:${cp.pct}%"></i></div><small>${cp.pct} % del capítulo</small></div>` : ''; })()}<div class="pr"><span>${pick.n && pick.n.pct != null ? pct + ' % del dossier' : 'Sin pasador todavía'}</span><span>${pick.n && pick.n.bmTs ? 'pasador: ' + esc(relTime(pick.n.bmTs)) : ''}</span></div><div class="pbar2"><i style="width:${pct}%"></i></div>
-      <a class="go open" href="${esc(hr || '#')}" data-ok="${hr ? 1 : 0}">${pct ? 'Continuar' : 'Abrir'} <span aria-hidden="true">→</span></a></div></article>
-      <aside class="feed">${bmEv ? (() => { const d2 = serOfItem(bmEv.it), h3 = href(bmEv.it.path); return `<a class="fpas open" href="${esc(h3 || '#')}" data-ok="${h3 ? 1 : 0}" style="--bg:${d2.bg};--c1:${d2.c1};--c2:${d2.c2}"><div class="fpa">${art(d2.art, d2, 'fp')}</div><div class="fpt"><div class="fm"><b>Pasador</b><span>${esc(relTime(bmEv.t))}</span></div><div class="fch">${esc(bmEv.ch || 'Sin capítulo')}</div><div class="fdo">${esc(bmEv.it.title)}</div><div class="pbar2"><i style="width:${bmEv.cpct != null ? bmEv.cpct : bmEv.pct || 0}%"></i></div><div class="fpc">${bmEv.cpct != null ? bmEv.cpct + ' % del capítulo · ' : ''}${bmEv.pct || 0} % del dossier</div></div></a>`; })() : ''}<h3>Últimas anotaciones</h3>${ev.length ? ev.map(e => { const h2 = href(e.it.path); return `<a class="open" href="${esc(h2 || '#')}" data-ok="${h2 ? 1 : 0}"><div class="fm"><b>${esc(e.k)}</b><span>${esc(relTime(e.t))}</span></div><div class="ft">${esc(e.it.title)}</div><div class="fx">${e.c ? `<i style="background:${HLC[e.c] || '#999'}"></i>` : ''}${esc(e.x)}</div></a>`; }).join('') : '<p class="none">Cuando resaltes o comentes, lo último aparecerá aquí.</p>'}</aside>`;
+      <a class="go open" href="${esc(hr || '#')}" data-ok="${hr ? 1 : 0}">${pct ? 'Continuar' : 'Abrir'} <span aria-hidden="true">→</span></a></div></article>`;
   } else $('hero').innerHTML = '';
   if (!GH && verC) { const f = $('hero').querySelector('.feed'); if (f) f.outerHTML = caminoHtml(dossiers); else if ($('hero').innerHTML) $('hero').insertAdjacentHTML('beforeend', caminoHtml(dossiers)); }
   // tira de series
@@ -2833,7 +2832,6 @@ function renderCfgDialog() {
     ${sw('saludo', 'Mostrar el saludo con la fecha')}
     <label class="cf-row"><span><b>Nombre de tus lecturas propias</b><small>Cómo se llaman los documentos que no son dossiers, en la pestaña Lecturas. Por defecto, «Folios».</small></span><input type="text" class="cf-txt" data-k="lecturas" value="${esc(c.lecturas || 'Folios')}" maxlength="30"></label>
     ${sw('secciones.hero', 'Panel «Seguir leyendo»')}
-    ${sw('secciones.feed', 'Pasador y últimas anotaciones')}
     ${sw('secciones.series', 'Tira «Tus series»')}
     ${sel('orden', 'Orden de la lista', [['mod', 'Modificados recientemente'], ['note', 'Anotados recientemente'], ['title', 'Título (A–Z)'], ['len', 'Más largos primero']], 'Cómo se ordenan tus dossiers cada vez que abres la biblioteca.')}
     ${sel('recientes', 'Qué cuenta como «Recientes»', [[7, 'Últimos 7 días'], [14, 'Últimos 14 días'], [30, 'Últimos 30 días'], [60, 'Últimos 60 días']])}

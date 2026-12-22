@@ -158,9 +158,9 @@ rep("$('rescan').hidden = !items.length; $('pick').textContent = items.length ? 
 rep("""  $('stats').innerHTML = items.length ? `<div><b>${fmtNum(dossiers.length)}</b><span>dossiers</span></div><div><b>${fmtNum(totalW)}</b><span>palabras</span></div><div><b>${fmtNum(totalN)}</b><span>resaltados</span></div><div><b>${leidos}</b><span>leídos</span></div>` : '';""",
 """  const UD = userDs(dossiers), tEnf = allSessions().reduce((a, s) => a + (s.dur || 0), 0);
   $('stats').innerHTML = UD.length ? `<div><b>${fmtNum(UD.length)}</b><span>${UD.length === 1 ? 'dossier' : 'dossiers'}</span></div><div><b>${UD.filter(x => effState(x).s === 'leido').length}</b><span>leídos</span></div><div><b>${tEnf ? fmtDur(tEnf) : '0 min'}</b><span>de enfoque</span></div>` : '';""")
-rep("""  if (pick && (AJ.secciones.hero || AJ.secciones.feed)) {""", """  const GH = guiaHero(dossiers), verC = !caminoListo(dossiers) || verGuia();
+rep("""  if (pick && AJ.secciones.hero) {""", """  const GH = guiaHero(dossiers), verC = !caminoListo(dossiers) || verGuia();
   if (GH) { $('hero').classList.remove('nohero', 'nofeed'); $('hero').innerHTML = GH + caminoHtml(dossiers); }
-  else if (pick && (AJ.secciones.hero || AJ.secciones.feed)) {""")
+  else if (pick && AJ.secciones.hero) {""")
 rep("""  } else $('hero').innerHTML = '';
   // tira de series""", """  } else $('hero').innerHTML = '';
   if (!GH && verC) { const f = $('hero').querySelector('.feed'); if (f) f.outerHTML = caminoHtml(dossiers); else if ($('hero').innerHTML) $('hero').insertAdjacentHTML('beforeend', caminoHtml(dossiers)); }
