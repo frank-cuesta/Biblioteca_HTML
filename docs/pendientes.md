@@ -24,3 +24,8 @@ Lista viva. Casi todo está «en debate» hasta que Frank vea el boceto.
 - **Pasar los resaltados de los dossiers anteriores a los cuadernos**, cuando termine la fase de pruebas (2026-12-19).
 - **Cuaderno libro:** que el texto vuelva a subir a la página anterior cuando borras (hoy solo baja); animación de giro cuando el texto pasa solo a otro pliego; versión de una sola página para pantallas angostas (2026-12-21).
 - **Etiqueta sugerida en el dossier:** al comentar desde el cuaderno, marcar en tenue la etiqueta que el bloc deduce, para que se vea antes de elegir (idea, 2026-12-19).
+
+## Papelera de reciclaje (ideas guardadas, no descartadas)
+
+- **Frases en el inicio** (22 dic 2026): una franja con frases que motiven a leer, no con los resaltados de la persona. Riesgo que ve Frank: más elementos y una interfaz menos sencilla.
+- **«¿Cuánto tiempo tienes?»** (22 dic 2026): 10, 25 o 50 min dentro de «Seguir leyendo», con el pomodoro andando y hasta dónde se alcanza a leer. Muy útil, pero así como está causaría **pomodoros accidentales**. Para retomarla, elegir el tiempo no debería arrancar el reloj por sí solo.

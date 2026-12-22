@@ -360,4 +360,4 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - Ni Frank ni sus amigos lo usaban: repetía «Seguir leyendo» y contaba lo ya hecho sin dar nada que hacer. **«Seguir leyendo» ocupa todo el ancho por defecto**, hasta que una función nueva pida ese espacio.
 - «Tu camino» (los cinco primeros pasos) sigue saliendo a la derecha para quien empieza y desaparece al completarlo.
 - **Rechazada:** «Para recordar» (pregunta con «La sabía» / «Otra vez»); a Frank no le gusta que la persona se califique sola.
-- **En debate:** cuatro ideas en bocetos (¿Cuánto tiempo tienes?, Una frase tuya, Te preguntaste, El llavero que viene).
+- **Se queda la C sola.** De las cuatro ideas en boceto: «Te preguntaste» y «El llavero que viene», descartadas. «Una frase tuya» y «¿Cuánto tiempo tienes?» quedan guardadas (ver «Papelera de reciclaje» en `pendientes.md`).
