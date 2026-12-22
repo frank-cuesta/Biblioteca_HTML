@@ -285,3 +285,9 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **Se quitaron «Lectura» y «Hoja»**, dentro del cuaderno y en la entrada a Notas, para simplificar. Todos los cuadernos usan la hoja Cornell. Lo escrito en otra hoja se conserva y se acomoda solo; lo que no cabe pasa a la página siguiente. Los estilos de lectura siguen en los dossiers.
 - **Se quitó el botón «+»**: pasar la hoja al final ya crea páginas nuevas.
 - **El volumen es vertical** en el riel del cuaderno, para no tapar la página.
+
+## 2026-12-22 — Arrastrar recortes al cuaderno
+
+- **Del dossier → página:** los recortes se arrastran a la página. «Llevar a la página» ya no usa el último lugar del cursor: aparta el panel y pide tocar el lugar; una línea roja muestra dónde va a quedar (entre párrafos o en un renglón libre). Se puede pasar de página mientras se elige, y Esc cancela. Al soltar, el panel vuelve.
+- **Esquinas:** la zona que siente el mouse ya no crece con el dibujo; por eso se trababa la animación en el borde.
+- **En propuesta (sin aprobar):** rediseño de «Mis notas» del dossier, con la página del cuaderno arriba y lo marcado abajo (`docs/bocetos-bloc/mis-notas/`).
