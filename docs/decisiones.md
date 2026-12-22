@@ -307,3 +307,9 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 
 - **«Volver al dossier»** en la esquina superior derecha del cuaderno. Lleva al dossier desde donde se abrió, en el mismo punto de la lectura y con el panel abierto (`sessionStorage['autodidacta-dossier-de']`). Si se entró desde Notas, dice «Ir al dossier»; si el cuaderno reúne varios, muestra la lista. En «Mis ideas» no aparece.
 - **La hoja de rayas es la predeterminada** para todos (cuaderno y panel). Quien ya eligió otra, la conserva.
+
+## 2026-12-22 — Citas con la referencia a la vista
+
+- Bocetos A (superíndice), B (la misma cita) y C (al margen) en `docs/bocetos-citas/`. **Frank eligió la B**: aunque el superíndice se ve más simple, la cita es más fácil de tocar en el celular y al copiar y pegar no deja números sueltos.
+- Al tocar la cita sale una tarjeta con la referencia completa; en el celular aparece abajo. «Ver en la bibliografía» lleva a la referencia y «Volver a donde leía» regresa al mismo renglón. Cada referencia tiene ↩ hacia los lugares donde se citó.
+- Se reconocen solas, también en los dossiers ya creados. Una cita sin referencia se queda como texto normal. Al copiar, el subrayado no viaja.
