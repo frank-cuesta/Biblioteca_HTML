@@ -20,11 +20,12 @@ rep(".musvol .mv-n{flex:none;width:2.2ch;text-align:right;font-size:11px;font-va
 
 # --- plantilla del dossier (con claves propias para no mezclarse con la biblioteca personal) ---
 t = open(S + '/auto/plantilla_base.html').read()
-A = 'load(); fillAnswers(); renderList(); renderPen(); bmRender();'
+A = 'load(); fillAnswers(); renderList(); renderPen(); bmRender(); nbCargar();'
 assert t.count(A) == 1
 t = t.replace(A, A + '\n' + open(S + '/auto/cierre.js').read() + '\n// ===== Colección de llaveros (la biblioteca la deja disponible al abrir el dossier) =====\ntry { if (window.Coleccion) window.Coleccion.enDossier({ key: KEY }); } catch (e) {}\n', 1)
 t = t.replace('</head>', open(S + '/auto/cierre.css').read() + '</head>', 1)
 t = t.replace('</head>', open(S + '/auto/estilo.css').read() + '</head>', 1)
+assert t.count('/*__PANEL__*/') == 1; t = t.replace('/*__PANEL__*/', open(S + '/auto/panel.js').read()); t = t.replace('</head>', open(S + '/auto/panel.css').read() + '</head>', 1)
 t = t.replace('</head>', open(S + '/auto/descanso.css').read() + '</head>', 1)
 t = t.replace('/*__DESCANSO__*/', open(S + '/auto/descanso.js').read() + '\n' + open(S + '/auto/cartas.js').read(), 1)
 t = t.replace('</head>', open(S + '/auto/cartas.css').read() + '</head>', 1)

@@ -39,3 +39,4 @@ Necesita Python 3, sin librerías extra. El resultado es idéntico byte a byte a
 2. Si cambió la plantilla de los dossiers, subir `TPLV` en `auto/auto.js`.
 3. `python3 src/build.py`
 4. Probar `index.html` en el navegador y subir.
+- `auto/panel.js` y `auto/panel.css`: el panel «Mis notas» del dossier (tu cuaderno al lado de la lectura).

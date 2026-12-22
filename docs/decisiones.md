@@ -291,3 +291,12 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **Del dossier → página:** los recortes se arrastran a la página. «Llevar a la página» ya no usa el último lugar del cursor: aparta el panel y pide tocar el lugar; una línea roja muestra dónde va a quedar (entre párrafos o en un renglón libre). Se puede pasar de página mientras se elige, y Esc cancela. Al soltar, el panel vuelve.
 - **Esquinas:** la zona que siente el mouse ya no crece con el dibujo; por eso se trababa la animación en el borde.
 - **En propuesta (sin aprobar):** rediseño de «Mis notas» del dossier, con la página del cuaderno arriba y lo marcado abajo (`docs/bocetos-bloc/mis-notas/`).
+
+## 2026-12-22 — «Mis notas» del dossier es tu cuaderno
+
+- Aprobadas las propuestas 1 y 2 (`docs/bocetos-bloc/mis-notas/`). Arriba va la misma página del cuaderno (título, texto, dictado, foto y flechas); abajo, solo lo marcado en la parte que se está leyendo. Los resaltados se arrastran a la página.
+- **La página se agranda** arrastrando su borde de abajo; un toque en el borde la abre completa. El tamaño se recuerda.
+- **Sin «Repasar» ni «Encuadernar» en el dossier** (Frank: para simplificar); viven en el cuaderno. También salió «Copiar para Claude».
+- **Notas generales:** pasan solas, una vez, a una página del cuaderno con ese título. El texto original se conserva en los datos del dossier.
+- **Respaldo:** como las notas ahora viven en el cuaderno, el .zip incluye las páginas y las fotos, y al importarlo vuelven.
+- **Quitar un recorte** de la página: ✕ al pasar el mouse, con «Deshacer», en el cuaderno y en el panel. El resaltado del dossier no se borra.

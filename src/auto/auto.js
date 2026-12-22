@@ -146,7 +146,7 @@ function romanoN(r) { const V = { I: 1, V: 5, X: 10, L: 50, C: 100 }; r = r.toUp
 
 // Arma el HTML completo del dossier: el contenido de la IA + todas las herramientas de la plantilla.
 // Versión de la plantilla: al subirla, los dossiers guardados se «revisten» solos con las herramientas nuevas
-const TPLV = '33';
+const TPLV = '34';
 function revestir(html, mainNuevo) {
   const m = html.match(/<main class="page">\n?([\s\S]*?)\n?<\/main>/), k = html.match(/var KEY = '([^']+)'/); if (!m || !k) return null;
   const metas = html.match(/<meta name="(?:tipo|resumen|serie|gancho|generado|ejemplo)" content="[^"]*"[^>]*>/g) || [];
@@ -717,11 +717,26 @@ async function exportarRespaldo() {
   ds.forEach(it => { const st = load(it.key, null); if (st) notas[it.key] = st; });
   const estado = { app: RESP_ID, version: 1, fecha: new Date().toISOString(), rutas: ds.map(x => ({ path: x.path, key: x.key, title: x.title })), notas, colecciones: serCfg, estados, fijados, guia: guia(), perfil: perfil(), ajustes: AJ, pomodoro: load('autodidacta-pomodoro-v1', null), llaveros: load('autodidacta-llaveros-v1', null), descanso: load('autodidacta-descanso-v1', null) };
   files.push({ name: 'estado-biblioteca.json', data: JSON.stringify(estado) });
+  // tus cuadernos: páginas y fotos del bloc (IndexedDB autodidacta-notas)
+  const CB = await blocTodo().catch(() => ({ notas: [], fotos: [] }));
+  if (CB.notas.length) files.push({ name: 'cuadernos/paginas.json', data: JSON.stringify(CB.notas) });
+  for (const f of CB.fotos) files.push({ name: 'cuadernos/fotos/' + f.id + (f.blob.type === 'image/jpeg' ? '.jpg' : '.webp'), data: new Uint8Array(await f.blob.arrayBuffer()) });
   files.push({ name: 'notas/todas-las-notas.md', data: allMd() });
-  files.push({ name: 'LEEME.txt', data: 'Respaldo de tu Biblioteca del autodidacta (' + new Date().toLocaleString('es-CO') + ').\n\nPara restaurarlo: abre la biblioteca, menú → Importar, y elige este archivo .zip tal cual (sin descomprimir).\nSe recuperan tus dossiers, tus notas, resaltados y respuestas, tus pasadores, tus colecciones, tu progreso y tus ajustes.\n\nEn notas/todas-las-notas.md tienes además todas tus notas en texto, para leerlas o pasárselas a una IA.\n' });
+  files.push({ name: 'LEEME.txt', data: 'Respaldo de tu Biblioteca del autodidacta (' + new Date().toLocaleString('es-CO') + ').\n\nPara restaurarlo: abre la biblioteca, menú → Importar, y elige este archivo .zip tal cual (sin descomprimir).\nSe recuperan tus dossiers, tus cuadernos con sus fotos, tus notas, resaltados y respuestas, tus pasadores, tus colecciones, tu progreso y tus ajustes.\n\nEn notas/todas-las-notas.md tienes además todas tus notas en texto, para leerlas o pasárselas a una IA.\n' });
   dl('respaldo-biblioteca-' + stamp() + '.zip', makeZip(files));
   const r = load(RK, {}); r.last = Date.now(); store(RK, r); renderView();
   toast('Respaldo descargado. Guárdalo en un lugar seguro.');
+}
+function blocDB() { return new Promise((ok, no) => { const r = indexedDB.open('autodidacta-notas', 2); r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('notas')) d.createObjectStore('notas', { keyPath: 'id' }); if (!d.objectStoreNames.contains('fotos')) d.createObjectStore('fotos', { keyPath: 'id' }); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
+async function blocTodo() { const d = await blocDB(), T = n => new Promise((ok, no) => { const q = d.transaction(n).objectStore(n).getAll(); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); const r = { notas: await T('notas'), fotos: await T('fotos') }; d.close(); return r; }
+// Las páginas del respaldo entran si no están o si son más nuevas que las de este navegador
+async function blocRestaurar(E) {
+  const p = E.find(x => /(^|\/)cuadernos\/paginas\.json$/.test(x.name)); if (!p) return;
+  const L = JSON.parse(new TextDecoder().decode(p.data)), hay = {}; (await blocTodo()).notas.forEach(n => { hay[n.id] = n.editada || 0; });
+  const d = await blocDB(), t = d.transaction(['notas', 'fotos'], 'readwrite');
+  L.forEach(n => { if (n && n.id && !(hay[n.id] >= (n.editada || 0))) t.objectStore('notas').put(n); });
+  E.forEach(x => { const m = x.name.match(/cuadernos\/fotos\/([\w-]+)\.(webp|jpg)$/); if (m) t.objectStore('fotos').put({ id: m[1], blob: new Blob([x.data], { type: m[2] === 'jpg' ? 'image/jpeg' : 'image/webp' }), ts: Date.now() }); });
+  await new Promise((ok, no) => { t.oncomplete = ok; t.onerror = () => no(t.error); }); d.close();
 }
 let RESTAURAR = null;
 async function restaurarRespaldo(E) {
@@ -729,6 +744,7 @@ async function restaurarRespaldo(E) {
   let nD = 0, nN = 0;
   for (const x of E) { if (!/^dossiers\//.test(x.name) || x.name.endsWith('/')) continue; await vput(x.name, { blob: new Blob([x.data]), mod: Date.now() }); nD++; }
   Object.entries(est.notas || {}).forEach(([k, v]) => { const cur = load(k, null); if (!cur || (v.updated || '') > (cur.updated || '')) { store(k, v); nN++; } });
+  await blocRestaurar(E).catch(e => console.warn(e));
   if (est.colecciones) { const C = est.colecciones; serCfg.custom = (serCfg.custom || []).concat((C.custom || []).filter(c => !(serCfg.custom || []).some(o => o.id === c.id))); serCfg.assign = Object.assign({}, C.assign || {}, serCfg.assign || {}); store(SER, serCfg); }
   if (est.estados) { Object.assign(estados, est.estados, estados); store(EST, estados); }
   if (est.fijados) { Object.assign(fijados, est.fijados, fijados); store(FIJ, fijados); }

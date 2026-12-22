@@ -522,24 +522,20 @@ body.desde-cuaderno .hl-pop .cu-extra{display:flex}
 <div class="topright hl-ui nohl"><button id="musBtn" class="mus" aria-label="Música" aria-pressed="false" title="Reproducir música"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path id="musWave" d="M4 12L20 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="modeBtn" title="Cambiar entre modo claro y oscuro"><span id="modeIcon" style="display:inline-flex"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span id="modeLabel">Modo oscuro</span></button></div>
 <button class="pen hl-ui nohl" id="pen"><span class="dot sw amarillo" id="penDot" title="Cambiar color"></span><span id="penLabel">Resaltador</span></button>
 <button class="fab hl-ui nohl" id="fab">✎ Mis notas · <span id="fabCount">0</span></button>
-<aside class="drawer hl-ui nohl study" id="drawer" aria-label="Mis notas">
-<div class="dhead">
-<div class="row" style="margin-top:0"><h3 class="grow">Mis notas</h3><button class="btn" id="drawerClose">Cerrar</button></div>
-<div class="status" id="status">Aún no hay cambios</div>
-<div class="row"><button class="btn primary" id="copyMd">Copiar para Claude</button><button class="btn" id="dlMd">Descargar .md</button></div>
-<div class="row"><button class="btn" id="dlJson">Respaldo .json</button><button class="btn" id="impJson">Importar respaldo</button><button class="btn danger" id="clearAll">Borrar todo</button></div>
-<div class="row"><button class="btn" id="undoBtn" title="Ctrl+Z">Deshacer (Ctrl+Z)</button><button class="btn" id="redoBtn" title="Ctrl+Y o Ctrl+Shift+Z">Rehacer (Ctrl+Y)</button>
-<input type="file" id="impFile" accept=".json,application/json" hidden></div>
-</div>
-<div class="dbody">
-<div class="gen-h"><h4>Notas generales</h4><button type="button" class="gen-b" id="genDictar" title="Dictar: habla y se escribe" aria-label="Dictar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button type="button" class="gen-b" id="genBloc" title="Abrir en tu bloc de notas" aria-label="Abrir en tu bloc de notas"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8 8M10 5H5v14h14v-5"/></svg></button></div>
+<aside class="drawer nb hl-ui nohl" id="drawer" aria-label="Mis notas">
+<div class="nb-cab"><i class="nb-tapa" id="nbTapa"></i><div><b id="nbNom"></b><small id="nbLeido">Tu cuaderno</small></div><button type="button" class="nb-r" id="genBloc" title="Abrir el cuaderno completo" aria-label="Abrir el cuaderno completo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-8 8M10 5H5v14h14v-5"/></svg></button><button type="button" class="nb-r" id="drawerClose" title="Cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="nb-hoja" id="nbHoja"><input class="nb-tit" id="nbTit" placeholder="Título de la página" aria-label="Título de la página" autocomplete="off"><div class="nb-meta" id="nbMeta"></div>
+<div class="nb-tx" id="nbTx" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Tu página" data-ph="Escribe lo que piensas mientras lees…"></div>
 <div class="gen-dict" id="genDict" hidden></div>
-<textarea id="general" rows="5" placeholder="Ideas sueltas, dudas, conexiones con otras clases…"></textarea>
-<div class="status" id="generalMeta"></div>
-<h4>Resaltados y comentarios</h4>
+<div class="nb-pie"><button type="button" class="nb-r" id="nbAnt" title="Página anterior" aria-label="Página anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="nb-r" id="nbSig" title="Página siguiente" aria-label="Página siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><span id="nbNum"></span><button type="button" class="nb-r" id="genDictar" title="Dictar: habla y se escribe" aria-label="Dictar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button type="button" class="nb-r" id="nbCam" title="Adjuntar una foto" aria-label="Adjuntar una foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3V19H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg></button></div>
+<button type="button" class="nb-x" id="nbQx" title="Quitar de tu página" aria-label="Quitar de tu página"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<button type="button" class="nb-asa" id="nbAsa" title="Arrastra para agrandar tu página; un toque la abre completa" aria-label="Agrandar tu página"><i></i></button>
+<div class="nb-mh"><div><b id="nbQue"></b><small id="nbSec"></small></div><button type="button" id="nbTodo"></button></div>
+<div class="nb-fil" id="nbFil"></div>
 <div id="list"></div>
-<p class="hint">Tus notas se guardan solas en este navegador. El respaldo de toda tu biblioteca está en el menú de la biblioteca.</p>
-</div>
+<div class="nb-chip" id="nbChip"></div>
+<input type="file" id="nbFile" accept="image/*" hidden>
+<div hidden><textarea id="general"></textarea><div id="generalMeta"></div><div id="status"></div><button id="dlMd"></button><button id="dlJson"></button><button id="impJson"></button><button id="clearAll"></button><button id="undoBtn"></button><button id="redoBtn"></button><input type="file" id="impFile" accept=".json,application/json"></div>
 </aside>
 <script src="pomodoro-fondos.js"></script>
 <div class="toast hl-ui" id="toast"></div>
@@ -731,7 +727,7 @@ if (m && !window.getSelection().toString()) { var h = find(m.getAttribute('data-
 if (pop.classList.contains('show')) closePop();
 });
 document.addEventListener('keydown', function (e) {
-if (e.key === 'Escape') { closePop(); hideBar(); $('drawer').classList.remove('open'); return; }
+if (e.key === 'Escape') { var eraPop = pop.classList.contains('show') || bar.classList.contains('show'); closePop(); hideBar(); if (!eraPop) nbAbrir(false); return; }
 var tg = e.target, typing = tg && (tg.tagName === 'TEXTAREA' || tg.tagName === 'INPUT' || tg.isContentEditable);
 if ((e.ctrlKey || e.metaKey) && !e.altKey && !typing) {
 var k = (e.key || '').toLowerCase();
@@ -799,31 +795,6 @@ return /^Parte/.test(pre) ? pre + ' · ' + name : name;
 }
 function ordered() { return state.highlights.slice().sort(function (a, b) { return (a.segs[0].b - b.segs[0].b) || (a.segs[0].s - b.segs[0].s); }); }
 function renderCount() { $('fabCount').textContent = state.highlights.length; }
-function renderList() {
-var list = $('list'); list.innerHTML = '';
-var hs = ordered();
-if (!hs.length) { list.innerHTML = '<p class="empty">Selecciona cualquier texto del dossier para resaltarlo o comentarlo.</p>'; renderCount(); return; }
-hs.forEach(function (h) {
-var it = document.createElement('div'); it.className = 'item c-' + h.c;
-var sec = document.createElement('div'); sec.className = 'sec'; sec.textContent = sectionOf(blocks[h.segs[0].b]);
-var q = document.createElement('div'); q.className = 'quote'; q.textContent = '“' + h.t + '”';
-it.appendChild(sec); it.appendChild(q);
-if (h.n && h.n.trim()) { var n = document.createElement('div'); n.className = 'inote'; n.textContent = h.n; it.appendChild(n); }
-var mt = document.createElement('div'); mt.className = 'imeta'; mt.textContent = metaLine(h.ts, h.ed); it.appendChild(mt);
-it.addEventListener('click', function () {
-var m = marks(h.id)[0]; if (!m) return;
-if (window.innerWidth < 760) $('drawer').classList.remove('open');
-m.scrollIntoView({ behavior: 'smooth', block: 'center' });
-var all = marks(h.id); Array.prototype.forEach.call(all, function (x) { x.classList.add('flash'); });
-setTimeout(function () { Array.prototype.forEach.call(all, function (x) { x.classList.remove('flash'); }); }, 1400);
-});
-list.appendChild(it);
-});
-renderCount();
-}
-$('fab').addEventListener('click', function () { $('drawer').classList.toggle('open'); });
-$('drawerClose').addEventListener('click', function () { $('drawer').classList.remove('open'); });
-$('general').addEventListener('input', function () { var now = Date.now(); if (!state.generalMeta) state.generalMeta = { c: now }; state.generalMeta.e = now; state.general = this.value; state.generalHtml = null; renderGeneralMeta(); markDirty(); });
 function toMarkdown() {
 var L = [];
 L.push('# Mis notas — ' + DOC_TITLE);
@@ -853,11 +824,6 @@ return L.join('\n');
 function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, 2200); }
 function download(name, text, type) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 function stamp() { return new Date().toISOString().slice(0, 10); }
-$('copyMd').addEventListener('click', function () {
-var md = toMarkdown();
-var fallback = function () { var ta = document.createElement('textarea'); ta.value = md; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Copiado. Pégalo en el chat con Claude.'); } catch (e) { toast('No se pudo copiar: usa "Descargar .md".'); } ta.remove(); };
-if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(md).then(function () { toast('Copiado. Pégalo en el chat con Claude.'); }, fallback); else fallback();
-});
 $('dlMd').addEventListener('click', function () { download('notas-{{SLUG}}-' + stamp() + '.md', toMarkdown(), 'text/markdown'); });
 $('dlJson').addEventListener('click', function () { if (dirty) save(); download('respaldo-{{SLUG}}-' + stamp() + '.json', JSON.stringify(state, null, 2), 'application/json'); });
 $('impJson').addEventListener('click', function () { $('impFile').click(); });
@@ -872,7 +838,7 @@ if (!confirm('Esto reemplazará las notas actuales por las del respaldo. ¿Conti
 commit('importación');
 state.highlights.forEach(function (h) { unpaint(h.id); });
 state = d; state.highlights = state.highlights.filter(paint); state.answers = state.answers || {};
-$('general').value = state.general || ''; renderGeneralMeta(); fillAnswers(); save(); renderList(); toast('Respaldo importado.');
+$('general').value = state.general || ''; renderGeneralMeta(); fillAnswers(); save(); renderList(); nbCargar(); toast('Respaldo importado.');
 } catch (err) { toast('Ese archivo no es un respaldo válido de este dossier.'); }
 };
 rd.readAsText(f); this.value = '';
@@ -1346,10 +1312,11 @@ function ajustarPanel() {
   if (libre >= 300) { d.style.setProperty('--dw', Math.min(560, libre) + 'px'); d.classList.add('ajustado'); } else d.classList.remove('ajustado');
 }
 addEventListener('resize', ajustarPanel); ajustarPanel(); setTimeout(ajustarPanel, 600);
-// ===== Notas generales: dictar por voz y abrir en el bloc de notas =====
+/*__PANEL__*/
+// ===== Dictar por voz en tu página o en un comentario =====
 (function () {
   // Dictado en vivo con el motor de Earshot (voz/): el mismo modelo del bloc, guardado una sola vez en este navegador
-  var ta = $('general'), b = $('genDictar'), info = $('genDict'), activo = false, GEN = [ta, b, info], V = { asr: null, carga: null, ses: null, fijas: 0 }, VK = 'autodidacta-dictado-v1';
+  var ta = nbTx, b = $('genDictar'), info = $('genDict'), activo = false, GEN = [ta, b, info], V = { asr: null, carga: null, ses: null, fijas: 0 }, VK = 'autodidacta-dictado-v1';
   var HF = /github\.io$|^localhost$|^127\.|^$/.test(location.hostname) ? 'https://huggingface.co/' : location.origin + '/hf/';
   var DIR = HF + 'rjwittams/cohere-transcribe-2-nano-onnx-q4/resolve/main/', VOZ = new URL('voz/', location.href).href;
   function listo() { try { return !!JSON.parse(localStorage.getItem(VK) || '{}').listo; } catch (e) { return false; } }
@@ -1369,6 +1336,7 @@ addEventListener('resize', ajustarPanel); ajustarPanel(); setTimeout(ajustarPane
   function prog(g, t) { if (listo() || (!activo && !V.carga)) return; decir(t && g >= t ? 'Preparando el dictado…' : 'Descargando el dictado · ' + Math.round(g / 1e6) + (t ? ' de ' + Math.round(t / 1e6) : '') + ' MB'); }
   function insertar(t) {
     t = (t || '').replace(/\s+/g, ' ').trim(); if (!t) return;
+    if (ta === nbTx) { nbEscribir(t); return; }
     var a = ta.selectionStart, z = ta.selectionEnd, v = ta.value, antes = v.slice(0, a), ult = antes.replace(/\s+$/, '').slice(-1);
     if (!ult || /[.!?…\n]/.test(ult)) t = t.charAt(0).toUpperCase() + t.slice(1);
     var sep = antes && !/\s$/.test(antes) ? ' ' : '';
@@ -1385,7 +1353,7 @@ addEventListener('resize', ajustarPanel); ajustarPanel(); setTimeout(ajustarPane
     if (s2) { decir('Escribiendo lo último…'); s2.stop().then(function (r) { actualizar({ finals: r.finals, tentative: '' }); decir(''); }, function () { decir(''); }); } else decir('');
   }
   function empezar() {
-    activo = true; b.classList.add('on'); V.fijas = 0; ta.focus(); decir('Te escucho…');
+    activo = true; b.classList.add('on'); V.fijas = 0; if (ta === nbTx) nbEnfocar(); else ta.focus(); decir('Te escucho…');
     var ses = new V.L.LiveSession(V.asr, { language: 'es', onUpdate: actualizar }); V.ses = ses;
     Promise.resolve(ses.start()).catch(function (er) { V.ses = null; activo = false; b.classList.remove('on'); decir(''); toast(er && er.name === 'NotAllowedError' ? 'Necesito permiso para usar el micrófono.' : 'No pude usar el micrófono.'); });
     // si el modelo aún se carga, el micrófono ya escucha: lo dicho espera y se escribe apenas esté listo
@@ -1397,6 +1365,7 @@ addEventListener('resize', ajustarPanel); ajustarPanel(); setTimeout(ajustarPane
     activo = true; b.classList.add('on'); decir('Descargando el dictado…');
     motor(prog).then(function () { activo = false; b.classList.remove('on'); decir(''); empezar(); }, function (er) { activo = false; b.classList.remove('on'); decir(''); toast('No pude preparar el dictado.'); console.warn(er); });
   });
+  window.__dictPanel = function () { if (activo && b === GEN[1]) parar(); };
   window.__dictPop = function () { if (activo && b === $('popMic')) parar(); };
   function usar(t) { if (activo) return; ta = t[0]; b = t[1]; info = t[2]; }
   $('popMic').addEventListener('click', function () { if (activo) { var era = b; parar(); if (era === this) return; } usar([$('popNote'), this, $('popDict')]); clic(); });
@@ -1410,12 +1379,6 @@ addEventListener('resize', ajustarPanel); ajustarPanel(); setTimeout(ajustarPane
     decir('Para dictar, la app descarga <b>una sola vez</b> un modelo de voz de unos 313 MB que trabaja en tu equipo (tu voz no sale de él). <span class="gen-dl"><button type="button" data-dict="si">Descargar</button><button type="button" data-dict="no">Ahora no</button></span>');
   }
   window.addEventListener('pagehide', parar);
-  $('genBloc').addEventListener('click', function () {
-    if (typeof save === 'function') save();
-    try { sessionStorage.setItem('autodidacta-abrir-nota', 'd:' + KEY); } catch (e) {}
-    try { if (window.parent !== window && window.parent.__autodidactaMarco) { window.parent.location.hash = '#/notas'; return; } } catch (e) {}
-    location.href = 'notas.html';
-  });
 })();
 /*__DESCANSO__*/
 
@@ -1624,7 +1587,7 @@ addEventListener('beforeunload', function () { if (SS) SS.cancel(); });
 document.addEventListener('visibilitychange', function () { if (document.hidden && AQ.on && SS && /iP(hone|ad)/.test(navigator.userAgent)) auPause(); });
 if (SS) { loadVoces(); if (SS.addEventListener) SS.addEventListener('voiceschanged', loadVoces); else SS.onvoiceschanged = loadVoces; }
 
-load(); fillAnswers(); renderList(); renderPen(); bmRender();
+load(); fillAnswers(); renderList(); renderPen(); bmRender(); nbCargar();
 if (state.highlights.some(function (h) { return h.sec === undefined; })) markDirty(); // el cuaderno del bloc necesita la sección de cada resaltado
 })();
 </script>
