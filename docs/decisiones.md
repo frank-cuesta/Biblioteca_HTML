@@ -300,3 +300,5 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **Notas generales:** pasan solas, una vez, a una página del cuaderno con ese título. El texto original se conserva en los datos del dossier.
 - **Respaldo:** como las notas ahora viven en el cuaderno, el .zip incluye las páginas y las fotos, y al importarlo vuelven.
 - **Quitar un recorte** de la página: ✕ al pasar el mouse, con «Deshacer», en el cuaderno y en el panel. El resaltado del dossier no se borra.
+
+- **Vuelve el tipo de hoja** (corrige la entrada «Menos botones en Notas»): rayas, cuadros, Cornell y libre. Frank aclaró que eso no debía borrarse; lo que sobra en Notas es el estilo de lectura. Está en el cuaderno («Hoja») y en la página del panel del dossier, con un solo ajuste para los dos. En Cornell, el panel también muestra la columna de preguntas y palabras clave.
