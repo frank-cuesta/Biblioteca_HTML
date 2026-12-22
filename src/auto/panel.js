@@ -1,4 +1,5 @@
 // ===== «Mis notas»: tu cuaderno al lado de la lectura. La página es la misma del bloc (IndexedDB autodidacta-notas) =====
+/*__ESCRITURA__*/
 var nb = $('drawer'), nbHoja = $('nbHoja'), nbTx = $('nbTx'), nbTit = $('nbTit'), nbCue = $('nbCue'), NBK = 'autodidacta-panel-notas-v1', NBGEN = 'autodidacta-generales-en-cuaderno';
 var CUAD = null, PG = [], PI = 0, nbSuc = false, nbTim = 0, nbUlt = null, nbDbP = null, NBCOL = { amarillo: '#f2cd3c', verde: '#82c364', azul: '#649be1', rosa: '#e16e87', naranja: '#f0871e', morado: '#8c5ad2' };
 var NBV = { modo: 'aqui', f: 'todo', ab: {}, sec: '' };
@@ -19,7 +20,7 @@ function nbCuaderno() {
   return ser ? { id: 's:' + sid, titulo: ser.name, c1: ser.bg || '#563a4c' } : { id: 'd:' + KEY, titulo: (h ? h.textContent.replace(/\s+/g, ' ').trim() : '') || document.title, c1: '#563a4c' };
 }
 var nbTmp = document.createElement('div');
-function nbTexto(h) { nbTmp.innerHTML = (h || '').replace(/<img[^>]*>/g, ''); nbTmp.querySelectorAll('figure').forEach(function (f) { f.remove(); }); nbTmp.querySelectorAll('div,p,h2,h3,li').forEach(function (b) { b.insertAdjacentText('afterend', '\n'); }); nbTmp.querySelectorAll('br').forEach(function (b) { b.replaceWith('\n'); }); return nbTmp.textContent.replace(/\n{3,}/g, '\n\n').replace(/\n+$/, ''); }
+function nbTexto(h) { nbTmp.innerHTML = (h || '').replace(/<img[^>]*>/g, ''); nbTmp.querySelectorAll('figure').forEach(function (f) { f.remove(); }); marcarListas(nbTmp); nbTmp.querySelectorAll('div,p,h2,h3,li,blockquote').forEach(function (b) { b.insertAdjacentText('afterend', '\n'); }); nbTmp.querySelectorAll('br').forEach(function (b) { b.replaceWith('\n'); }); return nbTmp.textContent.replace(/\n{3,}/g, '\n\n').replace(/\n+$/, ''); }
 function nbDeTexto(t) { return nbEsc(t || '').split('\n').map(function (l) { return '<div>' + (l || '<br>') + '</div>'; }).join(''); }
 function nbAlgo(p) { return !!(p && ((p.titulo || '').trim() || nbTexto(p.html || '').trim() || nbTexto(p.cue || '').trim() || /data-foto|class="rec/.test(p.html || ''))); }
 function nbNueva() { var now = Date.now(); return { id: 'n' + now.toString(36) + Math.random().toString(36).slice(2, 6), titulo: '', texto: '', html: '', cue: '', creada: now, editada: now, orden: PG.reduce(function (m, p) { return Math.max(m, p.orden == null ? -1 : p.orden); }, -1) + 1, cuaderno: CUAD.id, cuadernoInfo: { titulo: CUAD.titulo, c1: CUAD.c1 } }; }
@@ -60,7 +61,7 @@ function nbMeta() {
   $('nbLeido').textContent = 'Tu cuaderno' + (state.bookmark ? ' · ' + state.bookmark.pct + ' % leído' : '');
 }
 function nbPintar(dir) {
-  var p = PG[PI]; nbUlt = null; nbQuitarOcultar(); nbTit.value = p.titulo || ''; nbCue.innerHTML = p.cue || ''; nbCue.scrollTop = 0; nbTx.innerHTML = p.html || ''; nbTx.scrollTop = 0; nbFotos(); nbMeta();
+  var p = PG[PI]; nbUlt = null; nbQuitarOcultar(); nbHoja.className = 'nb-hoja lt-' + letraDe(p); nbTit.className = 'nb-tit' + (letraOk(p.letraT) ? ' lt-' + p.letraT : ''); nbTit.value = p.titulo || ''; nbCue.innerHTML = p.cue || ''; nbCue.scrollTop = 0; nbTx.innerHTML = p.html || ''; nbTx.scrollTop = 0; nbFotos(); nbMeta();
   nbTx.querySelectorAll('.pregm[data-q]').forEach(function (m) { m.title = m.dataset.q; });
   if (dir) [nbTx, nbTit].forEach(function (x) { x.style.setProperty('--nbx', dir * 14 + 'px'); x.classList.remove('pasa'); void x.offsetWidth; x.classList.add('pasa'); });
 }
@@ -79,7 +80,8 @@ function nbHjVer(si) { $('nbHjs').classList.toggle('ver', si); $('nbHj').setAttr
 $('nbHj').addEventListener('click', function (e) { e.stopPropagation(); nbHjVer(!$('nbHjs').classList.contains('ver')); });
 $('nbHjs').addEventListener('click', function (e) { e.stopPropagation(); var b = e.target.closest('[data-hoja]'); if (b) { nbHoja_(b.dataset.hoja, true); setTimeout(function () { nbHjVer(false); }, 160); } });
 document.addEventListener('click', function () { nbHjVer(false); });
-nbTx.addEventListener('input', function () { if (nbTx.innerHTML === '<br>') nbTx.innerHTML = ''; nbSucia(); nbMeta(); nbQuitarOcultar(); });
+nbTx.addEventListener('mousedown', function (e) { if (tocarCasilla(e, nbTx)) { e.preventDefault(); nbSucia(); } });
+nbTx.addEventListener('input', function (e) { alEscribir(e, nbTx); if (nbTx.innerHTML === '<br>') nbTx.innerHTML = ''; nbSucia(); nbMeta(); nbQuitarOcultar(); });
 document.addEventListener('selectionchange', function () { var s = getSelection(); if (s.rangeCount && nbTx.contains(s.getRangeAt(0).startContainer)) nbUlt = s.getRangeAt(0).cloneRange(); });
 // Devuelve el cursor a la página: donde estaba o, si no, al final
 function nbEnfocar() {

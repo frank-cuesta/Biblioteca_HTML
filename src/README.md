@@ -41,3 +41,6 @@ Necesita Python 3, sin librerías extra. El resultado es idéntico byte a byte a
 4. Probar `index.html` en el navegador y subir.
 - `auto/panel.js` y `auto/panel.css`: el panel «Mis notas» del dossier (tu cuaderno al lado de la lectura).
 - `auto/citas.js` y `auto/citas.css`: citas que muestran su referencia, y el viaje de ida y vuelta a la bibliografía.
+
+- `letras/`: fuentes del cuaderno (woff2 libres, con `LICENCIAS.txt`) y `letras.css`; `build.py` las copia a `letras/`.
+- `notas/escritura.js`: listas, casillas, títulos y letras; lo comparten el cuaderno y «Mis notas» del dossier.

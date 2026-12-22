@@ -1,0 +1,32 @@
+/* Letras del cuaderno (licencias en LICENCIAS.txt). .lt-x pone la letra y su factor de tamaño; cada texto usa --lt y --lf */
+@font-face{font-family:'Caveat';font-weight:400;font-display:swap;src:url(caveat-400.woff2) format('woff2')}
+@font-face{font-family:'Caveat';font-weight:700;font-display:swap;src:url(caveat-700.woff2) format('woff2')}
+@font-face{font-family:'Patrick Hand';font-weight:400;font-display:swap;src:url(patrick-hand-400.woff2) format('woff2')}
+@font-face{font-family:'Kalam';font-weight:400;font-display:swap;src:url(kalam-400.woff2) format('woff2')}
+@font-face{font-family:'Kalam';font-weight:700;font-display:swap;src:url(kalam-700.woff2) format('woff2')}
+@font-face{font-family:'Architects Daughter';font-weight:400;font-display:swap;src:url(architects-daughter-400.woff2) format('woff2')}
+@font-face{font-family:'Shadows Into Light';font-weight:400;font-display:swap;src:url(shadows-into-light-400.woff2) format('woff2')}
+@font-face{font-family:'La Belle Aurore';font-weight:400;font-display:swap;src:url(la-belle-aurore-400.woff2) format('woff2')}
+@font-face{font-family:'Special Elite';font-weight:400;font-display:swap;src:url(special-elite-400.woff2) format('woff2')}
+.lt-imprenta{--lt:Lora,Georgia,serif;--lf:1}
+.lt-cuaderno{--lt:'Caveat',Lora,serif;--lf:1.36}
+.lt-clara{--lt:'Patrick Hand',Lora,serif;--lf:1.17}
+.lt-marcador{--lt:'Kalam',Lora,serif;--lf:1.06}
+.lt-plano{--lt:'Architects Daughter',Lora,serif;--lf:1.03}
+.lt-diario{--lt:'Shadows Into Light',Lora,serif;--lf:1.22}
+.lt-carta{--lt:'La Belle Aurore',Lora,serif;--lf:1.36}
+.lt-maquina{--lt:'Special Elite',Lora,serif;--lf:0.98}
+/* una frase con su propia letra: no mueve el renglón */
+span.lt{font-family:var(--lt);font-size:calc(var(--lb,17px)*var(--lf));line-height:0}
+/* texto con forma, igual en el cuaderno y en el panel del dossier */
+.escr h2,.escr h3,.escr blockquote{margin:0;text-wrap:wrap}
+.escr h2{--lb:var(--l2,23px);font-size:calc(var(--lb)*var(--lf,1));font-weight:700}
+.escr h3{--lb:var(--l3,19px);font-size:calc(var(--lb)*var(--lf,1));font-weight:600;font-style:normal}
+.escr blockquote{--lb:var(--l3,19px);font-size:calc(var(--lb)*var(--lf,1));font-style:italic;padding:0 0 0 14px;border:0;box-shadow:inset 4px 0 0 #d9b25c;background:none;color:inherit}
+.escr ul,.escr ol{margin:0;padding-left:26px}
+.escr ol{padding-left:34px}
+.escr ul.chk{list-style:none;padding-left:29px}
+.escr ul.chk>li{position:relative}
+.escr ul.chk>li::before{content:"";position:absolute;left:-28px;top:calc(.5lh - 9px);width:18px;height:18px;box-sizing:border-box;border:1.8px solid #8a3b2e;border-radius:5px;cursor:pointer}
+.escr ul.chk>li.si{color:#8b8376;text-decoration:line-through}
+.escr ul.chk>li.si::before{background:#8a3b2e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat}

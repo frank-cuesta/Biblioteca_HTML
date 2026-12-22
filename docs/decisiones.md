@@ -331,4 +331,12 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 
 - **Ajustes de las portadas (22 dic):** altura fija, con dos renglones de datos como máximo, para que ninguna crezca ni empuje a las vecinas (eso trababa la animación). La zona que siente el mouse no se mueve; se mueve la portada por dentro. **El estado ya no se cambia a mano** en la tarjeta ni en la colección: sale del avance. «Por leer» puesto a mano deja de valer cuando ya hay lectura.
 - **Cuaderno, abajo solo «Dictar» y «Foto»:** Frank pasa las hojas con el mouse desde las esquinas y no usaba las flechas. Siguen ← → del teclado.
-- **En debate:** la barra lateral de formato y las letras del cuaderno.
+
+## 2026-12-22 — Letras a mano y tres botones al lado del cuaderno
+
+- **Tres botones a la izquierda: Letra, Título y Lista** (reemplazan la barra de siete). Cada uno abre sus opciones. Título: título, subtítulo, texto normal y frase destacada. Lista: puntos, números y casillas; también salen al escribir «- », «1. » o «[ ] » al empezar un renglón. Enter después de un título o de una frase destacada vuelve a texto normal.
+- **Negrita, cursiva y subrayado** aparecen junto a los colores al seleccionar, que es cuando se usan. «Quitar formato» se fue.
+- **Ocho letras** (aprobadas por Frank): Imprenta (Lora), Cuaderno (Caveat), Clara (Patrick Hand), Marcador (Kalam), Plano (Architects Daughter), Diario (Shadows Into Light), Carta (La Belle Aurore) y Máquina (Special Elite). Son libres y viven en `src/letras/` → `letras/` (funcionan sin conexión). Cada una lleva su factor de tamaño para verse pareja y no salirse del renglón.
+- **Se aplica a: Selección, Página o Cuaderno.** La selección puede ser del texto o del título. Al elegir Cuaderno, todas las páginas la toman, pero las frases con letra propia la conservan. Al cambiar de letra, el texto se reacomoda entre páginas.
+- **En el dossier**, «Mis notas» muestra la misma letra, los títulos y las casillas (se pueden marcar ahí). La letra se cambia solo desde el cuaderno, para no cargar el panel.
+- El respaldo guarda la letra de cada cuaderno y el tipo de hoja.

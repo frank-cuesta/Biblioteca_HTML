@@ -26,7 +26,7 @@ t = t.replace(A, A + '\n' + open(S + '/auto/cierre.js').read() + '\n// ===== Col
 t = t.replace('</head>', open(S + '/auto/cierre.css').read() + '</head>', 1)
 t = t.replace('</head>', open(S + '/auto/estilo.css').read() + '</head>', 1)
 assert t.count('/*__CITAS__*/') == 1; t = t.replace('/*__CITAS__*/', open(S + '/auto/citas.js').read()); t = t.replace('</head>', open(S + '/auto/citas.css').read() + '</head>', 1)
-assert t.count('/*__PANEL__*/') == 1; t = t.replace('/*__PANEL__*/', open(S + '/auto/panel.js').read()); t = t.replace('</head>', open(S + '/auto/panel.css').read() + '</head>', 1)
+assert t.count('/*__PANEL__*/') == 1; t = t.replace('/*__PANEL__*/', open(S + '/auto/panel.js').read().replace('/*__ESCRITURA__*/', open(S + '/notas/escritura.js').read())); t = t.replace('</head>', '<link rel="stylesheet" href="letras/letras.css">\n' + open(S + '/auto/panel.css').read() + '</head>', 1)
 t = t.replace('</head>', open(S + '/auto/descanso.css').read() + '</head>', 1)
 t = t.replace('/*__DESCANSO__*/', open(S + '/auto/descanso.js').read() + '\n' + open(S + '/auto/cartas.js').read(), 1)
 t = t.replace('</head>', open(S + '/auto/cartas.css').read() + '</head>', 1)
@@ -101,10 +101,11 @@ rep(_ol, """  let lofiAB = await new Promise(ok => { idb().then(db => { const q 
 h = _compartir(h, None)
 _i = h.rindex('</body>'); h = h[:_i] + open(S + '/web/listo.html').read() + h[_i:]
 rep("if (REG && REG.mus && REG.mus.on) setTimeout(", (_ADOPTAR % 'musCfg().fuente') + "if (REG && REG.mus && REG.mus.on) setTimeout(")
-_nt = open(S + '/notas/notas.html').read(); _i = _nt.rindex('</body>')
+_nt = open(S + '/notas/notas.html').read(); assert _nt.count('/*__ESCRITURA__*/') == 1; _nt = _nt.replace('/*__ESCRITURA__*/', open(S + '/notas/escritura.js').read()); _i = _nt.rindex('</body>')
 open(DEST + '/notas.html', 'w').write(_nt[:_i] + open(S + '/web/listo.html').read() + _nt[_i:])
 open(DEST + '/worker.js', 'w').write(open(S + '/web/worker.js').read())
 import shutil as _sh
+_sh.copytree(S + '/letras', DEST + '/letras', dirs_exist_ok=True)
 _sh.copytree(S + '/voz', DEST + '/voz', dirs_exist_ok=True, ignore=_sh.ignore_patterns('*.md'))
 for _f in ['sw.js', 'Abrir en local.bat', 'servidor-local.ps1']:
     open(DEST + '/' + _f, 'wb').write(open(S + '/web/' + _f, 'rb').read())
