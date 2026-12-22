@@ -54,7 +54,7 @@ function nbGuardar() {
   return Promise.resolve();
 }
 function nbMeta() {
-  var p = PG[PI], d = new Date(p.editada);
+  var p = PG[PI]; if (!p) return; var d = new Date(p.editada);
   $('nbMeta').textContent = 'Página ' + (PI + 1) + (nbAlgo(p) ? ' · ' + d.toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }) : '');
   $('nbNum').textContent = (PI + 1) + ' de ' + PG.length; $('nbAnt').disabled = PI === 0; $('nbSig').disabled = PI === PG.length - 1 && !nbAlgo(p) && !nbTx.textContent.trim() && !nbTit.value.trim() && !nbTx.querySelector('.rec,figure');
   $('nbLeido').textContent = 'Tu cuaderno' + (state.bookmark ? ' · ' + state.bookmark.pct + ' % leído' : '');
@@ -73,7 +73,7 @@ nbCue.addEventListener('input', function () { if (nbCue.innerHTML === '<br>') nb
 nbCue.addEventListener('paste', function (e) { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); });
 // Tipo de hoja: el mismo ajuste del cuaderno
 var NBHK = 'autodidacta-notas-ajustes-v1';
-function nbHoja_(h, guardar) { if (['rayas', 'cuadricula', 'cornell', 'blanco'].indexOf(h) < 0) h = 'cornell'; nbHoja.dataset.hoja = h; Array.prototype.forEach.call($('nbHjs').children, function (b) { b.classList.toggle('on', b.dataset.hoja === h); }); if (guardar) try { localStorage.setItem(NBHK, JSON.stringify({ hoja: h })); } catch (e) {} }
+function nbHoja_(h, guardar) { if (['rayas', 'cuadricula', 'cornell', 'blanco'].indexOf(h) < 0) h = 'rayas'; nbHoja.dataset.hoja = h; Array.prototype.forEach.call($('nbHjs').children, function (b) { b.classList.toggle('on', b.dataset.hoja === h); }); if (guardar) try { localStorage.setItem(NBHK, JSON.stringify({ hoja: h })); } catch (e) {} }
 nbHoja_((nbLeer(NBHK, {}) || {}).hoja);
 function nbHjVer(si) { $('nbHjs').classList.toggle('ver', si); $('nbHj').setAttribute('aria-expanded', si); if (si) { var r = nbHoja; $('nbHjs').style.top = Math.max(8, r.offsetTop + r.offsetHeight - 58 - $('nbHjs').offsetHeight) + 'px'; } }
 $('nbHj').addEventListener('click', function (e) { e.stopPropagation(); nbHjVer(!$('nbHjs').classList.contains('ver')); });
@@ -99,9 +99,9 @@ $('drawerClose').addEventListener('click', function () { nbAbrir(false); });
 ['beforeunload', 'pagehide'].forEach(function (t) { window.addEventListener(t, nbGuardar); });
 document.addEventListener('visibilitychange', function () { if (document.hidden) nbGuardar(); });
 $('genBloc').addEventListener('click', function () {
-  if (dirty) save();
+  if (dirty) save(); var y = Math.round(scrollY);
   nbGuardar().then(function () {
-    try { if (nbAlgo(PG[PI])) sessionStorage.setItem('autodidacta-abrir-nota', PG[PI].id); else sessionStorage.setItem('autodidacta-abrir-cuaderno', CUAD.id); } catch (e) {}
+    try { sessionStorage.setItem('autodidacta-dossier-de', JSON.stringify({ key: KEY, y: y })); if (nbAlgo(PG[PI])) sessionStorage.setItem('autodidacta-abrir-nota', PG[PI].id); else sessionStorage.setItem('autodidacta-abrir-cuaderno', CUAD.id); } catch (e) {}
     try { if (window.parent !== window && window.parent.__autodidactaMarco) { window.parent.location.hash = '#/notas'; return; } } catch (e) {}
     location.href = 'notas.html';
   });
@@ -226,3 +226,10 @@ $('nbCam').addEventListener('click', function () { $('nbFile').click(); });
 $('nbFile').addEventListener('change', function () { Array.prototype.forEach.call(this.files || [], nbFoto); this.value = ''; });
 nbTx.addEventListener('paste', function (e) { var d = e.clipboardData; if (!d) return; e.preventDefault(); var fs = Array.prototype.filter.call(d.files || [], function (f) { return /^image\//.test(f.type); }); if (fs.length) { fs.forEach(nbFoto); return; } document.execCommand('insertText', false, d.getData('text/plain')); });
 nbTx.addEventListener('drop', function (e) { var fs = e.dataTransfer && e.dataTransfer.files; if (fs && fs.length) { e.preventDefault(); Array.prototype.forEach.call(fs, nbFoto); } });
+// Al volver del cuaderno: el mismo punto de la lectura y el panel abierto
+function nbVolver() {
+  var v = null; try { v = JSON.parse(sessionStorage.getItem('autodidacta-dossier-de') || 'null'); sessionStorage.removeItem('autodidacta-dossier-de'); } catch (e) {}
+  if (!v || v.key !== KEY) return; try { if (sessionStorage.getItem('autodidacta-ir-resaltado')) return; } catch (e) {}
+  var r = document.documentElement, ir = function () { var b = r.style.scrollBehavior; r.style.scrollBehavior = 'auto'; scrollTo(0, v.y || 0); r.style.scrollBehavior = b; };
+  ir(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(ir); nbAbrir(true);
+}
