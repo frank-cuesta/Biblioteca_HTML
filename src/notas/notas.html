@@ -428,18 +428,13 @@ html[data-mode=oscuro]{--hoja2:#1c1a17}
 .mesa .tools{position:absolute;left:22px;top:50%;transform:translateY(-55%);z-index:12;flex-direction:column;flex-wrap:nowrap;gap:2px;padding:8px 5px;border:1px solid var(--rule);border-radius:16px;background:var(--paper);box-shadow:0 8px 20px rgba(60,40,20,.1)}
 .mesa .tools .sep{width:22px;height:1px;margin:5px auto}
 .mesa .tools button{min-width:38px;width:38px}
-/* navegación de páginas, con dictar y foto en los extremos */
-.navc{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--rule);border-radius:999px;padding:6px 8px;font:500 13.5px system-ui,sans-serif;color:var(--ink-2);box-shadow:0 8px 20px rgba(60,40,20,.12);white-space:nowrap}
-.navc .b,.navc .ext{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;padding:0}
-.navc .b:disabled{opacity:.35;cursor:default}
-.navc svg{width:16px;height:16px}
+/* abajo, solo lo que entra a la página sin teclear: tu voz y una foto (las hojas se pasan desde las esquinas) */
+.navc{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:12;display:flex;gap:10px;white-space:nowrap;transition:opacity .35s}
+.navc .ext{display:flex;align-items:center;gap:9px;height:46px;padding:0 20px 0 17px;border:1px solid var(--rule);border-radius:999px;background:var(--card);color:var(--ink);font:600 14.5px/1 system-ui,sans-serif;box-shadow:0 5px 16px rgba(60,40,20,.18);cursor:pointer;transition:transform .16s,border-color .16s}
+.navc .ext:hover{transform:translateY(-2px);border-color:var(--ink-2)}
+.navc svg{width:20px;height:20px}
+.navc .mic .b,.navc .mic.on .a{display:none}.navc .mic.on .b{display:inline}
 .navc .ext.on{background:#b3261e;border-color:#b3261e;color:#fff}
-.navc .dv{width:1px;height:24px;background:var(--rule)}
-.navc .pts{display:flex;gap:5px;align-items:center}
-.navc .pts i{width:7px;height:7px;border-radius:50%;background:#d8cfc0;cursor:pointer}
-html[data-mode=oscuro] .navc .pts i{background:#4a4238}
-.navc .pts i.on{background:var(--accent);width:18px;border-radius:999px}
-#navTx{min-width:74px;text-align:center}
 /* panel «Del dossier» */
 .btn-conv .n{font-size:12px;background:rgba(0,0,0,.08);padding:2px 7px;border-radius:999px;margin-left:2px}
 .btn-conv.act{background:var(--ink);border-color:var(--ink);color:var(--paper)}.btn-conv.act svg{color:var(--paper)}.btn-conv.act .n{background:rgba(255,255,255,.2)}
@@ -502,8 +497,6 @@ html:has(.ed.ver){overflow:hidden}
 .riel.d .musvol input{flex:1;width:4px;height:auto;min-height:0;writing-mode:vertical-lr;direction:rtl;background:linear-gradient(to top,var(--ink) var(--p,45%),color-mix(in srgb,var(--ink) 18%,transparent) var(--p,45%))}
 .riel.d .musvol .mv-n{min-width:0;margin:0;text-align:center}
 #ed .mesa{padding:0;min-width:0}
-#ed .navc{bottom:20px;gap:8px;padding:4px 6px;box-shadow:0 3px 12px rgba(60,40,20,.14);transition:opacity .35s}
-#ed .navc .b,#ed .navc .ext{width:32px;height:32px}
 #ed.escribiendo .riel{opacity:.28}#ed.escribiendo .navc{opacity:.12}
 .dict{top:20px}
 .libro{background-image:none!important}
@@ -541,7 +534,6 @@ html[data-mode=oscuro]{--preg:#c3aff5;--preg-f:rgba(160,130,235,.2)}
 .enc-it{margin:0;height:100%}
 .enc-g .gr:has(.enc-pg){grid-template-columns:repeat(auto-fill,236px);gap:26px}
 .dos:not(.ver){box-shadow:none}
-html[data-mode=oscuro] .navc .pts i.on{background:var(--accent)}
 .enc-pg{position:relative;width:236px;cursor:pointer;outline:none;transition:transform .18s}
 .enc-pg:hover{transform:translateY(-3px)}
 .mini-p{position:relative;width:236px;height:276px;overflow:hidden;border-radius:4px 10px 10px 4px;background:var(--hoja)!important;box-shadow:0 0 0 1px var(--rule),0 10px 20px -10px rgba(60,40,20,.4);opacity:.5;transition:opacity .15s}
@@ -609,7 +601,7 @@ html[data-mode=oscuro] .pc-acc button.q{color:#f0958a}
     <button data-hoja="cornell"><span class="mu h-cornell"></span>Cornell</button><button data-hoja="blanco"><span class="mu"></span>Libre</button></div></div>
   <div class="mesa" id="mesa">
     <div class="libroW" id="libroW"><div class="libro" id="libro"><div class="tapa"></div><div class="canto i"></div><div class="canto d"></div><div class="pag i" id="pagI"></div><div class="pag d" id="pagD"></div><div class="lomo"></div><div class="cinta" id="cintaL" hidden></div><div class="esq i" id="esqI" title="Página anterior (toca o arrastra)"></div><div class="esq d" id="esqD" title="Página siguiente (toca o arrastra)"></div></div></div>
-    <div class="navc" id="navc"><button class="mic ext" id="edMic" title="Dictar: habla y se escribe" aria-label="Dictar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><span class="dv"></span><button class="b" id="navAnt" title="Página anterior (←)" aria-label="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span id="navTx"></span><span class="pts" id="navPts"></span><button class="b" id="navSig" title="Página siguiente (→)" aria-label="Página siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><span class="dv"></span><button class="ext" id="edFoto" title="Adjuntar una foto (también puedes pegarla o arrastrarla)" aria-label="Adjuntar una foto"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3V19H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg></button></div>
+    <div class="navc" id="navc"><button class="mic ext" id="edMic" title="Dictar: habla y se escribe"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span class="a">Dictar</span><span class="b">Detener</span></button><button class="ext" id="edFoto" title="Adjuntar una foto (también puedes pegarla o arrastrarla)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3V19H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg><span>Foto</span></button></div>
   </div>
   <div class="riel d"><button class="rb" id="cuIr" data-lb="Ir al dossier" aria-haspopup="menu" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><div class="cu-irs" id="cuIrs" role="menu"></div><button class="btn-conv pri" id="cuEnc" title="Convertir lo que pensaste en un dossier nuevo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/></svg><span>Encuadernar</span></button><button class="btn-conv" id="cuDos" title="Lo que marcaste en el dossier, tu glosario y el repaso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5c3-1 6-1 8.5 1 2.5-2 5.5-2 8.5-1v13c-3-1-6-1-8.5 1-2.5-2-5.5-2-8.5-1z"/><path d="M12 6.5v13"/></svg><span>Del dossier</span><span class="n" id="cuDosN">0</span></button><span class="rsep"></span><button data-lb="Escuchar" class="rb lee" id="edLeer" title="Escuchar la nota (audiolibro)" aria-label="Escuchar la nota"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/></svg></button><span class="musw" data-lb="Música"><button class="mus" id="edMus" title="Reproducir música" aria-label="Música"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="onda" d="M4 12L20 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span class="musvol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg><input type="range" min="0" max="100" step="1" aria-label="Volumen de la música"><span class="mv-n"></span></span></span><button data-lb="Hoja" class="rb" id="edEstilos" title="Hoja: rayas, cuadrícula, Cornell o en blanco" aria-label="Tipo de hoja"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button><button class="modo" id="edModo"></button></div>
   <aside class="dos" id="dos" aria-label="Del dossier"><div class="dos-cab"><div><small>DEL DOSSIER</small><b id="dosT"></b></div><button class="rb" id="dosX" title="Cerrar" aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="dos-tabs" id="dosTabs"></div><div class="dos-c" id="dosC"></div></aside>
@@ -887,11 +879,6 @@ html[data-mode=oscuro] .pc-acc button.q{color:#f0958a}
     fotosResolver($('libro'));
     ed = $('pagI').querySelector('.hj-txt');
     pintarPregs();
-    var ult = S + 2; P.forEach(function (p, k) { if (tieneAlgo(p)) ult = Math.max(ult, k + 1 + (k + 1) % 2); }); var spreads = Math.ceil(ult / 2), cur = S / 2;
-    $('navTx').textContent = (S + 1) + ' – ' + (S + 2) + ' de ' + ult;
-    var pts = ''; for (var k = 0; k < Math.min(spreads, 9); k++) { var real = spreads <= 9 ? k : Math.round(k * (spreads - 1) / 8); pts += '<i class="' + (real === cur || (spreads > 9 && Math.abs(real - cur) < (spreads / 16)) ? 'on' : '') + '" data-ir="' + real + '"></i>'; }
-    $('navPts').innerHTML = pts;
-    $('navAnt').disabled = S === 0;
     $('cintaL').hidden = !(CU && CU.bm);
   }
   // El libro se dibuja a un tamaño fijo y se escala a la ventana: así cada página siempre cabe lo mismo
@@ -1074,9 +1061,6 @@ html[data-mode=oscuro] .pc-acc button.q{color:#f0958a}
   }
   function girar(dir) { var g = empezarGiro(dir); if (g) g.fin(true); }
   function irAPliego(k) { if (k === S) return; guardarAhora(); S = Math.max(0, k); pintarLibro(); }
-  $('navAnt').addEventListener('click', function () { girar('ant'); });
-  $('navSig').addEventListener('click', function () { girar('sig'); });
-  $('navPts').addEventListener('click', function (e) { var i = e.target.closest('[data-ir]'); if (i) irAPliego(+i.dataset.ir * 2); });
   // Esquinas: un toque pasa la hoja; arrastrar la lleva con el mouse y, si la sueltas antes de la mitad, vuelve
   ['esqD', 'esqI'].forEach(function (id) {
     var dir = id === 'esqD' ? 'sig' : 'ant';
