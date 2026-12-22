@@ -1588,6 +1588,7 @@ addEventListener('beforeunload', function () { if (SS) SS.cancel(); });
 document.addEventListener('visibilitychange', function () { if (document.hidden && AQ.on && SS && /iP(hone|ad)/.test(navigator.userAgent)) auPause(); });
 if (SS) { loadVoces(); if (SS.addEventListener) SS.addEventListener('voiceschanged', loadVoces); else SS.onvoiceschanged = loadVoces; }
 
+/*__CITAS__*/
 load(); fillAnswers(); renderList(); renderPen(); bmRender(); nbCargar(); nbVolver();
 if (state.highlights.some(function (h) { return h.sec === undefined; })) markDirty(); // el cuaderno del bloc necesita la sección de cada resaltado
 })();
