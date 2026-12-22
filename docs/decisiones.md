@@ -348,5 +348,9 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **La caneca** va arriba a la derecha de la foto y sale al pasar el mouse. También sirve la tecla Supr, y sigue el «Deshacer».
 - Si a los lados quedan menos de 130 px, el texto salta por debajo en vez de quedar en una columnita.
 - Un párrafo que se parte entre dos páginas se vuelve a unir con su continuación (`data-sigue`); antes cada palabra empujada quedaba en su propio renglón.
-- **En debate:** el panel de Letra tapa el texto seleccionado (tres propuestas en bocetos).
+- **El texto que la foto empuja se ve de una vez en la página siguiente**, mientras se arrastra, y vuelve si la foto se mueve o se quita (antes quedaba escondido bajo el borde hasta soltarla). Lo que el libro pasa solo a otra página lleva `data-paso`; `jalar` lo devuelve cuando hay espacio, también al borrar texto o cambiar de letra.
 
+## 2026-12-22 — Las opciones de Letra, Título y Lista van en el margen
+
+- Frank eligió la propuesta A: el panel ocupa el lugar de los tres botones y no tapa la página. Si el margen es angosto, el libro se corre lo justo y vuelve al cerrar.
+- El panel de Letra **se queda abierto** mientras se seleccionan otros textos y pasa solo a «Selección»; se cierra con la ✕ o Escape. Título y Lista se cierran al elegir.

@@ -37,7 +37,24 @@
   }
   function fxOcultar() { fxFig = fxHov = null; fxPintar(); }
   function fxPoner(f) { fxFig = f; $('hbar').classList.remove('ver'); fxPintar(); }
-  function fxGuardar(hjs, id) { hjs.forEach(function (h, i) { if (h && hjs.indexOf(h) === i) leerDOM(h); }); hjs.forEach(function (h, i) { if (h && h.isConnected && hjs.indexOf(h) === i) revisarDesborde(h); }); pintarPregs(); programar(); var f = fotoPorId(id); if (f) fxPoner(f); else fxOcultar(); }
+  // Mientras se mueve o se estira una foto se rehace el libro desde cómo estaba: lo que no cabe se ve en la otra página y, si la foto se va, el texto vuelve
+  function fxCopia() { return { ord: P.slice(), est: P.map(function (p) { return { html: p.html, texto: p.texto, editada: p.editada, vac: p._vac }; }) }; }
+  function fxVolver(c) { P.length = 0; c.ord.forEach(function (p, i) { var e = c.est[i]; p.html = e.html; p.texto = e.texto; p.editada = e.editada; p._vac = e.vac; delete SUCIAS[p.id]; P.push(p); }); }
+  function fxPrender(f) {
+    var id = fotoId(f), pid = f.closest('.hj').dataset.pid, i; $('libro').querySelectorAll('.pag figure.foto').forEach(fijarFoto); $('libro').querySelectorAll('.pag .hj').forEach(leerDOM); guardarAhora();
+    var o = { id: id, i: P.findIndex(function (p) { return p.id === pid; }), f: f.cloneNode(true), X: f.offsetLeft, Y: f.offsetTop, antes: fxCopia() }; i = o.i;
+    var d = document.createElement('div'); d.innerHTML = P[i].html; d.querySelectorAll('figure.foto').forEach(function (x) { if (fotoId(x) === id) x.remove(); }); P[i].html = d.innerHTML; P[i].texto = aTexto(P[i].html); refluir(i); o.sin = fxCopia(); return o;
+  }
+  function fxEnPagina(i, f, X, Y) { jalar(i); var m = medidor(); m.parentNode.className = 'hj lt-' + letraDe(P[i]); m.innerHTML = P[i].html || ''; ponerFoto(f, m, X, Y); P[i].html = m.innerHTML; P[i].texto = aTexto(m.innerHTML); fluir(i); }
+  // Redibuja sin parpadeo: las fotos que ya estaban en pantalla se reutilizan
+  function fxDibujar(oculta) {
+    var v = {}; $('libro').querySelectorAll('.pag figure.foto').forEach(function (x) { v[fotoId(x)] = x; }); pintarLibro();
+    $('libro').querySelectorAll('.pag figure.foto').forEach(function (n) { var x = v[fotoId(n)]; if (x) { x.className = n.className; x.style.cssText = n.style.cssText; n.replaceWith(x); n = x; } if (fotoId(n) === oculta) n.style.visibility = 'hidden'; });
+  }
+  function fxListo(antes, id) {
+    P.forEach(function (p) { var k = antes.ord.indexOf(p); if (k < 0 || antes.est[k].html !== p.html) marcarSucia(p); else { delete SUCIAS[p.id]; p.editada = antes.est[k].editada; } });
+    quitarVacias(); reordenar(); fxDibujar(); guardarAhora(); pintarCabecera(); var f = id && fotoPorId(id); if (f) fxPoner(f); else fxOcultar();
+  }
   function fxGesto(e, mover, fin) {
     var x0 = e.clientX, y0 = e.clientY, va = false, ult = null, af = 0;
     function mv(ev) { if (!va && Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) < 5) return; va = true; ult = ev; if (!af) af = requestAnimationFrame(function () { af = 0; if (FXA) mover(ult.clientX, ult.clientY, ult.clientX - x0, ult.clientY - y0); }); }
@@ -47,32 +64,31 @@
   // Mover: la foto va pegada al mouse y el texto se acomoda mientras tanto
   $('libro').addEventListener('pointerdown', function (e) {
     var f = e.target.closest('#libro > .pag figure.foto'); if (!f || e.button || AUD.eligiendo || LUG || GIRO) return; if (e.pointerType === 'touch' && f !== fxFig) return;
-    var hj0 = f.closest('.hj'), id = fotoId(f), k = ESC || 1, vuelo = null, dx = 0, dy = 0, antes = hj0.querySelector('.hj-txt').innerHTML, otra = null, hj1 = hj0; e.preventDefault();
+    var k = ESC || 1, o = null, vuelo = null, dx = 0, dy = 0, lado = f.closest('#pagD') ? 1 : 0, ult = ''; e.preventDefault();
     fxGesto(e, function (x, y) {
       if (!vuelo) {
-        fijarFoto(f); var c = fxCaja(f), x0 = c.cx - c.w / 2, y0 = c.cy - c.h / 2; dx = e.clientX - x0; dy = e.clientY - y0;
-        vuelo = document.createElement('div'); vuelo.className = 'hj-txt foto-vuelo'; vuelo.style.transform = 'scale(' + k + ')'; var cl = f.cloneNode(true); vuelo.appendChild(cl); document.body.appendChild(vuelo); f.style.visibility = 'hidden'; fxFig = null; fxPintar(); document.body.classList.add('foto-mueve');
+        fijarFoto(f); var c = fxCaja(f); dx = e.clientX - (c.cx - c.w / 2); dy = e.clientY - (c.cy - c.h / 2); o = fxPrender(f);
+        vuelo = document.createElement('div'); vuelo.className = 'hj-txt foto-vuelo'; vuelo.style.transform = 'scale(' + k + ')'; vuelo.appendChild(o.f.cloneNode(true)); document.body.appendChild(vuelo); fxFig = null; fxPintar(); document.body.classList.add('foto-mueve');
       }
       vuelo.style.left = x - dx + 'px'; vuelo.style.top = y - dy + 'px';
-      var el = document.elementFromPoint(x, y), hj = el && el.closest && el.closest('#libro > .pag .hj') || hj1, tx = hj.querySelector('.hj-txt'), r = tx.getBoundingClientRect();
-      if (hj !== hj0 && !otra) otra = { hj: hj, html: tx.innerHTML }; hj1 = hj; ponerFoto(f, tx, (x - dx - r.left) / k, (y - dy - r.top) / k);
+      var el = document.elementFromPoint(x, y), pg = el && el.closest && el.closest('#libro > .pag'); if (pg) lado = pg.id === 'pagD' ? 1 : 0;
+      var r = $(lado ? 'pagD' : 'pagI').querySelector('.hj-txt').getBoundingClientRect(), X = Math.round((x - dx - r.left) / k), Y = Math.round((y - dy - r.top) / k), q = [lado, X, Y].join(); if (q === ult) return; ult = q;
+      fxVolver(o.sin); while (P.length < S + 2) P.push(nuevaPagina(CU)); fxEnPagina(S + lado, o.f, X, Y); fxDibujar(o.id);
     }, function (va, cancela) {
-      if (vuelo) vuelo.remove(); document.body.classList.remove('foto-mueve'); f.style.visibility = '';
-      if (cancela) { if (va) { hj0.querySelector('.hj-txt').innerHTML = antes; if (otra) otra.hj.querySelector('.hj-txt').innerHTML = otra.html; } fxOcultar(); return; }
-      if (!va) { fxPoner(f); return; } fxGuardar([hj0, hj1], id);
+      if (vuelo) vuelo.remove(); document.body.classList.remove('foto-mueve');
+      if (!va) { if (!cancela) fxPoner(f); return; } if (!o) return; if (cancela) { fxVolver(o.antes); fxDibujar(); fxOcultar(); return; } fxListo(o.antes, o.id);
     });
   });
   // Estirar: las esquinas agrandan sin deformar; los puntos de los lados recortan la imagen
   fxM.addEventListener('pointerdown', function (e) {
     var d = e.target.dataset.d, f = fxFig; if (!d || !f || e.button) return; e.preventDefault(); e.stopPropagation(); fijarFoto(f);
-    var tx = f.closest('.hj-txt'), hj = tx.closest('.hj'), antes = tx.innerHTML, k = ESC || 1, W = tx.clientWidth - 8, H = tx.clientHeight, X = f.offsetLeft, Y = f.offsetTop, w = fN(f, '--w'), h = fN(f, '--h'), R = w / h;
-    var O = /o/.test(d), N = /n/.test(d), E = /e/.test(d) && d !== 'o', esq = d.length === 2; if (d === 's') E = false; if (d === 'se') { E = true; } if (d === 'so') { E = false; O = true; }
-    var mw = O ? X + w : W - X - FXB, mh = N ? Y - 10 + h : H - 8 - Y - FXP;
+    var tx = f.closest('.hj-txt'), k = ESC || 1, W = tx.clientWidth - 8, H = tx.clientHeight, X = f.offsetLeft, Y = f.offsetTop, w = fN(f, '--w'), h = fN(f, '--h'), R = w / h, o = null;
+    var O = d === 'o' || d === 'no' || d === 'so', N = d[0] === 'n', esq = d.length === 2, mw = O ? X + w : W - X - FXB, mh = N ? Y - 10 + h : H - 8 - Y - FXP;
     fxGesto(e, function (x, y, dx, dy) {
-      var a = (O ? -dx : dx) / k, b = (N ? -dy : dy) / k, w2 = w, h2 = h;
+      var a = (O ? -dx : dx) / k, b = (N ? -dy : dy) / k, w2 = w, h2 = h; if (!o) o = fxPrender(f);
       if (esq) { w2 = Math.max(60, 40 * R, Math.min(mw, mh * R, w + (Math.abs(a) > Math.abs(b * R) ? a : b * R))); h2 = w2 / R; } else if (d === 'e' || d === 'o') w2 = Math.max(60, Math.min(mw, w + a)); else h2 = Math.max(40, Math.min(mh, h + b));
-      fS(f, '--w', w2); fS(f, '--h', h2); ponerFoto(f, tx, O ? X + w - w2 : X, N ? Y + h - h2 : Y); fxPintar();
-    }, function (va, cancela) { if (cancela) { tx.innerHTML = antes; fxOcultar(); return; } if (va) fxGuardar([hj], fotoId(f)); fxPintar(); });
+      fS(o.f, '--w', w2); fS(o.f, '--h', h2); fxVolver(o.sin); fxEnPagina(o.i, o.f, O ? X + w - w2 : X, N ? Y + h - h2 : Y); fxDibujar(); fxFig = fotoPorId(o.id); fxPintar();
+    }, function (va, cancela) { if (!va || !o) { fxPintar(); return; } if (cancela) { fxVolver(o.antes); fxDibujar(); fxOcultar(); return; } fxListo(o.antes, o.id); });
   });
   $('libro').addEventListener('mousedown', function (e) { if (e.target.closest('.pag figure.foto')) e.preventDefault(); });
   $('libro').addEventListener('dragstart', function (e) { var t = e.target.nodeType === 1 ? e.target : e.target.parentElement; if (t && t.closest('figure.foto')) e.preventDefault(); });
@@ -97,9 +113,9 @@
     if (!n) { e.preventDefault(); return; } var arriba = at ? n : b; fs.forEach(function (f) { fijarFoto(f); var Y = f.offsetTop; tx.insertBefore(f, arriba); fS(f, '--y', 0); fS(f, '--y', Math.max(0, Y - f.offsetTop)); });
   });
   function quitarFoto(fig) {
-    var hj = fig.closest('.hj'), padre = fig.parentNode, sig = fig.nextSibling, id = fotoId(fig), pid = hj.dataset.pid, hecho = false; fxOcultar(); fig.remove(); leerDOM(hj); programar();
+    var pid = fig.closest('.hj').dataset.pid, hecho = false, o = fxPrender(fig), id = o.id; fxOcultar(); fxListo(o.antes);
     dictEl.innerHTML = 'Foto quitada <button type="button">Deshacer</button>'; dictEl.classList.add('ver');
-    dictEl.querySelector('button').onclick = function () { if (hecho || !padre.isConnected) return; hecho = true; padre.insertBefore(fig, sig && sig.parentNode === padre ? sig : null); dictEl.classList.remove('ver'); leerDOM(hj); programar(); };
+    dictEl.querySelector('button').onclick = function () { var i = P.findIndex(function (p) { return p.id === pid; }); if (hecho || i < 0) return; hecho = true; dictEl.classList.remove('ver'); $('libro').querySelectorAll('.pag .hj').forEach(leerDOM); var a = fxCopia(); fxEnPagina(i, o.f, o.X, o.Y); fxListo(a, id); };
     clearTimeout(chip.t); chip.t = setTimeout(function () { dictEl.classList.remove('ver'); if (!hecho && id && !P.some(function (p) { return (p.html || '').indexOf('data-foto="' + id + '"') >= 0; })) { hecho = true; db().then(function (d) { d.transaction('fotos', 'readwrite').objectStore('fotos').delete(id); }); } }, 6000);
   }
   fxQ.addEventListener('mousedown', function (e) { e.preventDefault(); }); fxQ.addEventListener('click', function (e) { e.stopPropagation(); var f = fxHov || fxFig; if (f && f.isConnected) quitarFoto(f); });
