@@ -270,3 +270,11 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **Fotos**: al tocarlas aparecen «Mover» (se arrastra entre párrafos de cualquiera de las dos páginas), «Tamaño» (pequeña, mediana, grande) y «Quitar»; doble clic la abre en grande.
 - **Barra de formato al costado del libro** (Frank: deja espacio para tipografías y temas en el futuro). Dictar y foto, en los extremos de la barra de páginas de abajo.
 - Las páginas se borran desde la vista de lista, no desde el libro.
+
+## 2026-12-22 — El libro manda (ronda de ajustes del cuaderno)
+
+- Frank: el cuaderno se veía muy pequeño. **Se quitaron las barras de arriba y de abajo**: el libro usa todo el alto de la ventana y los botones van en dos rieles delgados a los lados (izquierda: volver, nombre y formato; derecha: Encuadernar, Del dossier, Escuchar, Música, Lectura, Hoja y Modo). La navegación con dictar y foto en los extremos queda sobre el margen inferior del libro, donde no se escribe. Mientras escribes, los botones se atenúan y vuelven al mover el mouse.
+- **Preguntas:** el recuadro no se entendía. Ahora «Preguntar» abre una tarjeta pequeña con el fragmento, un campo y la explicación de cuándo se responde. La pregunta queda unida al texto (`span.pregm` con `data-qid` y `data-q`), con subrayado punteado; en la hoja Cornell se lee al margen y al tocarla se cambia o se quita. Las preguntas anteriores se convierten solas al abrir el cuaderno.
+- **Encuadernar:** las páginas se muestran como páginas en miniatura, con su contenido, y no como renglones.
+- **Modo oscuro del cuaderno:** papel cálido, tapa atenuada, y los resaltados pasan a tonos oscuros con letra clara (antes el texto resaltado no se leía).
+- **Se quitó la vista de lista** (reemplaza lo anotado el 21): con los cuadernos perdió sentido. La lista solo aparece como resultado de una búsqueda. Las páginas se quitan desde el libro, con la caneca de la esquina y «Deshacer».
