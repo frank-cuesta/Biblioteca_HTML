@@ -328,3 +328,7 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - Frank: las tarjetas de «Todos los dossiers» estaban sobrecargadas (unos doce datos). Entre tres bocetos (portadas, tarjeta limpia y lista) eligió **las portadas**: color de la colección, ícono, título y gancho; barra de avance solo si ya empezó.
 - **Al pasar el mouse** aparecen partes, resaltados, avance, última nota, estado y la estrella para fijar. Salieron palabras, fecha de modificación, «Sin pasador» y la línea de «Dossier 1 de 4». El resumen largo sigue en el detalle de la colección.
 - **El orden en la colección** es un número grande y tenue detrás del ícono, solo si la colección reúne varios. No sale en «Otros» ni en Lecturas, que no son continuaciones.
+
+- **Ajustes de las portadas (22 dic):** altura fija, con dos renglones de datos como máximo, para que ninguna crezca ni empuje a las vecinas (eso trababa la animación). La zona que siente el mouse no se mueve; se mueve la portada por dentro. **El estado ya no se cambia a mano** en la tarjeta ni en la colección: sale del avance. «Por leer» puesto a mano deja de valer cuando ya hay lectura.
+- **Cuaderno, abajo solo «Dictar» y «Foto»:** Frank pasa las hojas con el mouse desde las esquinas y no usaba las flechas. Siguen ← → del teclado.
+- **En debate:** la barra lateral de formato y las letras del cuaderno.
