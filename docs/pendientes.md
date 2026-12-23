@@ -6,7 +6,7 @@ Lista viva, de mayor a menor prioridad (orden propuesto por Claude el 2026-12-22
 1. ~~Lectura guiada~~: aprobada y en la página pública (2026-12-22). **Modo audiolibro**: las voces propias se probaron y se retiraron (2026-12-23); sigue con las del navegador. No agregar otra descarga. Para mejores voces, servidor (fase 2).
 2. **Identidad de marca** (Frank, 2026-12-23: va antes que Google Drive y que el celular): nombre, logo y estilo. Condiciones que él ya puso: nombre sin tildes, pensando también en quien habla inglés; público = «autodidacta»; que se sienta dulce y sencilla.
    - **En pausa hasta tener marca:** copia automática en Google Drive. Está hecha en `pruebas` y no sale en la página pública. Falta registrar la app (`docs/google-drive.md`) y leer `privacidad.html`. Debe estar funcionando antes de probar los arreglos para celular.
-3. **Cafetería** (Frank, 2026-12-22: quien entra viene cansado de leer mucho o «mamado de la existencia misma»; primero la imagina él, sin bocetos): tarjetas por dossier, colección o mezcladas, modo simulacro, música «Café lleno de vida».
+3. **Cafetería** (Frank, 2026-12-22: quien entra viene cansado de leer mucho o «mamado de la existencia misma»; primero la imagina él, sin bocetos): tarjetas por dossier, colección o mezcladas, modo simulacro, música «Café lleno de vida». Visión de Frank del 2026-12-23 en `docs/cafeteria.md`.
 4. **Tutorial dentro del dossier** (estilo videojuego) que también explique qué es un dossier. El inicio ya no lo necesita.
 5. **Compartir un dossier**: archivo importable, con o sin notas. Ya se puede exportar uno suelto en .zip.
 
