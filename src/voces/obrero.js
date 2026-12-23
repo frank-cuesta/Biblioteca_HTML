@@ -6,11 +6,11 @@ onmessage = async e => {
   const m = e.data;
   try {
     if (m.a === 'abrir') {
-      base = m.base; const og = m.gpu && m.antes !== 'cpu'; ort = await import(og ? './ort-gpu.mjs' : './ort-cpu.mjs');
+      base = m.base; const ver = new URL(import.meta.url).search; const og = m.gpu && m.antes !== 'cpu'; ort = await import(og ? './ort-gpu.mjs' : './ort-cpu.mjs');
       ort.env.wasm.numThreads = 1; ort.env.wasm.wasmBinary = m.wasm; ort.env.logLevel = 'error';
       const mod = new Uint8Array(m.modelo);
       if (m.gpu) { // en dos mitades: la primera con la librería y la onda con lo hecho a la medida
-        const [a, t, o] = await Promise.all([fetch(base + 'antes.onnx').then(r => r.arrayBuffer()), fetch(base + 'onda.json').then(r => r.json()), import('./onda.js')]);
+        const [a, t, o] = await Promise.all([fetch(base + 'antes.onnx' + ver).then(r => r.arrayBuffer()), fetch(base + 'onda.json' + ver).then(r => r.json()), import('./onda.js' + ver)]);
         sesion = await ort.InferenceSession.create(new Uint8Array(a), { executionProviders: og ? [{ name: 'webgpu', forceCpuNodeNames: LSTM }] : ['wasm'], externalData: [{ path: 'modelo', data: mod }], extra: cfg });
         onda = await o.crearOnda(mod, t);
       } else sesion = await ort.InferenceSession.create(mod, { executionProviders: ['wasm'], extra: cfg });

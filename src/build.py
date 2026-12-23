@@ -110,7 +110,7 @@ open(DEST + '/notas.html', 'w').write(_nt[:_i] + open(S + '/web/listo.html').rea
 open(DEST + '/worker.js', 'w').write(open(S + '/web/worker.js').read())
 import shutil as _sh
 _sh.copytree(S + '/letras', DEST + '/letras', dirs_exist_ok=True)
-_sh.copytree(S + '/voces', DEST + '/voces', dirs_exist_ok=True, ignore=_sh.ignore_patterns('*.md', 'espanol.js', 'dossier.*'))
+_sh.copytree(S + '/voces', DEST + '/voces', dirs_exist_ok=True, ignore=_sh.ignore_patterns('*.md', 'espanol.js', 'dossier.*', 'herramientas'))
 _sh.copytree(S + '/voz', DEST + '/voz', dirs_exist_ok=True, ignore=_sh.ignore_patterns('*.md'))
 for _f in ['sw.js', 'Abrir en local.bat', 'servidor-local.ps1']:
     open(DEST + '/' + _f, 'wb').write(open(S + '/web/' + _f, 'rb').read())

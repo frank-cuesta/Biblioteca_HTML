@@ -385,3 +385,11 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **Sin ajustes.** Apagada al comienzo; se enciende con el botón de las líneas, arriba a la derecha, sale con Escape y se recuerda para todos los dossiers. La indicación aparece solo las tres primeras veces.
 - Con el audiolibro, la luz sigue a la voz. Mientras se coloca el pasador, todo vuelve a verse.
 - En pantallas de menos de 1680 px, el botón de modo oscuro queda solo con su dibujo: con un botón más, la fila tapaba el texto.
+
+## 2026-12-22 — Voces propias en el audiolibro (Kitten TTS 2 Mini)
+
+- **Por qué:** fuera de Edge, las voces del navegador suenan robóticas, y la app debe sentirse dulce. Frank pidió al menos cuatro voces propias, dos de mujer y dos de hombre: **Lucía, Carmen, Javier y Diego**. Las otras nueve del modelo solo se ven desde el modo administrador.
+- **Cómo:** se descarga una sola vez (unos 90 MB), habla en el equipo y sirve sin internet. Mientras llega, lee la voz del navegador y el cambio se hace solo. Un equipo que no alcance a hacer la voz a tiempo sigue con la del navegador.
+- **Descartadas por ahora:** Supertonic (sus creadores cerraron el proyecto), Pocket TTS (una sola voz pensada para español; queda para «la voz de la casa») y Azure (necesita servidor).
+- **La voz no lee las citas** entre paréntesis, dice los siglos y las partes en palabras, deletrea las siglas y hace pausas distintas entre frases, párrafos, títulos y partes. Las citas y las cifras también se arreglan con las voces del navegador.
+- Al pausar, sigue desde la misma palabra. La palabra marcada es exacta, porque el modelo dice cuánto dura cada sonido.
