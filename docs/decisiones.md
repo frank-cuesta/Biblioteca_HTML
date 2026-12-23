@@ -433,4 +433,4 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - El código queda en la historia de Git (commit `0ec920b`, `src/voces/`). `arranque.js` borra una vez lo descargado.
 - Si se retoma: voces en servidor (fase 2), sin descarga para la persona.
 - **Se conserva el arreglo del texto** (`src/auto/habla.js`): con las voces del navegador, el audiolibro salta las citas entre paréntesis y dice bien cifras, siglos, siglas y abreviaturas. No pesa ni descarga nada.
-- **Google Drive arranca solo para amigos**, en modo de prueba y con nombre provisional. Se abre a todos cuando haya marca y dominio propio (`docs/google-drive.md`).
+- **Google Drive queda en pausa, en `pruebas`.** Frank quiere consolidar primero la identidad de marca. Orden: marca → Google Drive (primero solo para amigos, en modo de prueba) → arreglos para celular.
