@@ -347,6 +347,228 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
   };
   window.__marco = { ir: function (r) { location.hash = r; } };
 })();
+// ===== Respaldo completo: arma el .zip con todo lo que hay en este navegador =====
+// Va en el marco (copia automática en Google Drive) y en la biblioteca (descarga a mano): lee directo del almacenamiento, así que sirve estando en cualquier página
+(function () {
+  var N = { ajustes: 'autodidacta-ajustes-v1', colecciones: 'autodidacta-series-v1', estados: 'autodidacta-estados-v1', fijados: 'autodidacta-fijados-v1', guia: 'autodidacta-guia-v1', perfil: 'autodidacta-perfil-v1', ganchos: 'autodidacta-ganchos-v1', letras: 'autodidacta-letras-v1', pomodoro: 'autodidacta-pomodoro-v1', llaveros: 'autodidacta-llaveros-v1', descanso: 'autodidacta-descanso-v1' };
+  // Lo que se guarda tal cual; los de JUNTAR se mezclan entrada por entrada al restaurar, los demás solo entran si aquí no hay nada
+  var OTROS = ['autodidacta-cartas-v1', 'autodidacta-leyenda-v1', 'autodidacta-generales-en-cuaderno', 'autodidacta-estilo', 'autodidacta-lectura-guiada', 'autodidacta-pista-v1', 'dossier-modo', 'dossier-resaltador-pref'], JUNTAR = OTROS.slice(0, 3);
+  function txt(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function json(k, d) { try { var v = JSON.parse(txt(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function abrir(n, v, crear) { return new Promise(function (ok, no) { var r = indexedDB.open(n, v); r.onupgradeneeded = function () { crear(r.result); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; }); }
+  function todo(db, n) { return new Promise(function (ok, no) { var L = [], q = db.transaction(n).objectStore(n).openCursor(); q.onsuccess = function () { var c = q.result; if (!c) { ok(L); return; } L.push([c.key, c.value]); c.continue(); }; q.onerror = function () { no(q.error); }; }); }
+  async function archivos() { var d = await abrir('autodidacta-archivos', 1, function (x) { x.createObjectStore('f'); }); try { return await todo(d, 'f'); } finally { d.close(); } }
+  async function bloc() { var d = await abrir('autodidacta-notas', 2, function (x) { ['notas', 'fotos'].forEach(function (n) { if (!x.objectStoreNames.contains(n)) x.createObjectStore(n, { keyPath: 'id' }); }); }); try { return { notas: (await todo(d, 'notas')).map(function (x) { return x[1]; }), fotos: (await todo(d, 'fotos')).map(function (x) { return x[1]; }) }; } finally { d.close(); } }
+  function dossiers() { return json('autodidacta-indice-v1', []).filter(function (x) { return x && x.dossier; }); }
+
+  // Huella: cambia si cambió algo que valga la pena guardar. También cuenta lo que hay, para notar si algo se vació
+  async function huella() {
+    var h1 = 0x811c9dc5, h2 = 5381; function mete(s) { s = String(s); for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 0x01000193); h2 = (Math.imul(h2, 33) + c) | 0; } }
+    var F = await archivos(), B = await bloc(), D = dossiers(), marcas = 0;
+    F.forEach(function (x) { mete(x[0] + ':' + x[1].mod + ':' + x[1].blob.size); });
+    B.notas.forEach(function (n) { mete(n.id + ':' + (n.editada || 0) + ':' + (n.html || n.texto || '').length); }); B.fotos.forEach(function (f) { mete(f.id); });
+    D.forEach(function (d) { var s = txt(d.key); if (!s) return; mete(d.key + s); try { marcas += (JSON.parse(s).highlights || []).length; } catch (e) {} });
+    ['ajustes', 'colecciones', 'estados', 'fijados', 'perfil', 'ganchos', 'letras', 'pomodoro', 'llaveros'].forEach(function (k) { mete(k + (txt(N[k]) || '')); }); OTROS.forEach(function (k) { mete(k + (txt(k) || '')); });
+    return { h: (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36), dossiers: F.length, marcas: marcas, paginas: B.notas.length };
+  }
+
+  var CRC = (function () { var t = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u) { var c = 0xffffffff; for (var i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+  async function comprimir(u) { return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); }
+  async function zip(files) {
+    var te = new TextEncoder(), partes = [], cen = [], off = 0, ctam = 0;
+    function cab(n, campos) { var v = new DataView(new ArrayBuffer(n)); campos.forEach(function (c) { if (c[2] === 4) v.setUint32(c[0], c[1], true); else v.setUint16(c[0], c[1], true); }); return v; }
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i], nom = te.encode(f.name), cr = typeof f.data === 'string' ? te.encode(f.data) : f.data, crc = crc32(cr), m = 0, d = cr;
+      if (typeof CompressionStream === 'function' && !/\.(webp|jpg)$/.test(f.name)) { var z = await comprimir(cr); if (z.length < cr.length) { d = z; m = 8; } }
+      var t = new Date(f.date || Date.now()), hh = (t.getHours() << 11) | (t.getMinutes() << 5) | (t.getSeconds() >> 1), ff = ((t.getFullYear() - 1980) << 9) | ((t.getMonth() + 1) << 5) | t.getDate();
+      partes.push(cab(30, [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, m, 2], [10, hh, 2], [12, ff, 2], [14, crc, 4], [18, d.length, 4], [22, cr.length, 4], [26, nom.length, 2]]), nom, d);
+      cen.push(cab(46, [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, m, 2], [12, hh, 2], [14, ff, 2], [16, crc, 4], [20, d.length, 4], [24, cr.length, 4], [28, nom.length, 2], [42, off, 4]]), nom);
+      off += 30 + nom.length + d.length; ctam += 46 + nom.length;
+    }
+    return new Blob(partes.concat(cen, [cab(22, [[0, 0x06054b50, 4], [8, files.length, 2], [10, files.length, 2], [12, ctam, 4], [16, off, 4]])]), { type: 'application/zip' });
+  }
+  async function armar(o) {
+    o = o || {}; var files = [], notas = {}, D = dossiers(), F = await archivos(), B = await bloc(), i;
+    for (i = 0; i < F.length; i++) files.push({ name: 'dossiers/' + String(F[i][0]).replace(/^dossiers\//, ''), data: new Uint8Array(await F[i][1].blob.arrayBuffer()), date: F[i][1].mod });
+    D.forEach(function (d) { var s = json(d.key, null); if (s) notas[d.key] = s; });
+    var est = { app: 'biblioteca-autodidacta', version: 1, fecha: new Date().toISOString(), rutas: D.map(function (x) { return { path: x.path, key: x.key, title: x.title }; }), notas: notas, hoja: (json('autodidacta-notas-ajustes-v1', null) || {}).hoja, otros: {} };
+    Object.keys(N).forEach(function (k) { var v = json(N[k], null); if (v != null) est[k] = v; }); OTROS.forEach(function (k) { var v = txt(k); if (v != null) est.otros[k] = v; });
+    files.push({ name: 'estado-biblioteca.json', data: JSON.stringify(est) });
+    if (B.notas.length) files.push({ name: 'cuadernos/paginas.json', data: JSON.stringify(B.notas) });
+    for (i = 0; i < B.fotos.length; i++) files.push({ name: 'cuadernos/fotos/' + B.fotos[i].id + (B.fotos[i].blob.type === 'image/jpeg' ? '.jpg' : '.webp'), data: new Uint8Array(await B.fotos[i].blob.arrayBuffer()) });
+    if (o.md) files.push({ name: 'notas/todas-las-notas.md', data: o.md });
+    files.push({ name: 'LEEME.txt', data: 'Respaldo de tu Biblioteca autodidacta (' + new Date().toLocaleString('es-CO') + ').\n\nPara restaurarlo: abre la biblioteca, menú → Importar, y elige este archivo .zip tal cual (sin descomprimir).\nSe recuperan tus dossiers, tus cuadernos con sus fotos, tus notas, resaltados y respuestas, tus pasadores, tus colecciones, tu progreso y tus ajustes.\n' + (o.md ? '\nEn notas/todas-las-notas.md tienes además todas tus notas en texto, para leerlas o pasárselas a una IA.\n' : '') });
+    return zip(files);
+  }
+  function restaurarOtros(o) {
+    OTROS.forEach(function (k) {
+      if (!o || typeof o[k] !== 'string') return; var aqui = txt(k), v = o[k];
+      try { if (aqui != null) { if (JUNTAR.indexOf(k) < 0) return; v = JSON.stringify(Object.assign({}, JSON.parse(v), JSON.parse(aqui))); } localStorage.setItem(k, v); } catch (e) {}
+    });
+  }
+  window.__respaldo = { armar: armar, huella: huella, restaurarOtros: restaurarOtros };
+})();
+// ===== Copia automática en Google Drive (vive en el marco, así sigue en cualquier página) =====
+// Solo pide el permiso drive.file: la app ve únicamente los archivos que ella misma creó.
+(function () {
+  // Identificador público de la app en Google Cloud (no es una contraseña). Vacío = la función no aparece. Ver docs/google-drive.md
+  var CLIENTE = '';
+  var PERMISO = 'https://www.googleapis.com/auth/drive.file', K = 'autodidacta-drive-v1', TK = 'autodidacta-drive-pase', API = 'https://www.googleapis.com/drive/v3/', SUBE = 'https://www.googleapis.com/upload/drive/v3/files';
+  var PRUEBAS = /^pruebas-|^localhost$|^127\.0\.0\.1$/.test(location.hostname), COPIAS = 10, MIN = 60000;
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  if (PRUEBAS && ls('autodidacta-drive-cliente')) CLIENTE = ls('autodidacta-drive-cliente');
+  var SIM = PRUEBAS && ls('autodidacta-drive-sim') === '1', R = window.__respaldo;
+  function leer() { try { return JSON.parse(ls(K)) || {}; } catch (e) { return {}; } }
+  function poner(o) { var s = Object.assign(leer(), o); try { localStorage.setItem(K, JSON.stringify(s)); } catch (e) {} avisar(); return s; }
+  var oyentes = [], fase = '', pase = null, cliente = null, cargando = null, sucia = null, fallos = 0, esperar = 0, ultGesto = 0;
+  function avisar() { oyentes = oyentes.filter(function (f) { try { f(estado()); return true; } catch (e) { return false; } }); }
+  function disponible() { return !!(CLIENTE || SIM); }
+  try { var g0 = JSON.parse(sessionStorage.getItem(TK) || 'null'); if (g0 && g0.c === (SIM ? 'sim' : CLIENTE)) pase = g0; } catch (e) {}
+  function hayPase(m) { return !!pase && pase.hasta - Date.now() > (m || 0); }
+  function guardarPase(p) { pase = p; try { if (p) sessionStorage.setItem(TK, JSON.stringify(p)); else sessionStorage.removeItem(TK); } catch (e) {} }
+  function estado() { var s = leer(); return { disponible: disponible(), simulado: SIM, on: !!s.on, correo: s.correo || '', ultimo: s.ultimo || 0, error: s.error || '', fase: fase, permiso: hayPase(), pendiente: !!sucia, desde: sucia ? sucia.t0 : 0, tam: s.tam || 0, carpeta: CARPETA }; }
+  function falla(cod, msg) { var e = new Error(msg || cod); e.cod = cod; return e; }
+
+  // ----- Permiso de Google -----
+  function cargar() {
+    if (cargando) return cargando;
+    cargando = new Promise(function (ok, no) {
+      if (!SIM && window.google && google.accounts && google.accounts.oauth2) { ok(); return; }
+      var s = document.createElement('script'); s.src = SIM ? 'drive-simulado.js' : 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = function () { ok(); };
+      s.onerror = function () { cargando = null; s.remove(); no(falla('red')); }; document.head.appendChild(s);
+    }); return cargando;
+  }
+  function oauth() { return SIM ? window.__googleSim && window.__googleSim.oauth2 : window.google && google.accounts && google.accounts.oauth2; }
+  // Hay que llamarlo dentro de un clic: Google abre una ventanita (la primera vez, para elegir la cuenta; después se cierra sola)
+  function pedirPase(primera) {
+    var O = oauth(); if (!O) { cargar().catch(function () {}); return Promise.reject(falla('cargando')); }
+    return new Promise(function (ok, no) {
+      cliente = O.initTokenClient({ client_id: CLIENTE || 'simulado', scope: PERMISO, include_granted_scopes: false,
+        callback: function (r) {
+          if (r.error) { no(falla(r.error === 'access_denied' ? 'negado' : 'permiso', r.error)); return; }
+          if ((' ' + (r.scope || '') + ' ').indexOf(' ' + PERMISO + ' ') < 0) { no(falla('negado')); return; }
+          guardarPase({ t: r.access_token, hasta: Date.now() + (+r.expires_in || 3600) * 1000 - 30000, c: SIM ? 'sim' : CLIENTE }); ok();
+        }, error_callback: function (e) { no(falla(e && e.type === 'popup_failed_to_open' ? 'ventana' : 'cerrada')); } });
+      var s = leer(), o = { prompt: primera ? 'select_account' : '' }; if (!primera && s.correo) o.login_hint = s.correo; cliente.requestAccessToken(o);
+    });
+  }
+
+  // ----- Pedidos a Drive -----
+  async function pedir(url, o) {
+    if (!hayPase()) throw falla('pase'); o = o || {}; o.headers = Object.assign({ Authorization: 'Bearer ' + pase.t }, o.headers || {});
+    var r; try { r = await (SIM ? window.__googleSim.fetch : fetch)(url, o); } catch (e) { throw falla('red'); }
+    if (r.ok || r.status === 308) return r;
+    var d = {}; try { d = (await r.json()).error || {}; } catch (e) {} var raz = (d.errors && d.errors[0] && d.errors[0].reason) || d.status || '';
+    if (r.status === 401) { guardarPase(null); throw falla('pase'); }
+    if (/storageQuota/i.test(raz)) throw falla('lleno'); if (r.status === 404) throw falla('falta');
+    if (r.status === 403 && /accessNotConfigured|SERVICE_DISABLED/i.test(raz + JSON.stringify(d))) throw falla('config'); if (r.status === 403 && !/rate/i.test(raz)) throw falla('permiso');
+    throw falla('servidor', r.status + ' ' + raz);
+  }
+  async function meta(url, o) { return (await pedir(url, o)).json(); }
+  function cuerpo(met, x) { return { method: met, headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify(x) }; }
+  function q(s) { return encodeURIComponent(s); }
+  var CARPETA = 'Biblioteca autodidacta' + (PRUEBAS ? ' (pruebas)' : ''), ENT = PRUEBAS ? 'pruebas' : 'publica';
+  function tiene(k, v) { return "appProperties has { key='" + k + "' and value='" + v + "' }"; }
+  async function carpeta() {
+    var L = (await meta(API + 'files?spaces=drive&fields=files(id)&orderBy=createdTime&q=' + q("mimeType='application/vnd.google-apps.folder' and trashed=false and " + tiene('carpeta', ENT)))).files;
+    if (L && L.length) return L[0].id;
+    return (await meta(API + 'files?fields=id', cuerpo('POST', { name: CARPETA, mimeType: 'application/vnd.google-apps.folder', appProperties: { carpeta: ENT }, description: 'Copias automáticas de tu biblioteca. Para recuperar una: menú → Copia en Google Drive.' }))).id;
+  }
+  async function copias() {
+    var L = [], pag = ''; do { var r = await meta(API + 'files?spaces=drive&pageSize=100&orderBy=modifiedTime desc&fields=nextPageToken,files(id,name,size,modifiedTime,appProperties)&q=' + q('trashed=false and ' + tiene('copia', ENT)) + (pag ? '&pageToken=' + q(pag) : '')); L = L.concat(r.files || []); pag = r.nextPageToken; } while (pag && L.length < 500);
+    return L.map(function (f) { var p = f.appProperties || {}; return { id: f.id, nombre: f.name, tam: +f.size || 0, t: +p.t || Date.parse(f.modifiedTime), equipo: p.equipo || '', disp: p.disp, dia: p.dia, h: p.h, fija: p.fija === '1', dossiers: +p.dossiers || 0, marcas: +p.marcas || 0, paginas: +p.paginas || 0 }; }).sort(function (a, b) { return b.t - a.t; });
+  }
+  async function subir(id, m, blob, avance) {
+    if (blob.size <= 4.5 * 1048576) {
+      var L = 'bib' + Math.random().toString(36).slice(2), b = new Blob(['--' + L + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(m) + '\r\n--' + L + '\r\nContent-Type: application/zip\r\n\r\n', blob, '\r\n--' + L + '--']);
+      return meta(SUBE + (id ? '/' + id : '') + '?uploadType=multipart&fields=id', { method: id ? 'PATCH' : 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + L }, body: b });
+    }
+    // Grande (muchas fotos): por tramos, y si se corta sigue donde iba
+    var c = cuerpo(id ? 'PATCH' : 'POST', m); c.headers['X-Upload-Content-Type'] = 'application/zip'; c.headers['X-Upload-Content-Length'] = String(blob.size);
+    var ses = (await pedir(SUBE + (id ? '/' + id : '') + '?uploadType=resumable&fields=id', c)).headers.get('Location'), i = 0, TR = 8 * 1048576, mal = 0; if (!ses) throw falla('servidor', 'sin sesión');
+    for (;;) {
+      var r; try { r = await pedir(ses, { method: 'PUT', headers: { 'Content-Range': 'bytes ' + (i < 0 ? '*' : i + '-' + (Math.min(blob.size, i + TR) - 1)) + '/' + blob.size }, body: i < 0 ? undefined : blob.slice(i, i + TR) }); }
+      catch (e) { if ((e.cod !== 'red' && e.cod !== 'servidor') || ++mal > 4) throw e; await new Promise(function (z) { setTimeout(z, 1500 * mal); }); i = -1; continue; }
+      if (r.status !== 308) return r.json();
+      var ra = /-(\d+)$/.exec(r.headers.get('Range') || ''); i = ra ? +ra[1] + 1 : 0; if (avance) avance(i / blob.size);
+    }
+  }
+
+  // ----- Guardar -----
+  function equipo() { var u = navigator.userAgent, n = /OPR\//.test(u) ? 'Opera' : /Edg\//.test(u) ? 'Edge' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : 'Navegador', s = /Windows/.test(u) ? 'Windows' : /Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iOS' : /Mac OS/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : ''; return n + (s ? ' en ' + s : ''); }
+  function hoy() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function vacia(antes, x) { return !!antes && ((antes.dossiers > 2 && x.dossiers < antes.dossiers / 2) || (antes.marcas > 9 && x.marcas < antes.marcas / 2) || (antes.paginas > 3 && x.paginas < antes.paginas / 2)); }
+  function turno(f) { return navigator.locks ? navigator.locks.request('autodidacta-drive', { ifAvailable: true }, function (l) { return l ? f() : false; }) : f(); }
+  var enCurso = null;
+  function guardar(forzar) { return enCurso || (enCurso = turno(function () { return guardar_(forzar); }).finally(function () { enCurso = null; })); }
+  async function guardar_(forzar) {
+    var s = leer(); if (!s.on) return false; fase = 'guardando'; avisar();
+    try {
+      var x = await R.huella(); if (!forzar && x.h === s.h) { sucia = null; return true; }
+      var disp = s.disp || Math.random().toString(36).slice(2, 10), C = (await copias()).filter(function (c) { return c.disp === disp && !c.fija; }), de = C.filter(function (c) { return c.dia === hoy(); })[0], blob = await R.armar();
+      // Si de pronto hay mucho menos que en la copia anterior, esa se conserva aparte y no se borra sola
+      if (C[0] && vacia(C[0], x)) { await meta(API + 'files/' + C[0].id + '?fields=id', cuerpo('PATCH', { name: C[0].nombre.replace(/\.zip$/, '') + ' (conservada).zip', appProperties: { fija: '1' } })); if (de && de.id === C[0].id) de = null; C.shift(); }
+      var m = { name: 'Biblioteca ' + hoy() + ' - ' + equipo() + '.zip', appProperties: { copia: ENT, disp: disp, dia: hoy(), t: String(Date.now()), h: x.h, equipo: equipo(), dossiers: String(x.dossiers), marcas: String(x.marcas), paginas: String(x.paginas) } };
+      if (de) await subir(de.id, m, blob); else { m.parents = [await carpeta()]; m.mimeType = 'application/zip'; await subir('', m, blob); }
+      var sobran = C.filter(function (c) { return c !== de; }).slice(COPIAS - 1); for (var i = 0; i < sobran.length; i++) await meta(API + 'files/' + sobran[i].id + '?fields=id', cuerpo('PATCH', { trashed: true })).catch(function () {}); // a la papelera de Drive, no se borran
+      if (!leer().on) return false; // se desconectó mientras tanto
+      poner({ disp: disp, h: x.h, ultimo: Date.now(), tam: blob.size, error: '' }); fallos = 0; esperar = 0; sucia = null;
+      try { var rk = JSON.parse(ls('autodidacta-respaldo-v1') || '{}') || {}; rk.last = Date.now(); localStorage.setItem('autodidacta-respaldo-v1', JSON.stringify(rk)); } catch (e) {}
+      return true;
+    } catch (e) {
+      if (!e.cod) console.error(e); fallos++; esperar = Date.now() + Math.min(30, Math.pow(2, fallos)) * MIN; if (!sucia) sucia = { h: '', t0: Date.now(), t: 0 };
+      if (leer().on) poner({ error: e.cod === 'pase' ? '' : e.cod || 'otro' }); return false;
+    } finally { fase = ''; avisar(); }
+  }
+  // Cada medio minuto mira si algo cambió; guarda cuando la persona para un momento, o a los cinco minutos si sigue de largo
+  var mirando = false, RITMO = { calma: MIN, largo: 5 * MIN, entre: 3 * MIN };
+  async function mirar(ya) {
+    var s = leer(); if (!s.on || !disponible() || mirando || enCurso) return; mirando = true;
+    try {
+      var x = await R.huella(), t = Date.now();
+      if (x.h === s.h) { if (sucia) { sucia = null; avisar(); } return; }
+      if (!sucia) { sucia = { h: x.h, t0: t, t: t }; avisar(); } else if (sucia.h !== x.h) { sucia.h = x.h; sucia.t = t; }
+      if (!hayPase() || navigator.onLine === false || t < esperar) return;
+      if (ya || !s.ultimo || ((t - sucia.t >= RITMO.calma || t - sucia.t0 >= RITMO.largo) && t - s.ultimo >= RITMO.entre)) await guardar();
+    } catch (e) { console.warn(e); } finally { mirando = false; }
+  }
+  setInterval(function () { if (document.visibilityState === 'visible') mirar(); }, 30000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') mirar(true); });
+  addEventListener('online', function () { esperar = 0; mirar(); });
+  addEventListener('storage', function (e) { if (e.key === K) avisar(); });
+
+  // ----- El permiso dura una hora: se renueva aprovechando un clic normal (abrir un dossier, volver al inicio), nunca a mitad de la lectura -----
+  function gesto(e) {
+    var s = leer(), t = Date.now(); if (!s.on || !disponible() || hayPase(10 * MIN) || t - ultGesto < 10 * MIN || navigator.onLine === false) return;
+    var a = e.target && e.target.closest && e.target.closest('a.open,#homeBtn,#casa,#irNotas'); if (!a && !(sucia && e.target.closest && e.target.closest('.wrap a,.wrap button'))) return; if (e.target.closest('dialog')) return;
+    if (!oauth()) { cargar().catch(function () {}); return; } ultGesto = t;
+    pedirPase(false).then(function () { esperar = 0; avisar(); mirar(); }, function (er) { if (er.cod === 'negado') poner({ error: 'negado' }); avisar(); });
+  }
+  var raiz = null; setInterval(function () { try { var d = document.getElementById('vista').contentDocument, r = d && d.documentElement; if (r && r !== raiz && d.readyState !== 'loading') { raiz = r; d.defaultView.addEventListener('click', gesto, true); } } catch (e) {} }, 700);
+  if (leer().on && disponible()) { setTimeout(function () { cargar().catch(function () {}); mirar(); }, 4000); }
+
+  window.__drive = {
+    estado: estado, alCambiar: function (f) { oyentes.push(f); }, preparar: cargar, copias: copias,
+    conectar: async function () {
+      var antes = leer(); await pedirPase(!antes.on); fase = 'conectando'; avisar();
+      try {
+        var u = (await meta(API + 'about?fields=user(emailAddress,displayName)')).user || {}, L = antes.on && antes.correo === u.emailAddress ? [] : await copias();
+        poner({ on: true, correo: u.emailAddress || '', disp: antes.disp || Math.random().toString(36).slice(2, 10), h: antes.correo === u.emailAddress ? antes.h : '', error: '' }); fallos = 0; esperar = 0;
+        L = L.filter(function (c) { return c.disp !== leer().disp; });
+        // La más reciente va primero, salvo que esté casi vacía al lado de otra
+        var M = L.slice().sort(function (a, b) { return b.dossiers * 50 + b.marcas + b.paginas - (a.dossiers * 50 + a.marcas + a.paginas); })[0]; if (M && vacia(M, L[0])) { L.splice(L.indexOf(M), 1); L.unshift(M); }
+        return L;
+      } finally { fase = ''; avisar(); }
+    },
+    guardar: function () { esperar = 0; return hayPase() ? guardar(true) : pedirPase(false).then(function () { return guardar(true); }); },
+    bajar: async function (id) { return (await pedir(API + 'files/' + encodeURIComponent(id) + '?alt=media')).arrayBuffer(); },
+    pase: function () { return hayPase() ? Promise.resolve() : pedirPase(false); },
+    desconectar: function () { var t = pase && pase.t, O = oauth(), s = leer(); guardarPase(null); sucia = null; try { localStorage.setItem(K, JSON.stringify({ disp: s.disp })); } catch (e) {} try { if (t && O) O.revoke(t, function () {}); } catch (e) {} avisar(); },
+    admin: PRUEBAS ? { caducar: function () { guardarPase(null); ultGesto = 0; avisar(); }, mirar: function () { return mirar(true); }, ritmo: RITMO } : null
+  };
+})();
+
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
 </script>
 </body>

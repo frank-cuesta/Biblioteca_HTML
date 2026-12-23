@@ -580,7 +580,7 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
     var sA = load(); if (sA.admin || sA.prueba) { sA.admin = false; sA.prueba = false; save(sA); }
     var dA = JSON.parse(localStorage.getItem('autodidacta-descanso-v1') || '{}'); if (dA.prueba30 || dA.protector5 || dA.cartasTodas) { delete dA.prueba30; delete dA.protector5; delete dA.cartasTodas; localStorage.setItem('autodidacta-descanso-v1', JSON.stringify(dA)); }
     var vA = JSON.parse(localStorage.getItem('autodidacta-voz-v1') || '{}'); if (vA.forzar) { delete vA.forzar; localStorage.setItem('autodidacta-voz-v1', JSON.stringify(vA)); }
-    localStorage.removeItem('autodidacta-voces-extra'); localStorage.removeItem('autodidacta-noche-prueba'); localStorage.removeItem('autodidacta-descanso-demo'); sessionStorage.removeItem('autodidacta-inicio-demo'); sessionStorage.removeItem('autodidacta-dictado-admin');
+    localStorage.removeItem('autodidacta-voces-extra'); localStorage.removeItem('autodidacta-noche-prueba'); ['autodidacta-drive-sim', 'autodidacta-drive-sim-falla', 'autodidacta-drive-cliente'].forEach(function (k) { localStorage.removeItem(k); }); localStorage.removeItem('autodidacta-descanso-demo'); sessionStorage.removeItem('autodidacta-inicio-demo'); sessionStorage.removeItem('autodidacta-dictado-admin');
   } catch (e) {}
   function dzCfg() { try { return JSON.parse(localStorage.getItem('autodidacta-descanso-v1') || '{}') || {}; } catch (e) { return {}; } }
   function dzSet(d) { try { localStorage.setItem('autodidacta-descanso-v1', JSON.stringify(d)); } catch (e) {} }
@@ -599,6 +599,7 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
         '<h3>Descanso del pomodoro</h3><div class="fila"><button class="b" data-a="dz-invitacion">Ver la invitación al descanso</button><button class="b" data-a="dz-entrar">Entrar al descanso ahora</button><button class="b" data-a="dz-fin">Ver «¿Volvemos a leer?»</button><button class="b" data-a="dz-protector">Ver el protector</button><button class="b" data-a="dz-respirar">Ver la respiración</button><button class="b" data-a="dz-cartas">Ver las cartas</button></div><p style="color:#7a6e60;margin:8px 0 10px;font-size:13.5px">' + (window.__descansoAdmin ? 'Se abren aquí mismo, en el pomodoro de este dossier.' : 'Abren el dossier de ejemplo y muestran esa pantalla del pomodoro.') + '</p><div class="fila"><label class="tg"><input type="checkbox" data-a="dz-prueba30" ' + (dz.prueba30 ? 'checked' : '') + '> Descanso de prueba de 30 segundos</label><label class="tg"><input type="checkbox" data-a="dz-protector5" ' + (dz.protector5 ? 'checked' : '') + '> Protector a los 5 segundos</label><label class="tg"><input type="checkbox" data-a="dz-cartasTodas" ' + (dz.cartasTodas ? 'checked' : '') + '> Cartas de todas las partes (aunque no estén terminadas)</label><button class="b r" data-a="dz-cartasReset">Apagar todas las estrellas de las cartas</button></div><div class="fila" style="margin-top:10px"><span style="color:#7a6e60">Botón «Descanso»: <b>' + (dz.desbloqueado ? 'desbloqueado' : 'bloqueado') + '</b></span><button class="b" data-a="dz-desbloquear">Desbloquear</button><button class="b r" data-a="dz-bloquear">Volver a bloquear</button></div>' +
         (window.encAbrir ? '<h3>Bienvenida</h3><div class="fila"><button class="b" data-a="entrada">Ver la entrada de bienvenida</button><button class="b" data-a="encuesta">Abrir la encuesta</button></div>' : '') +
         '<h3>Inicio</h3><div class="fila"><button class="b" data-a="in-nuevo">Verlo como alguien nuevo</button><button class="b" data-a="in-listo">Con un dossier recién creado</button><button class="b" data-a="in-normal">Volver al mío</button></div><div class="fila"><label class="tg"><input type="checkbox" data-a="noche" ' + (lsv('autodidacta-noche-prueba') === 'lampara' ? 'checked' : '') + '> Modo oscuro «Lámpara» (descartado, en reciclaje)</label></div>' +
+        '<h3>Copia en Google Drive</h3><p style="color:#7a6e60;margin:0 0 8px;font-size:13.5px">El Google simulado sirve para recorrerlo todo sin cuenta: las copias quedan en este navegador.</p><div class="fila"><label class="tg"><input type="checkbox" data-a="dr-sim" ' + (lsv('autodidacta-drive-sim') === '1' ? 'checked' : '') + '> Google simulado</label><button class="b" data-a="dr-ver">Abrir la ventana</button><button class="b" data-a="dr-caducar">Que caduque el permiso</button></div><div class="fila"><label class="tg"><input type="checkbox" data-a="dr-red" ' + (lsv('autodidacta-drive-sim-falla') === 'red' ? 'checked' : '') + '> Simular sin internet</label><label class="tg"><input type="checkbox" data-a="dr-lleno" ' + (lsv('autodidacta-drive-sim-falla') === 'lleno' ? 'checked' : '') + '> Simular Drive lleno</label><button class="b r" data-a="dr-borrar">Borrar las copias simuladas</button></div><div class="fila"><button class="b" data-a="dr-id">Probar con mi identificador de Google</button></div>' +
         '<h3>Voces del audiolibro (Kitten TTS 2 Mini)</h3><p style="color:#7a6e60;margin:0 0 8px;font-size:13.5px">' + vozEstado() + '</p><div class="fila"><label class="tg"><input type="checkbox" data-a="vz-extra" ' + (lsv('autodidacta-voces-extra') === '1' ? 'checked' : '') + '> Mostrar también las otras nueve voces</label></div><div class="fila"><button class="b" data-a="vz-auto">Que la app elija cómo correrla</button><button class="b" data-a="vz-gpu">Forzar tarjeta gráfica</button><button class="b" data-a="vz-cpu">Forzar procesador</button><button class="b r" data-a="vz-borrar">Borrar las voces descargadas</button></div>' +
         '<h3>Lectura guiada</h3><div class="fila"><button class="b" data-a="lg-probar">Probarla</button><button class="b" data-a="lg-aviso">Volver a mostrar la indicación</button></div>' +
         '<h3>Secciones nuevas (en construcción)</h3><div class="fila"><button class="b" data-a="irNotas">Abrir Notas</button><button class="b" data-a="irCafe">Abrir Cafetería</button><button class="b" data-a="notasEj">Crear notas libres de ejemplo</button><button class="b" data-a="notasBorrar">Borrar las notas libres</button></div>' +
@@ -625,6 +626,16 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
         if (window.__descansoAdmin && window.__descansoAdmin[k]) { ov.cerrar(); window.__descansoAdmin[k](); return; }
         try { localStorage.setItem('autodidacta-descanso-demo', JSON.stringify({ a: k, ts: Date.now() })); } catch (er) {}
         location.href = location.pathname + '?leer=' + encodeURIComponent('dossiers/la-curva-del-olvido.html'); return;
+      }
+      if (/^dr-/.test(a)) {
+        var MD = window.parent && window.parent.__drive, pon = function (k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} };
+        if (a === 'dr-red' || a === 'dr-lleno') { pon('autodidacta-drive-sim-falla', t.checked ? a.slice(3) : ''); redibujar(); return; }
+        if (a === 'dr-caducar') { if (MD && MD.admin) MD.admin.caducar(); t.textContent = 'Listo: el permiso caducó'; return; }
+        if (a === 'dr-borrar') { indexedDB.deleteDatabase('autodidacta-drive-sim'); if (lsv('autodidacta-drive-sim') === '1') pon('autodidacta-drive-v1', ''); }
+        if (a === 'dr-sim') { pon('autodidacta-drive-sim', t.checked ? '1' : ''); pon('autodidacta-drive-sim-falla', ''); pon('autodidacta-drive-v1', ''); }
+        if (a === 'dr-id') { var idg = prompt('Pega el identificador de cliente (termina en .apps.googleusercontent.com). Déjalo vacío para quitarlo.', lsv('autodidacta-drive-cliente') || ''); if (idg === null) return; idg = idg.trim(); if (idg && !/^[\w-]+\.apps\.googleusercontent\.com$/.test(idg)) { aviso('Eso no parece un identificador de cliente.'); return; } pon('autodidacta-drive-cliente', idg); pon('autodidacta-drive-sim', ''); pon('autodidacta-drive-v1', ''); }
+        if (a === 'dr-ver' && MD && !MD.estado().disponible) { pon('autodidacta-drive-sim', '1'); }
+        try { sessionStorage.removeItem('autodidacta-drive-pase'); if (a !== 'dr-borrar') sessionStorage.setItem('autodidacta-drive-ver', '1'); } catch (e) {} (window.parent || window).location.reload(); return;
       }
       if (a === 'noche') { try { if (t.checked) localStorage.setItem('autodidacta-noche-prueba', 'lampara'); else localStorage.removeItem('autodidacta-noche-prueba'); } catch (e) {} if (BOT.donde === 'biblioteca') { if (t.checked) document.documentElement.setAttribute('data-noche', 'lampara'); else document.documentElement.removeAttribute('data-noche'); } return; }
       if (/^in-/.test(a)) { try { if (a === 'in-normal') sessionStorage.removeItem('autodidacta-inicio-demo'); else sessionStorage.setItem('autodidacta-inicio-demo', a.slice(3)); } catch (e) {} ov.cerrar(); location.hash = '#inicio'; location.reload(); return; }
@@ -1521,6 +1532,7 @@ dialog.exp::backdrop{background:rgba(20,18,15,.35)}
   <button class="side-item" id="expBtn"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Exportar notas</button>
   <button class="side-item" id="impBtn"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 14v5.5h14V14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Importar dossiers</button>
   <div class="side-sep"></div>
+  <button class="side-item" id="drvBtn" hidden><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96 6 6 0 0 1 11.5 1.2A3.9 3.9 0 0 1 17.5 18.5M12 20v-7.5M9 15l3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Copia en Google Drive</span><i class="pt" hidden></i></button>
   <button class="side-item" id="cfgBtn"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>Configuración</button>
   <div class="side-sep"></div>
   <button class="side-item" id="guiaBtn" data-gm="encuesta"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 1 3 6.2L4 19l.9-2.9A8 8 0 0 1 4 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg><span>Volver a la bienvenida</span></button>
@@ -1528,6 +1540,21 @@ dialog.exp::backdrop{background:rgba(20,18,15,.35)}
   <p class="side-foot">Todo se queda en este navegador.</p>
 </aside>
 <dialog class="tocd" id="tocd" aria-labelledby="tocdT"><div class="tocd-h"><div><p id="tocdE"></p><h2 id="tocdT"></h2></div><button class="side-x" id="tocdX" aria-label="Cerrar"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><ol class="tocd-l" id="tocdL"></ol><div class="tocd-f"><a class="btn pri open" id="tocdOpen" href="#">Abrir dossier</a></div></dialog>
+<dialog class="exp drv" id="drv" aria-labelledby="drvT">
+  <div class="eh"><div><h2 id="drvT">Copia en Google Drive</h2><p id="drvS"></p></div><button class="side-x" id="drvX" aria-label="Cerrar"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div id="drvB"></div>
+</dialog>
+<style>
+dialog.drv{width:min(560px,94vw)}dialog.drv[open]{animation:tocIn .32s cubic-bezier(.2,.8,.2,1)}
+.drv-c{padding:4px 22px 22px;font-size:15.5px;line-height:1.6}.drv-c>p{margin:0 0 14px;color:var(--ink-2)}
+.drv-est{display:flex;align-items:center;gap:14px;padding:16px 18px;margin:0 0 16px;border-radius:12px;background:var(--panel)}
+.drv-est i{flex:none;width:12px;height:12px;border-radius:50%;background:#5f8f56}.drv-est.pausa i{background:#c98b2d}.drv-est.mal i{background:#c4513c}.drv-est.va i{background:var(--accent);animation:drvP 1s ease-in-out infinite alternate}@keyframes drvP{to{opacity:.3}}
+.drv-est b{display:block;font-weight:600;color:var(--ink)}.drv-est small{display:block;font-size:14px;color:var(--ink-2);overflow-wrap:anywhere}
+.drv-acc{display:flex;flex-wrap:wrap;gap:10px}.drv-acc .lk,.drv-l .lk{border:0;background:none;padding:10px 4px;color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px;cursor:pointer;font-size:14.5px}.drv-acc .lk:hover,.drv-l .lk:hover{color:var(--accent)}
+.drv-n{margin:16px 0 0!important;font-size:14px;color:var(--quiet)!important}.drv-n a{color:inherit}
+.drv-l{list-style:none;margin:0 0 14px;padding:0;max-height:46vh;overflow:auto;border-top:1px solid var(--rule)}.drv-l li{display:flex;align-items:center;gap:14px;padding:12px 2px;border-bottom:1px solid var(--rule)}.drv-l div{flex:1}.drv-l b{font-weight:600}.drv-l small{display:block;color:var(--quiet);font-size:13.5px}.drv-l .btn{flex:none}
+#drvBtn .pt{margin-left:auto;width:9px;height:9px;border-radius:50%;background:#5f8f56}#drvBtn .pt.pausa{background:#c98b2d}#drvBtn .pt.mal{background:#c4513c}#drvBtn .pt[hidden]{display:none}
+</style>
 <dialog class="imp" id="imp" aria-labelledby="impT">
   <div class="exp"><div class="eh"><div><h2 id="impT">Importar</h2><p>Recupera un respaldo, o agrega dossiers a tu biblioteca.</p></div><button class="side-x" id="impX" aria-label="Cerrar"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div></div>
   <div class="drop" id="impDrop"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 14v5.5h14V14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -2320,7 +2347,7 @@ function href0(p) {
 }
 function renderBanner() {
   const bn = $('banner'); let html = '';
-  if (true) { const ds = withN().filter(x => x.dossier); html = respaldoPendiente(ds) ? '<p><strong>Guarda un respaldo de tu biblioteca.</strong> Tus dossiers y tus notas viven en este navegador: si borras sus datos, se pierden. El respaldo es un archivo .zip que puedes volver a importar cuando quieras.</p><div class="bk"><button class="btn pri" id="bkGo">Descargar respaldo</button><button class="btn" id="bkNo">Hoy no</button></div>' : ''; bn.innerHTML = html; bn.hidden = !html; return; }
+  if (true) { const ds = withN().filter(x => x.dossier); const dv = drvAviso(); html = dv != null ? dv : respaldoPendiente(ds) ? '<p><strong>Guarda un respaldo de tu biblioteca.</strong> Tus dossiers y tus notas viven en este navegador: si borras sus datos, se pierden. El respaldo es un archivo .zip que puedes volver a importar cuando quieras.</p><div class="bk">' + (DRV && DRV.estado().disponible ? '<button class="btn pri" id="bkDr">Guardar solo en Google Drive</button><button class="btn" id="bkGo">Descargar respaldo</button>' : '<button class="btn pri" id="bkGo">Descargar respaldo</button>') + '<button class="btn" id="bkNo">Hoy no</button></div>' : ''; bn.innerHTML = html; bn.hidden = !html; return; }
   if (needReconnect && location.protocol === 'file:') html = '<p><strong>Reconecta la carpeta para que la biblioteca se mantenga al día sola.</strong> Por seguridad, el navegador pide permiso de nuevo al abrir la biblioteca. Si te ofrece la opción «Permitir en cada visita», elígela y no volverá a preguntar.</p><button class="btn pri" id="reconnect">Reconectar carpeta</button>';
   else if (location.protocol !== 'file:') html = '<p><strong>Abre este archivo desde tu computador.</strong> Parece que lo estás viendo en una vista previa o en internet; desde ahí los dossiers no se pueden abrir. Descárgalo, guárdalo en la carpeta de tus dossiers y ábrelo con doble clic.</p>';
   else if (items.length && cfg.mode === 'legacy') html = '<p><strong>Pulsa Actualizar</strong> para que la biblioteca vuelva a calcular dónde están tus dossiers.</p>';
@@ -4484,21 +4511,72 @@ function guardarInsignias() {
 }
 
 // ----- Respaldo completo (formato nuevo): dossiers + notas + colecciones + progreso + ajustes -----
-const RESP_ID = 'biblioteca-autodidacta';
+// ===== Respaldo completo: arma el .zip con todo lo que hay en este navegador =====
+// Va en el marco (copia automática en Google Drive) y en la biblioteca (descarga a mano): lee directo del almacenamiento, así que sirve estando en cualquier página
+(function () {
+  var N = { ajustes: 'autodidacta-ajustes-v1', colecciones: 'autodidacta-series-v1', estados: 'autodidacta-estados-v1', fijados: 'autodidacta-fijados-v1', guia: 'autodidacta-guia-v1', perfil: 'autodidacta-perfil-v1', ganchos: 'autodidacta-ganchos-v1', letras: 'autodidacta-letras-v1', pomodoro: 'autodidacta-pomodoro-v1', llaveros: 'autodidacta-llaveros-v1', descanso: 'autodidacta-descanso-v1' };
+  // Lo que se guarda tal cual; los de JUNTAR se mezclan entrada por entrada al restaurar, los demás solo entran si aquí no hay nada
+  var OTROS = ['autodidacta-cartas-v1', 'autodidacta-leyenda-v1', 'autodidacta-generales-en-cuaderno', 'autodidacta-estilo', 'autodidacta-lectura-guiada', 'autodidacta-pista-v1', 'dossier-modo', 'dossier-resaltador-pref'], JUNTAR = OTROS.slice(0, 3);
+  function txt(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function json(k, d) { try { var v = JSON.parse(txt(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function abrir(n, v, crear) { return new Promise(function (ok, no) { var r = indexedDB.open(n, v); r.onupgradeneeded = function () { crear(r.result); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; }); }
+  function todo(db, n) { return new Promise(function (ok, no) { var L = [], q = db.transaction(n).objectStore(n).openCursor(); q.onsuccess = function () { var c = q.result; if (!c) { ok(L); return; } L.push([c.key, c.value]); c.continue(); }; q.onerror = function () { no(q.error); }; }); }
+  async function archivos() { var d = await abrir('autodidacta-archivos', 1, function (x) { x.createObjectStore('f'); }); try { return await todo(d, 'f'); } finally { d.close(); } }
+  async function bloc() { var d = await abrir('autodidacta-notas', 2, function (x) { ['notas', 'fotos'].forEach(function (n) { if (!x.objectStoreNames.contains(n)) x.createObjectStore(n, { keyPath: 'id' }); }); }); try { return { notas: (await todo(d, 'notas')).map(function (x) { return x[1]; }), fotos: (await todo(d, 'fotos')).map(function (x) { return x[1]; }) }; } finally { d.close(); } }
+  function dossiers() { return json('autodidacta-indice-v1', []).filter(function (x) { return x && x.dossier; }); }
+
+  // Huella: cambia si cambió algo que valga la pena guardar. También cuenta lo que hay, para notar si algo se vació
+  async function huella() {
+    var h1 = 0x811c9dc5, h2 = 5381; function mete(s) { s = String(s); for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 0x01000193); h2 = (Math.imul(h2, 33) + c) | 0; } }
+    var F = await archivos(), B = await bloc(), D = dossiers(), marcas = 0;
+    F.forEach(function (x) { mete(x[0] + ':' + x[1].mod + ':' + x[1].blob.size); });
+    B.notas.forEach(function (n) { mete(n.id + ':' + (n.editada || 0) + ':' + (n.html || n.texto || '').length); }); B.fotos.forEach(function (f) { mete(f.id); });
+    D.forEach(function (d) { var s = txt(d.key); if (!s) return; mete(d.key + s); try { marcas += (JSON.parse(s).highlights || []).length; } catch (e) {} });
+    ['ajustes', 'colecciones', 'estados', 'fijados', 'perfil', 'ganchos', 'letras', 'pomodoro', 'llaveros'].forEach(function (k) { mete(k + (txt(N[k]) || '')); }); OTROS.forEach(function (k) { mete(k + (txt(k) || '')); });
+    return { h: (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36), dossiers: F.length, marcas: marcas, paginas: B.notas.length };
+  }
+
+  var CRC = (function () { var t = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u) { var c = 0xffffffff; for (var i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+  async function comprimir(u) { return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); }
+  async function zip(files) {
+    var te = new TextEncoder(), partes = [], cen = [], off = 0, ctam = 0;
+    function cab(n, campos) { var v = new DataView(new ArrayBuffer(n)); campos.forEach(function (c) { if (c[2] === 4) v.setUint32(c[0], c[1], true); else v.setUint16(c[0], c[1], true); }); return v; }
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i], nom = te.encode(f.name), cr = typeof f.data === 'string' ? te.encode(f.data) : f.data, crc = crc32(cr), m = 0, d = cr;
+      if (typeof CompressionStream === 'function' && !/\.(webp|jpg)$/.test(f.name)) { var z = await comprimir(cr); if (z.length < cr.length) { d = z; m = 8; } }
+      var t = new Date(f.date || Date.now()), hh = (t.getHours() << 11) | (t.getMinutes() << 5) | (t.getSeconds() >> 1), ff = ((t.getFullYear() - 1980) << 9) | ((t.getMonth() + 1) << 5) | t.getDate();
+      partes.push(cab(30, [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, m, 2], [10, hh, 2], [12, ff, 2], [14, crc, 4], [18, d.length, 4], [22, cr.length, 4], [26, nom.length, 2]]), nom, d);
+      cen.push(cab(46, [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, m, 2], [12, hh, 2], [14, ff, 2], [16, crc, 4], [20, d.length, 4], [24, cr.length, 4], [28, nom.length, 2], [42, off, 4]]), nom);
+      off += 30 + nom.length + d.length; ctam += 46 + nom.length;
+    }
+    return new Blob(partes.concat(cen, [cab(22, [[0, 0x06054b50, 4], [8, files.length, 2], [10, files.length, 2], [12, ctam, 4], [16, off, 4]])]), { type: 'application/zip' });
+  }
+  async function armar(o) {
+    o = o || {}; var files = [], notas = {}, D = dossiers(), F = await archivos(), B = await bloc(), i;
+    for (i = 0; i < F.length; i++) files.push({ name: 'dossiers/' + String(F[i][0]).replace(/^dossiers\//, ''), data: new Uint8Array(await F[i][1].blob.arrayBuffer()), date: F[i][1].mod });
+    D.forEach(function (d) { var s = json(d.key, null); if (s) notas[d.key] = s; });
+    var est = { app: 'biblioteca-autodidacta', version: 1, fecha: new Date().toISOString(), rutas: D.map(function (x) { return { path: x.path, key: x.key, title: x.title }; }), notas: notas, hoja: (json('autodidacta-notas-ajustes-v1', null) || {}).hoja, otros: {} };
+    Object.keys(N).forEach(function (k) { var v = json(N[k], null); if (v != null) est[k] = v; }); OTROS.forEach(function (k) { var v = txt(k); if (v != null) est.otros[k] = v; });
+    files.push({ name: 'estado-biblioteca.json', data: JSON.stringify(est) });
+    if (B.notas.length) files.push({ name: 'cuadernos/paginas.json', data: JSON.stringify(B.notas) });
+    for (i = 0; i < B.fotos.length; i++) files.push({ name: 'cuadernos/fotos/' + B.fotos[i].id + (B.fotos[i].blob.type === 'image/jpeg' ? '.jpg' : '.webp'), data: new Uint8Array(await B.fotos[i].blob.arrayBuffer()) });
+    if (o.md) files.push({ name: 'notas/todas-las-notas.md', data: o.md });
+    files.push({ name: 'LEEME.txt', data: 'Respaldo de tu Biblioteca autodidacta (' + new Date().toLocaleString('es-CO') + ').\n\nPara restaurarlo: abre la biblioteca, menú → Importar, y elige este archivo .zip tal cual (sin descomprimir).\nSe recuperan tus dossiers, tus cuadernos con sus fotos, tus notas, resaltados y respuestas, tus pasadores, tus colecciones, tu progreso y tus ajustes.\n' + (o.md ? '\nEn notas/todas-las-notas.md tienes además todas tus notas en texto, para leerlas o pasárselas a una IA.\n' : '') });
+    return zip(files);
+  }
+  function restaurarOtros(o) {
+    OTROS.forEach(function (k) {
+      if (!o || typeof o[k] !== 'string') return; var aqui = txt(k), v = o[k];
+      try { if (aqui != null) { if (JUNTAR.indexOf(k) < 0) return; v = JSON.stringify(Object.assign({}, JSON.parse(v), JSON.parse(aqui))); } localStorage.setItem(k, v); } catch (e) {}
+    });
+  }
+  window.__respaldo = { armar: armar, huella: huella, restaurarOtros: restaurarOtros };
+})();
+
 async function exportarRespaldo() {
   toast('Armando el respaldo…');
-  const files = [], notas = {}, ds = items.filter(x => x.dossier);
-  for (const k of await vkeys()) { const r = await vget(k); if (!r) continue; files.push({ name: 'dossiers/' + k.replace(/^dossiers\//, ''), data: new Uint8Array(await r.blob.arrayBuffer()), date: r.mod }); }
-  ds.forEach(it => { const st = load(it.key, null); if (st) notas[it.key] = st; });
-  const estado = { app: RESP_ID, ganchos: load('autodidacta-ganchos-v1', null) || undefined, letras: load('autodidacta-letras-v1', null) || undefined, hoja: (load('autodidacta-notas-ajustes-v1', null) || {}).hoja, version: 1, fecha: new Date().toISOString(), rutas: ds.map(x => ({ path: x.path, key: x.key, title: x.title })), notas, colecciones: serCfg, estados, fijados, guia: guia(), perfil: perfil(), ajustes: AJ, pomodoro: load('autodidacta-pomodoro-v1', null), llaveros: load('autodidacta-llaveros-v1', null), descanso: load('autodidacta-descanso-v1', null) };
-  files.push({ name: 'estado-biblioteca.json', data: JSON.stringify(estado) });
-  // tus cuadernos: páginas y fotos del bloc (IndexedDB autodidacta-notas)
-  const CB = await blocTodo().catch(() => ({ notas: [], fotos: [] }));
-  if (CB.notas.length) files.push({ name: 'cuadernos/paginas.json', data: JSON.stringify(CB.notas) });
-  for (const f of CB.fotos) files.push({ name: 'cuadernos/fotos/' + f.id + (f.blob.type === 'image/jpeg' ? '.jpg' : '.webp'), data: new Uint8Array(await f.blob.arrayBuffer()) });
-  files.push({ name: 'notas/todas-las-notas.md', data: allMd() });
-  files.push({ name: 'LEEME.txt', data: 'Respaldo de tu Biblioteca del autodidacta (' + new Date().toLocaleString('es-CO') + ').\n\nPara restaurarlo: abre la biblioteca, menú → Importar, y elige este archivo .zip tal cual (sin descomprimir).\nSe recuperan tus dossiers, tus cuadernos con sus fotos, tus notas, resaltados y respuestas, tus pasadores, tus colecciones, tu progreso y tus ajustes.\n\nEn notas/todas-las-notas.md tienes además todas tus notas en texto, para leerlas o pasárselas a una IA.\n' });
-  dl('respaldo-biblioteca-' + stamp() + '.zip', makeZip(files));
+  dl('respaldo-biblioteca-' + stamp() + '.zip', await window.__respaldo.armar({ md: allMd() })); // src/drive/respaldo.js: el mismo que va a Google Drive
   const r = load(RK, {}); r.last = Date.now(); store(RK, r); renderView();
   toast('Respaldo descargado. Guárdalo en un lugar seguro.');
 }
@@ -4521,6 +4599,7 @@ async function restaurarRespaldo(E) {
   Object.entries(est.notas || {}).forEach(([k, v]) => { const cur = load(k, null); if (!cur || (v.updated || '') > (cur.updated || '')) { store(k, v); nN++; } });
   await blocRestaurar(E).catch(e => console.warn(e));
   if (est.colecciones) { const C = est.colecciones; serCfg.custom = (serCfg.custom || []).concat((C.custom || []).filter(c => !(serCfg.custom || []).some(o => o.id === c.id))); serCfg.assign = Object.assign({}, C.assign || {}, serCfg.assign || {}); store(SER, serCfg); }
+  if (est.otros) window.__respaldo.restaurarOtros(est.otros);
   if (est.letras) store('autodidacta-letras-v1', Object.assign({}, est.letras, load('autodidacta-letras-v1', {}) || {}));
   if (est.hoja && !load('autodidacta-notas-ajustes-v1', null)) store('autodidacta-notas-ajustes-v1', { hoja: est.hoja });
   if (est.ganchos) store('autodidacta-ganchos-v1', Object.assign({}, load('autodidacta-ganchos-v1', {}) || {}, est.ganchos));
@@ -4538,6 +4617,53 @@ async function restaurarRespaldo(E) {
 
 // ----- Colección de llaveros: botones de la vitrina y del modo administrador -----
 try { if (window.Coleccion && !window.__LEER) window.Coleccion.enBiblioteca(); } catch (e) {}
+// ----- Copia en Google Drive: la ventana del menú. El motor vive en el marco (src/drive/drive.js) -----
+const DRV = (() => { try { return window.parent !== window && window.parent.__drive || null; } catch (e) { return null; } })();
+const DRV_MAL = { negado: 'Falta aceptar el permiso para guardar en tu Drive.', permiso: 'Google no dejó guardar. Vuelve a conectar tu cuenta.', lleno: 'Tu Google Drive no tiene espacio. Libera un poco y la copia sigue sola.', red: 'No hay conexión. La copia sigue sola cuando vuelva.', servidor: 'Google no respondió. Lo intento de nuevo en unos minutos.', config: 'La conexión con Google todavía no está lista en esta app.', ventana: 'Tu navegador bloqueó la ventana de Google. Permite las ventanas emergentes de esta página e inténtalo otra vez.', cargando: 'Google todavía está cargando. Inténtalo en unos segundos.', otro: 'Algo falló al armar la copia. Lo intento de nuevo en unos minutos.' };
+let DRVV = '', DRVL = [], DRVM = '';
+function hace(t) { const m = Math.round((Date.now() - t) / 60000), d = new Date(t), h = d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }); if (m < 1) return 'hace un momento'; if (m < 60) return 'hace ' + pl(m, 'minuto', 'minutos'); const y = new Date(); if (d.toDateString() === y.toDateString()) return 'hoy, ' + h; y.setDate(y.getDate() - 1); return (d.toDateString() === y.toDateString() ? 'ayer' : d.toLocaleDateString('es-CO', { day: 'numeric', month: 'long' })) + ', ' + h; }
+function drvLuz(s) { return s.error && s.error !== 'red' ? 'mal' : (!s.permiso && s.pendiente) || s.error === 'red' ? 'pausa' : ''; }
+function drvPintar(s) {
+  s = s || DRV.estado(); const b = $('drvBtn'), p = b.querySelector('.pt'); b.hidden = !s.disponible; p.hidden = !s.on; p.className = 'pt ' + drvLuz(s);
+  const pie = document.querySelector('.side-foot'); if (pie && s.disponible) pie.textContent = s.on ? 'Todo se queda en este navegador, con copia en tu Google Drive.' : 'Todo se queda en este navegador.';
+  if (!$('drv').open) return; let h = '';
+  $('drvS').textContent = DRVV === 'lista' ? 'Elige cuál quieres recuperar.' : s.on ? s.correo : 'Tu biblioteca, a salvo aunque cambies de computador.';
+  if (!s.on) h = `<p>Tus dossiers, notas, cuadernos y progreso viven solo en este navegador. Si conectas tu Google Drive, la app guarda una copia sola mientras estudias.</p>${DRVM ? `<div class="drv-est mal"><i></i><div>${esc(DRVM)}</div></div>` : ''}<div class="drv-acc"><button class="btn pri" data-dr="conectar"${s.fase ? ' disabled' : ''}>${s.fase ? 'Conectando…' : 'Conectar con Google Drive'}</button></div><p class="drv-n">La app solo puede ver los archivos que ella misma crea, nada más de tu Drive. <a href="privacidad.html" target="_blank" rel="noopener">Privacidad</a></p>`;
+  else if (DRVV === 'lista') h = `${DRVL.length ? `<ul class="drv-l">${DRVL.map((c, i) => `<li><div><b>${esc(hace(c.t).replace(/^./, x => x.toUpperCase()))}</b><small>${esc(c.equipo)} · ${pl(c.dossiers, 'dossier', 'dossiers')} · ${pl(c.marcas, 'resaltado', 'resaltados')}${c.paginas ? ' · ' + pl(c.paginas, 'página', 'páginas') : ''}${c.fija ? ' · conservada' : ''}</small></div><button class="btn" data-dr="traer" data-i="${i}">Recuperar</button></li>`).join('')}</ul>` : '<p>Todavía no hay copias en tu Drive.</p>'}<div class="drv-acc"><button class="lk" data-dr="volver">Volver</button></div><p class="drv-n">Se suma a lo que ya tienes aquí: no se borra ningún dossier, y de cada nota se queda la versión más reciente.</p>`;
+  else if (DRVV === 'hallada') { const c = DRVL[0]; h = `<p>Ya había una copia de tu biblioteca en esta cuenta. ¿La traigo a este navegador?</p><div class="drv-est"><i></i><div><b>${esc(hace(c.t).replace(/^./, x => x.toUpperCase()))}</b><small>${esc(c.equipo)} · ${pl(c.dossiers, 'dossier', 'dossiers')} · ${pl(c.marcas, 'resaltado', 'resaltados')}</small></div></div><div class="drv-acc"><button class="btn pri" data-dr="traer" data-i="0">Traerla</button><button class="btn" data-dr="volver">Ahora no</button></div><p class="drv-n">Se suma a lo que ya tienes aquí. Nada se borra.</p>`; }
+  else if (DRVV === 'trayendo') h = '<div class="drv-est va"><i></i><div><b>Trayendo tu biblioteca…</b><small>No cierres esta página.</small></div></div>';
+  else {
+    const l = drvLuz(s), va = !!s.fase, ult = s.ultimo ? 'Última copia: ' + hace(s.ultimo) : 'Tu primera copia sale en unos segundos';
+    const t = va ? ['Guardando…', 'Puedes seguir en lo tuyo.'] : s.error ? ['La copia está detenida', DRV_MAL[s.error] || DRV_MAL.otro] : l === 'pausa' ? ['Hay cambios por guardar', 'Google pide renovar el permiso cada hora. Toca «Guardar ahora», o se renueva solo cuando abras un dossier.'] : ['Todo guardado', ult]; if (!va && !s.error && !l && s.pendiente) t[0] = 'Guardando tus cambios en breve';
+    h = `<div class="drv-est ${va ? 'va' : l}"><i></i><div><b>${esc(t[0])}</b><small>${esc(DRVM || t[1])}${(s.error || l) && s.ultimo && !va ? '<br>' + esc(ult) : ''}</small></div></div><div class="drv-acc"><button class="btn pri" data-dr="guardar"${va ? ' disabled' : ''}>Guardar ahora</button><button class="btn" data-dr="lista">Recuperar una copia</button><button class="lk" data-dr="desconectar">Desconectar</button></div><p class="drv-n">Se guarda sola en la carpeta «${esc(s.carpeta)}» de tu Drive, un archivo por día, con los últimos diez.</p>`;
+  }
+  const f = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.dr; $('drvB').innerHTML = '<div class="drv-c">' + h + '</div>'; if (f) { const x = $('drvB').querySelector(`[data-dr="${f}"]`); if (x) x.focus(); }
+}
+function drvAbrir() { DRVV = ''; DRVM = ''; openSide(false); DRV.preparar().catch(() => { DRVM = DRV_MAL.red; drvPintar(); }); if (!$('drv').open) $('drv').showModal(); drvPintar(); }
+const drvError = e => { if (e && e.cod === 'cerrada') DRVM = ''; else { DRVM = DRV_MAL[e && e.cod] || DRV_MAL.otro; if (!e || !e.cod) console.error(e); } drvPintar(); };
+async function drvAccion(a, i) {
+  DRVM = '';
+  try {
+    if (a === 'conectar') { const L = await DRV.conectar(); if (L.length) { DRVL = L; DRVV = 'hallada'; drvPintar(); return; } drvPintar(); await DRV.guardar(); }
+    if (a === 'guardar') await DRV.guardar();
+    if (a === 'volver') { DRVV = ''; drvPintar(); }
+    if (a === 'lista') { await DRV.pase(); DRVL = await DRV.copias(); DRVV = 'lista'; drvPintar(); }
+    if (a === 'traer') { const c = DRVL[i], de = DRVV; await DRV.pase(); DRVV = 'trayendo'; drvPintar(); try { const r = await restaurarRespaldo(await unzipEntries(await DRV.bajar(c.id))); DRVV = ''; $('drv').close(); toast('Listo: ' + pl(r.nD, 'dossier', 'dossiers') + ' en tu biblioteca.'); } catch (e) { DRVV = de; throw e; } }
+    if (a === 'desconectar') { DRV.desconectar(); toast('Desconectado. Tus copias siguen en tu Drive.'); drvPintar(); }
+  } catch (e) { drvError(e); }
+}
+if (DRV) {
+  DRV.alCambiar(s => { if (!document.defaultView) throw 0; drvPintar(s); });
+  $('drvBtn').addEventListener('click', drvAbrir); $('drvX').addEventListener('click', () => $('drv').close()); $('drv').addEventListener('click', e => { if (e.target === $('drv')) $('drv').close(); const b = e.target.closest('[data-dr]'); if (b && !b.disabled) drvAccion(b.dataset.dr, +b.dataset.i); });
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#bkDr')) drvAbrir(); if (e.target.closest && e.target.closest('#bkSg')) DRV.guardar().then(renderView, er => { drvAbrir(); drvError(er); }); });
+  drvPintar(); try { if (sessionStorage.getItem('autodidacta-drive-ver')) { sessionStorage.removeItem('autodidacta-drive-ver'); setTimeout(drvAbrir, 900); } } catch (e) {}
+}
+// El aviso del inicio: sin conectar ofrece Drive; conectado, solo habla si la copia lleva más de un día detenida
+function drvAviso() {
+  const s = DRV && DRV.estado(); if (!s || !s.disponible || !s.on) return null;
+  if (!s.pendiente && !s.error) return ''; if (Date.now() - Math.max(s.ultimo, s.ultimo ? 0 : Date.now()) < 864e5) return '';
+  return `<p><strong>Tu copia en Google Drive está detenida.</strong> ${esc(s.error ? DRV_MAL[s.error] || DRV_MAL.otro : 'La última es de ' + hace(s.ultimo) + '.')}</p><div class="bk"><button class="btn pri" id="bkSg">Guardar ahora</button></div>`;
+}
 
 renderMode(); route();
 if (REG) requestAnimationFrame(() => playReturn(REG)); else document.documentElement.classList.remove('regreso');

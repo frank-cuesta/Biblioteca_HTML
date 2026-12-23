@@ -112,7 +112,8 @@ import shutil as _sh
 _sh.copytree(S + '/letras', DEST + '/letras', dirs_exist_ok=True)
 _sh.copytree(S + '/voces', DEST + '/voces', dirs_exist_ok=True, ignore=_sh.ignore_patterns('*.md', 'espanol.js', 'dossier.*', 'herramientas'))
 _sh.copytree(S + '/voz', DEST + '/voz', dirs_exist_ok=True, ignore=_sh.ignore_patterns('*.md'))
-for _f in ['sw.js', 'Abrir en local.bat', 'servidor-local.ps1']:
+open(DEST + '/drive-simulado.js', 'w').write(open(S + '/drive/simulado.js').read())
+for _f in ['sw.js', 'privacidad.html', 'Abrir en local.bat', 'servidor-local.ps1']:
     open(DEST + '/' + _f, 'wb').write(open(S + '/web/' + _f, 'rb').read())
 _vw = open(S + '/auto/viewer.html').read()
 assert _vw.count("'<script src=\"pomodoro-fondos.js\"><\\/script>'") == 1, _vw.count("'<script src=\"pomodoro-fondos.js\"><\\/script>'")
@@ -158,7 +159,7 @@ rep("function href(p) {", "function href(p) { return '?leer=' + encodeURICompone
 rep("$('rescan').hidden = !items.length; $('pick').textContent = items.length ? 'Cambiar carpeta' : 'Elegir carpeta';", "$('rescan').hidden = true; $('pick').textContent = 'Importar'; $('empty').hidden = true;")
 
 # --- aviso: solo el de respaldo ---
-rep("function renderBanner() {\n  const bn = $('banner'); let html = '';", "function renderBanner() {\n  const bn = $('banner'); let html = '';\n  if (true) { const ds = withN().filter(x => x.dossier); html = respaldoPendiente(ds) ? '<p><strong>Guarda un respaldo de tu biblioteca.</strong> Tus dossiers y tus notas viven en este navegador: si borras sus datos, se pierden. El respaldo es un archivo .zip que puedes volver a importar cuando quieras.</p><div class=\"bk\"><button class=\"btn pri\" id=\"bkGo\">Descargar respaldo</button><button class=\"btn\" id=\"bkNo\">Hoy no</button></div>' : ''; bn.innerHTML = html; bn.hidden = !html; return; }")
+rep("function renderBanner() {\n  const bn = $('banner'); let html = '';", "function renderBanner() {\n  const bn = $('banner'); let html = '';\n  if (true) { const ds = withN().filter(x => x.dossier); const dv = drvAviso(); html = dv != null ? dv : respaldoPendiente(ds) ? '<p><strong>Guarda un respaldo de tu biblioteca.</strong> Tus dossiers y tus notas viven en este navegador: si borras sus datos, se pierden. El respaldo es un archivo .zip que puedes volver a importar cuando quieras.</p><div class=\"bk\">' + (DRV && DRV.estado().disponible ? '<button class=\"btn pri\" id=\"bkDr\">Guardar solo en Google Drive</button><button class=\"btn\" id=\"bkGo\">Descargar respaldo</button>' : '<button class=\"btn pri\" id=\"bkGo\">Descargar respaldo</button>') + '<button class=\"btn\" id=\"bkNo\">Hoy no</button></div>' : ''; bn.innerHTML = html; bn.hidden = !html; return; }")
 
 h = h.replace("(cfg.mode === 'child' && cfg.root ? cfg.root + '/' : '')", "(cfg.mode === 'child' && cfg.root && !(dirHandle && dirHandle.virtual) ? cfg.root + '/' : '')")
 # --- 14 íconos y 4 colores más (32 íconos, 14 colores) ---
@@ -209,7 +210,11 @@ a = h.index("getHandle().then(async h => {"); b = h.index("\n});", a) + 4
 h = h[:a] + "dirHandle = VROOT; actualizarPlantillas().catch(() => 0).then(() => syncNow(true)).then(() => { renderView(); abrirCrearDesdeRuta(); abrirCrearDesdeNotas(); if (!perfil()) encAbrir(); else instalarLecturas().then(n => { if (n) renderView(); }); });" + h[b:]
 
 # --- módulo nuevo, dentro del bloque principal ---
-rep("renderMode(); route();", open(S + '/auto/auto.js').read() + "\nrenderMode(); route();")
+# --- copia en Google Drive: botón del menú y ventana ---
+rep('  <button class="side-item" id="cfgBtn">', '  <button class="side-item" id="drvBtn" hidden><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96 6 6 0 0 1 11.5 1.2A3.9 3.9 0 0 1 17.5 18.5M12 20v-7.5M9 15l3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Copia en Google Drive</span><i class="pt" hidden></i></button>\n  <button class="side-item" id="cfgBtn">')
+rep('<dialog class="imp" id="imp"', open(S + '/drive/ventana.html').read() + '<dialog class="imp" id="imp"')
+rep("renderMode(); route();", open(S + '/auto/auto.js').read().replace('/*__RESPALDO__*/', open(S + '/drive/respaldo.js').read()) + open(S + '/drive/ventana.js').read() + "\nrenderMode(); route();")
 open(os.path.join(DEST, 'app.html'), 'w').write(h)
-open(OUT, 'w').write(open(S + '/web/marco.html').read())
+_m = open(S + '/web/marco.html').read(); assert _m.count('/*__DRIVE__*/') == 1
+open(OUT, 'w').write(_m.replace('/*__DRIVE__*/', open(S + '/drive/respaldo.js').read() + open(S + '/drive/drive.js').read()))
 print('ok', len(h))

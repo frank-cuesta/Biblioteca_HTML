@@ -1,0 +1,15 @@
+<dialog class="exp drv" id="drv" aria-labelledby="drvT">
+  <div class="eh"><div><h2 id="drvT">Copia en Google Drive</h2><p id="drvS"></p></div><button class="side-x" id="drvX" aria-label="Cerrar"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div id="drvB"></div>
+</dialog>
+<style>
+dialog.drv{width:min(560px,94vw)}dialog.drv[open]{animation:tocIn .32s cubic-bezier(.2,.8,.2,1)}
+.drv-c{padding:4px 22px 22px;font-size:15.5px;line-height:1.6}.drv-c>p{margin:0 0 14px;color:var(--ink-2)}
+.drv-est{display:flex;align-items:center;gap:14px;padding:16px 18px;margin:0 0 16px;border-radius:12px;background:var(--panel)}
+.drv-est i{flex:none;width:12px;height:12px;border-radius:50%;background:#5f8f56}.drv-est.pausa i{background:#c98b2d}.drv-est.mal i{background:#c4513c}.drv-est.va i{background:var(--accent);animation:drvP 1s ease-in-out infinite alternate}@keyframes drvP{to{opacity:.3}}
+.drv-est b{display:block;font-weight:600;color:var(--ink)}.drv-est small{display:block;font-size:14px;color:var(--ink-2);overflow-wrap:anywhere}
+.drv-acc{display:flex;flex-wrap:wrap;gap:10px}.drv-acc .lk,.drv-l .lk{border:0;background:none;padding:10px 4px;color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px;cursor:pointer;font-size:14.5px}.drv-acc .lk:hover,.drv-l .lk:hover{color:var(--accent)}
+.drv-n{margin:16px 0 0!important;font-size:14px;color:var(--quiet)!important}.drv-n a{color:inherit}
+.drv-l{list-style:none;margin:0 0 14px;padding:0;max-height:46vh;overflow:auto;border-top:1px solid var(--rule)}.drv-l li{display:flex;align-items:center;gap:14px;padding:12px 2px;border-bottom:1px solid var(--rule)}.drv-l div{flex:1}.drv-l b{font-weight:600}.drv-l small{display:block;color:var(--quiet);font-size:13.5px}.drv-l .btn{flex:none}
+#drvBtn .pt{margin-left:auto;width:9px;height:9px;border-radius:50%;background:#5f8f56}#drvBtn .pt.pausa{background:#c98b2d}#drvBtn .pt.mal{background:#c4513c}#drvBtn .pt[hidden]{display:none}
+</style>

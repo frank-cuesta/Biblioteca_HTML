@@ -673,21 +673,10 @@ function guardarInsignias() {
 }
 
 // ----- Respaldo completo (formato nuevo): dossiers + notas + colecciones + progreso + ajustes -----
-const RESP_ID = 'biblioteca-autodidacta';
+/*__RESPALDO__*/
 async function exportarRespaldo() {
   toast('Armando el respaldo…');
-  const files = [], notas = {}, ds = items.filter(x => x.dossier);
-  for (const k of await vkeys()) { const r = await vget(k); if (!r) continue; files.push({ name: 'dossiers/' + k.replace(/^dossiers\//, ''), data: new Uint8Array(await r.blob.arrayBuffer()), date: r.mod }); }
-  ds.forEach(it => { const st = load(it.key, null); if (st) notas[it.key] = st; });
-  const estado = { app: RESP_ID, ganchos: load('autodidacta-ganchos-v1', null) || undefined, letras: load('autodidacta-letras-v1', null) || undefined, hoja: (load('autodidacta-notas-ajustes-v1', null) || {}).hoja, version: 1, fecha: new Date().toISOString(), rutas: ds.map(x => ({ path: x.path, key: x.key, title: x.title })), notas, colecciones: serCfg, estados, fijados, guia: guia(), perfil: perfil(), ajustes: AJ, pomodoro: load('autodidacta-pomodoro-v1', null), llaveros: load('autodidacta-llaveros-v1', null), descanso: load('autodidacta-descanso-v1', null) };
-  files.push({ name: 'estado-biblioteca.json', data: JSON.stringify(estado) });
-  // tus cuadernos: páginas y fotos del bloc (IndexedDB autodidacta-notas)
-  const CB = await blocTodo().catch(() => ({ notas: [], fotos: [] }));
-  if (CB.notas.length) files.push({ name: 'cuadernos/paginas.json', data: JSON.stringify(CB.notas) });
-  for (const f of CB.fotos) files.push({ name: 'cuadernos/fotos/' + f.id + (f.blob.type === 'image/jpeg' ? '.jpg' : '.webp'), data: new Uint8Array(await f.blob.arrayBuffer()) });
-  files.push({ name: 'notas/todas-las-notas.md', data: allMd() });
-  files.push({ name: 'LEEME.txt', data: 'Respaldo de tu Biblioteca del autodidacta (' + new Date().toLocaleString('es-CO') + ').\n\nPara restaurarlo: abre la biblioteca, menú → Importar, y elige este archivo .zip tal cual (sin descomprimir).\nSe recuperan tus dossiers, tus cuadernos con sus fotos, tus notas, resaltados y respuestas, tus pasadores, tus colecciones, tu progreso y tus ajustes.\n\nEn notas/todas-las-notas.md tienes además todas tus notas en texto, para leerlas o pasárselas a una IA.\n' });
-  dl('respaldo-biblioteca-' + stamp() + '.zip', makeZip(files));
+  dl('respaldo-biblioteca-' + stamp() + '.zip', await window.__respaldo.armar({ md: allMd() })); // src/drive/respaldo.js: el mismo que va a Google Drive
   const r = load(RK, {}); r.last = Date.now(); store(RK, r); renderView();
   toast('Respaldo descargado. Guárdalo en un lugar seguro.');
 }
@@ -710,6 +699,7 @@ async function restaurarRespaldo(E) {
   Object.entries(est.notas || {}).forEach(([k, v]) => { const cur = load(k, null); if (!cur || (v.updated || '') > (cur.updated || '')) { store(k, v); nN++; } });
   await blocRestaurar(E).catch(e => console.warn(e));
   if (est.colecciones) { const C = est.colecciones; serCfg.custom = (serCfg.custom || []).concat((C.custom || []).filter(c => !(serCfg.custom || []).some(o => o.id === c.id))); serCfg.assign = Object.assign({}, C.assign || {}, serCfg.assign || {}); store(SER, serCfg); }
+  if (est.otros) window.__respaldo.restaurarOtros(est.otros);
   if (est.letras) store('autodidacta-letras-v1', Object.assign({}, est.letras, load('autodidacta-letras-v1', {}) || {}));
   if (est.hoja && !load('autodidacta-notas-ajustes-v1', null)) store('autodidacta-notas-ajustes-v1', { hoja: est.hoja });
   if (est.ganchos) store('autodidacta-ganchos-v1', Object.assign({}, load('autodidacta-ganchos-v1', {}) || {}, est.ganchos));

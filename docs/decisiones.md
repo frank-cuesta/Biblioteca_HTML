@@ -413,3 +413,14 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - Frank eligió el boceto B: la noche del inicio toma los colores de la colección del libro que se está leyendo (`--h-bg/--h-c1/--h-c2`, los pone `__noche()` y se recuerdan en `autodidacta-noche-v1` para que la página abra ya con su color). Por eso, el resto (fondo, tarjetas, botones, ventanas) sale de esos tres colores.
 - **El dossier y el cuaderno conservan su oscuro neutro:** para leer largo conviene un fondo sin color. La hoja que se despliega termina en ese tono (`--paper-dossier`).
 - **«Lámpara» queda en reciclaje:** solo se enciende desde el modo administrador (Inicio), y la página pública lo apaga. «Medianoche» se descartó.
+
+## 2026-12-22 — Copia automática en Google Drive (en pruebas, falta el identificador)
+
+- Frank la pidió para hacerla de noche. **Es una copia, no una sincronización:** cada navegador tiene su propio archivo por día y se conservan los últimos diez; los más viejos van a la papelera de Drive.
+- **Carpeta visible** «Biblioteca autodidacta» en el Drive de la persona, con el permiso `drive.file`: la app solo ve lo que ella creó. Las copias de pruebas van a otra carpeta.
+- **Cuándo guarda:** un minuto después del último cambio, o cada cinco si se sigue de largo, y al salir de la pestaña. Solo sube si algo cambió (huella).
+- **El permiso de Google dura una hora** y pide un clic. Se renueva al abrir un dossier, al volver al inicio o al entrar a Notas; nunca a mitad de la lectura. Del todo invisible solo se puede con servidor (fase 2).
+- **Si la biblioteca aparece casi vacía** de un momento a otro, la copia anterior se conserva aparte.
+- **Recuperar suma, no reemplaza.** Al conectar en otro computador, ofrece traer la copia que haya.
+- El respaldo a mano usa ahora el mismo armador: va comprimido e incluye también las cartas, la leyenda de colores y otros ajustes que antes se quedaban por fuera.
+- Se agregó `privacidad.html`, que Google pide para publicar. Frank debe leerla antes de pasarla a la página pública.

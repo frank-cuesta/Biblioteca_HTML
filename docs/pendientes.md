@@ -4,7 +4,7 @@ Lista viva, de mayor a menor prioridad (orden propuesto por Claude el 2026-12-22
 
 ## Ahora (antes de que terminen las vacaciones)
 1. ~~Lectura guiada~~: aprobada y en la página pública (2026-12-22). **Modo audiolibro**: voces propias (Lucía, Carmen, Javier y Diego) en `pruebas` desde el 2026-12-22; falta que Frank las oiga y las apruebe. Ideas guardadas: «la voz de la casa» (una voz colombiana grabada con permiso, con Pocket TTS) y el modelo Kitten Nano, más liviano, para equipos lentos.
-2. **Respaldo automático en Google Drive.** Hoy todo vive en el navegador.
+2. **Copia automática en Google Drive:** hecha en `pruebas` el 2026-12-22. Falta que Frank registre la app en Google Cloud (`docs/google-drive.md`), la pruebe con su cuenta y lea `privacidad.html`.
 3. **Cafetería** (Frank, 2026-12-22: quien entra viene cansado de leer mucho o «mamado de la existencia misma»; primero la imagina él, sin bocetos): tarjetas por dossier, colección o mezcladas, modo simulacro, música «Café lleno de vida».
 4. **Tutorial dentro del dossier** (estilo videojuego) que también explique qué es un dossier. El inicio ya no lo necesita.
 5. **Compartir un dossier**: archivo importable, con o sin notas. Ya se puede exportar uno suelto en .zip.
