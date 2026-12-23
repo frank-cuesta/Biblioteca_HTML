@@ -136,7 +136,7 @@ extra = '''<div class="enc" id="enc" hidden><p class="enc-brand">Biblioteca · b
   <div class="crd-tabs" id="crdTabs"></div>
   <div class="crd-b" id="crdBody"></div>
 </dialog>
-<script id="tplDossier" type="application/octet-stream">''' + tpl64 + '''</script>
+<script id="tplDossier" data-v="''' + __import__('re').search(r"const TPLV = '(\d+)'", open(S + '/auto/auto.js').read()).group(1) + '''" type="application/octet-stream">''' + tpl64 + '''</script>
 ''' + ''.join('<script class="lectura-md" type="text/plain" data-id="%s" data-min="%d">%s</script>\n' % x for x in mds) + '''
 '''
 rep('<div class="toast" id="toast"></div>', extra + '<div class="toast" id="toast"></div>')

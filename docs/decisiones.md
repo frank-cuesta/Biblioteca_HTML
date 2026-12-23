@@ -405,3 +405,5 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **Un resaltado pegado en el cuaderno se arrastra** hacia arriba o hacia abajo (también a la página de al lado, y en «Mis notas» del dossier). El texto le abre campo mientras se mueve y Escape lo devuelve.
 - Con el cuaderno abierto, el indicador del pomodoro se corre a la izquierda, porque tapaba «Dictar» y «Foto».
 - **Modo oscuro del inicio:** a Camilo y a Frank les parece apagado desde que se quitó el naranja. En bocetos.
+- **El recorte también baja al espacio en blanco** en «Mis notas» del dossier: se abren los renglones que hagan falta.
+- **Un dossier abierto o recargado directamente usa la plantilla actual**, aunque no se haya pasado por el inicio (`alDia` en `viewer.html`). Antes seguía con la versión vieja hasta volver a la biblioteca, que es la que lo guarda actualizado.
