@@ -1,29 +1,35 @@
-# Pendientes de la fase 1
+# Pendientes de la fase 1 — proyecto dossier
 
-Lista viva. Casi todo está «en debate» hasta que Frank vea el boceto.
+Lista viva, de mayor a menor prioridad (orden propuesto por Claude el 2026-12-22, por confirmar con Frank). «Proyecto dossier» es el nombre del proyecto; el producto todavía no tiene nombre definitivo.
 
-## En curso (orden acordado el 2026-12-18)
-1. **Arquitectura**: secciones con dirección interna sin recarga (`#/home`, `#/dossier/…`, `#/notas`, `#/cafeteria`), recursos en `.js` aparte, IndexedDB.
-2. **Pomodoro global**: indicador fuera del dossier, aviso al volver, bloqueo de la cafetería.
-3. **Bloc de notas**: rediseño Estante en pruebas desde el 2026-12-19 (estante de cuadernos, cuaderno a doble página, leyenda sugerida, glosario y repaso, fotos, «Encuadernar»). Falta la revisión de Frank y «Buscar imagen».
-4. **Panel «Mis notas»** ampliado.
-5. ~~Grabar clase/entrevista con modelo local~~ → **pospuesto** (2026-12-19, decisión de Frank). El dictado en vivo ya está resuelto con el motor de Earshot; separar hablantes, grabar clases y entrevistas queda para después del rediseño.
-6. **Cafetería** (zona zen): flashcards por dossier/colección/mezcla, minijuegos, gato.
-7. **Google Drive**: respaldo automático.
+## Ahora (antes de que terminen las vacaciones)
+1. **Lectura guiada**: atenúa todo menos el párrafo que se lee. La primera desde el 14 dic.
+2. **Respaldo automático en Google Drive.** Hoy todo vive en el navegador.
+3. **Cafetería**: tarjetas por dossier, colección o mezcladas, modo simulacro, música «Café lleno de vida».
+4. **Tutorial dentro del dossier** (estilo videojuego) que también explique qué es un dossier. El inicio ya no lo necesita.
+5. **Compartir un dossier**: archivo importable, con o sin notas. Ya se puede exportar uno suelto en .zip.
 
-## Resto de la fase 1
-- Lectura guiada (atenúa todo menos el párrafo actual) — **prioritaria**.
-- Tutorial (estilo videojuego, «cosas del home al home, y del dossier al dossier»).
-- Compartir un dossier (archivo importable, con o sin notas).
-- Pregunta antes de leer cada parte; «Explícalo con tus palabras»; «Hoy te toca repasar»; bitácora sin cifras ansiosas; logros; llaveros de temporada; intención de la sesión; modo simulacro.
-- Muñeco para estirar, snake y bloques (al final).
-- Landing (estilo diapoguy.com) e identidad de marca.
-- Dossier explicativo, ajustes, sonidos.
-- Detalles: carta de reemplazo al fallar (sin decidir), continuidad del lofi, reversos premium.
-- **Bloc en el celular:** repensar la doble página del cuaderno (Estante) para pantallas pequeñas, de modo que se sienta igual (2026-12-19).
-- **Pasar los resaltados de los dossiers anteriores a los cuadernos**, cuando termine la fase de pruebas (2026-12-19).
-- **Cuaderno libro:** que el texto vuelva a subir a la página anterior cuando borras (hoy solo baja); animación de giro cuando el texto pasa solo a otro pliego; versión de una sola página para pantallas angostas (2026-12-21).
-- **Etiqueta sugerida en el dossier:** al comentar desde el cuaderno, marcar en tenue la etiqueta que el bloc deduce, para que se vea antes de elegir (idea, 2026-12-19).
+## Después (para mostrarlo con confianza)
+6. Escuchar a gente nueva: mirarla usar la app sin explicarle nada.
+7. Identidad de marca: nombre, logo y estilo.
+8. Página de presentación (estilo diapoguy.com).
+9. Cuaderno en pantallas angostas: una sola página; giro de hoja cuando el texto pasa solo a otro pliego.
+10. Ajustes: revisar cuáles sobran.
+11. Retirar el modo administrador de la versión pública.
+
+## Por debatir
+12. Explícalo con tus palabras. 13. Pregunta antes de leer. 14. Hoy te toca repasar (en el inicio se rechazó; quizá en la cafetería). 15. Intención de la sesión. 16. Bitácora sin cifras ansiosas. 17. Tarjetas para las tres lecturas nuevas. 18. Prompt cifrado. 19. Logros.
+
+## Al final
+20. Grabar clases y entrevistas con voces separadas (modelo local). 21. Gato. 22. Sonidos en las animaciones. 23. Llaveros de temporada. 24. Muñeco para estirar, snake y bloques. 25. Detalles de las cartas (reemplazo al fallar, reversos premium).
+
+## Menores, sin orden
+- Etiqueta sugerida en tenue al comentar desde el cuaderno (idea, 2026-12-19).
+
+## Fases que siguen
+- **Fase 2**: cuentas y servidor (la seguridad primero), mudar la página pública, app instalable, celular, traer PDF y Word, métricas de uso, escritura a mano, MiroFish.
+- **Fase 3**: la IA adentro (ver `ideas-con-ia.md`).
+- **Fase 4**: vender, cuando las otras estén completas.
 
 ## Papelera de reciclaje (ideas guardadas, no descartadas)
 
