@@ -386,7 +386,7 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - Con el audiolibro, la luz sigue a la voz. Mientras se coloca el pasador, todo vuelve a verse.
 - En pantallas de menos de 1680 px, el botón de modo oscuro queda solo con su dibujo: con un botón más, la fila tapaba el texto.
 
-## 2026-12-22 — Voces propias en el audiolibro (Kitten TTS 2 Mini)
+## 2026-12-22 — Voces propias en el audiolibro (Kitten TTS 2 Mini) — retiradas el 2026-12-23
 
 - **Por qué:** fuera de Edge, las voces del navegador suenan robóticas, y la app debe sentirse dulce. Frank pidió al menos cuatro voces propias, dos de mujer y dos de hombre: **Lucía, Carmen, Javier y Diego**. Las otras nueve del modelo solo se ven desde el modo administrador.
 - **Cómo:** se descarga una sola vez (unos 90 MB), habla en el equipo y sirve sin internet. Mientras llega, lee la voz del navegador y el cambio se hace solo. Un equipo que no alcance a hacer la voz a tiempo sigue con la del navegador.
@@ -424,3 +424,11 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **Recuperar suma, no reemplaza.** Al conectar en otro computador, ofrece traer la copia que haya.
 - El respaldo a mano usa ahora el mismo armador: va comprimido e incluye también las cartas, la leyenda de colores y otros ajustes que antes se quedaban por fuera.
 - Se agregó `privacidad.html`, que Google pide para publicar. Frank debe leerla antes de pasarla a la página pública.
+
+## 2026-12-23 — Se retiran las voces propias del audiolibro
+
+- Frank las probó y no convencieron: suenan robóticas, no arrancan al instante y hay que esperar al cambiar de voz. Además, otras mejores pesarían más, y **la app ya pide una descarga, la del dictado: no debe pedir otra**.
+- El audiolibro vuelve a leer con las voces del navegador, igual que en la página pública. Las voces propias nunca salieron de `pruebas`.
+- Parte de la molestia era un error: la limpieza vieja de Whisper (`arranque.js`) borraba `autodidacta-voz-v1` al abrir la biblioteca, que era la misma clave de las voces. Por eso la app olvidaba que ya estaban descargadas. **Antes de estrenar una clave, revisar que nadie más la use o la borre.**
+- El código queda en la historia de Git (commit `0ec920b`, `src/voces/`). `arranque.js` borra una vez lo descargado.
+- Si se retoma: voces en servidor (fase 2), sin descarga para la persona.

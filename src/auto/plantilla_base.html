@@ -1459,33 +1459,25 @@ function follow(it) {
 }
 ['wheel', 'touchmove'].forEach(function (n) { addEventListener(n, function () { if (AQ.on) AQ.userScroll = Date.now(); }, { passive: true }); });
 function duck(d) { var B = window.__dossierMusica; if (B && B.on()) B.duck(d); }
-/*__VOCES__*/
-function speak(ant) {
+function speak() {
   var it = AQ.seq[AQ.i]; if (!it) { auStop(true); return; }
-  if (vLista()) { if (SS) SS.cancel(); vHabla(ant); return; }
-  if (vPropia() && PV.etapa && ((PV.etapa === 'preparar' && !PV.nueva) || !SS || !VOCES.length)) { PV.enEspera = true; hlSent(it); return; }
-  if (!SS) { auPause(); return; }
-  var d = vDecir(it); if (!d.length) { AQ.i++; speak(ant); return; }
-  var tx = '', ini = []; d.forEach(function (w) { tx += (tx ? ' ' : ''); ini.push(tx.length); tx += (w.o || w.t) + w.p; });
-  var tok = ++AQ.tok, u = new SpeechSynthesisUtterance(tx), v = SLOTS[curK()], pau = ant && ant.el !== it.el ? vPausa(ant, it) * .5 : 0;
+  var tok = ++AQ.tok, u = new SpeechSynthesisUtterance(it.t), v = SLOTS[curK()];
   if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-ES';
   u.rate = AU.vel; u.pitch = slotPitch();
   u.onstart = function () { if (tok !== AQ.tok) return; hlSent(it); follow(it); paintProg(); };
-  u.onboundary = function (e) { if (tok !== AQ.tok || e.name === 'sentence') return; var k = 0; while (k < ini.length - 1 && ini[k + 1] <= e.charIndex) k++; hlPal(it, d[k]); };
-  u.onend = function () { if (tok !== AQ.tok || !AQ.on) return; AQ.i++; if (AQ.i >= AQ.seq.length) { auStop(true); return; } speak(it); };
-  u.onerror = function (e) { if (tok !== AQ.tok) return; if (e.error === 'interrupted' || e.error === 'canceled') return; AQ.i++; speak(it); };
-  if (pau) setTimeout(function () { if (tok === AQ.tok && AQ.on) SS.speak(u); }, pau * 1000); else SS.speak(u);
+  u.onboundary = function (e) { if (tok !== AQ.tok || e.name === 'sentence') return; hlWord(it, e.charIndex, e.charLength); };
+  u.onend = function () { if (tok !== AQ.tok || !AQ.on) return; AQ.i++; if (AQ.i >= AQ.seq.length) { auStop(true); return; } speak(); };
+  u.onerror = function (e) { if (tok !== AQ.tok) return; if (e.error === 'interrupted' || e.error === 'canceled') return; AQ.i++; speak(); };
+  SS.speak(u);
 }
 function auPlay() {
-  if (SS && !VOCES.length) loadVoces(); if (PV.hola) PV.hola.pause();
-  var p = vPropia(), pide = p && !vLista() && !vGuardada() && !PV.etapa;
-  if (p && !vLista() && vGuardada() && !vLenta() && !PV.etapa) vTraer();
-  if (pide && (!SS || !VOCES.length)) { paintBar(); auPopShow({ k: 'voz', h: vPanel() }); return; }
-  AQ.on = true; if (SS) SS.cancel(); duck(true); speak(); paintBar();
-  if (pide && !PV.ofrecido) { PV.ofrecido = true; auPopShow({ k: 'voz', h: vPanel() }); }
+  if (!SS) { toast('Este navegador no tiene voces para leer en voz alta.'); return; }
+  if (!VOCES.length) loadVoces();
+  if (!VOCES.length) toast('No encontré voces en español en este navegador; se usará la voz por defecto.');
+  AQ.on = true; SS.cancel(); duck(true); speak(); paintBar();
 }
-function auPause() { vGuardaPos(); AQ.on = false; PV.enEspera = false; AQ.tok++; vCalla(); auBar.classList.remove('espera'); if (SS) SS.cancel(); duck(false); paintBar(); }
-function auStop(fin) { AQ.on = false; PV.enEspera = false; AQ.tok++; vCalla(); PV.res = null; auBar.classList.remove('espera'); if (LEC) LEC.vaciar(); if (SS) SS.cancel(); hlClear(); duck(false); if (fin && AQ.sel) { closeBar(); return; } if (fin) { toast('Fin de la lectura.'); AQ.i = 0; } paintBar(); }
+function auPause() { AQ.on = false; AQ.tok++; if (SS) SS.cancel(); duck(false); paintBar(); }
+function auStop(fin) { AQ.on = false; AQ.tok++; if (SS) SS.cancel(); hlClear(); duck(false); if (fin && AQ.sel) { closeBar(); return; } if (fin) { toast('Fin de la lectura.'); AQ.i = 0; } paintBar(); }
 function startAt(seq, i, sel) { AQ.seq = seq; AQ.i = Math.max(0, Math.min(i, seq.length - 1)); AQ.sel = !!sel; openBar(); auPlay(); }
 function fullSeq() { if (!SEQ) SEQ = buildSeq(readables()); return SEQ; }
 function idxFromPoint(el, off) { var s = fullSeq(); for (var i = 0; i < s.length; i++) { if (s[i].el === el && off < s[i].e) return i; if (s[i].el.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING) return i; } return 0; }
@@ -1513,11 +1505,10 @@ var tr = document.querySelector('.topright'); if (tr) tr.insertBefore(audBtn, tr
 var auBar = document.createElement('div'); auBar.className = 'au-bar hl-ui nohl'; auBar.id = 'auBar'; document.body.appendChild(auBar);
 var I = { prev: '<svg viewBox="0 0 24 24"><path d="M7 5v14M18 6l-8 6 8 6z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>', next: '<svg viewBox="0 0 24 24"><path d="M17 5v14M6 6l8 6-8 6z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>', play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>', pause: '<svg viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>', x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>', pick: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>' };
 var VELS = [.8, .9, 1, 1.1, 1.25, 1.5];
-function esc_(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 function paintBar() {
   var v = SLOTS[curK()];
   auBar.innerHTML = '<button class="au-i" data-a="prev" title="Frase anterior">' + I.prev + '</button><button class="au-i main" data-a="toggle" title="' + (AQ.on ? 'Pausar' : 'Reproducir') + '">' + (AQ.on ? I.pause : I.play) + '</button><button class="au-i" data-a="next" title="Frase siguiente">' + I.next + '</button>' +
-    '<div class="au-mid"><span class="au-prog" id="auProg"></span><span class="au-v">' + esc_(auVoz()) + '</span></div>' +
+    '<div class="au-mid"><span class="au-prog" id="auProg"></span><span class="au-v">' + SLAB[curK()] + (v ? ' · ' + vName(v) : '') + '</span></div>' +
     '<button class="au-chip" data-a="voz" title="Elegir voz">Voz</button><button class="au-chip" data-a="vel" title="Velocidad">' + String(AU.vel).replace('.', ',') + '×</button>' +
     '<button class="au-i' + (AQ.picking ? ' on' : '') + '" data-a="pick" title="Elegir con el mouse dónde empezar a leer">' + I.pick + '</button>' + '<button class="au-i" data-a="close" title="Cerrar (detiene la lectura)">' + I.x + '</button>' +
     '<div class="au-pop" id="auPop" hidden></div>';
@@ -1529,16 +1520,15 @@ function openBar() { paintBar(); auBar.classList.add('open'); document.body.clas
 function closeBar() { pickOff(); auStop(false); auBar.classList.remove('open'); document.body.classList.remove('au-open'); audBtn.classList.remove('on'); }
 function auPopShow(html) { var p = $('auPop'); if (!p.hidden && p.dataset.k === html.k) { p.hidden = true; return; } p.dataset.k = html.k; p.innerHTML = html.h; p.hidden = false; }
 auBar.addEventListener('click', function (e) {
-  var b = e.target.closest('[data-a],[data-v],[data-s],[data-p],[data-hola]'); if (!b) return;
-  if (vClic(b)) return;
-  if (b.dataset.v) { var was = AQ.on; if (was) auPause(); AU.propia = 'no'; AU.voz = b.dataset.v; auSave(); paintBar(); if (was) auPlay(); else tryVoice(); return; }
+  var b = e.target.closest('[data-a],[data-v],[data-s]'); if (!b) return;
+  if (b.dataset.v) { var was = AQ.on; if (was) auPause(); AU.voz = b.dataset.v; auSave(); paintBar(); if (was) auPlay(); else tryVoice(); return; }
   if (b.dataset.s) { var w2 = AQ.on; if (w2) auPause(); AU.vel = +b.dataset.s; auSave(); paintBar(); if (w2) auPlay(); return; }
   var a = b.dataset.a;
   if (a === 'toggle') { if (AQ.on) auPause(); else auPlay(); }
   else if (a === 'prev' || a === 'next') { var w = AQ.on; auPause(); AQ.i = Math.max(0, Math.min(AQ.seq.length - 1, AQ.i + (a === 'next' ? 1 : -1))); var it = AQ.seq[AQ.i]; hlSent(it); AQ.userScroll = 0; follow(it); paintProg(); if (w) auPlay(); }
   else if (a === 'close') closeBar();
   else if (a === 'pick') { if (AQ.picking) pickOff(); else pickOn(); }
-  else if (a === 'voz') { if (!VOCES.length) loadVoces(); auPopShow({ k: 'voz', h: vPanel() }); var all = $('auAll'); if (all) all.addEventListener('change', function () { var v = VOCES.filter(function (x) { return x.name === all.value; })[0]; if (!v) return; AU.fijas = AU.fijas || {}; AU.fijas[AU.voz] = v.name; SLOTS[curK()] = v; AU.propia = 'no'; auSave(); var w3 = AQ.on; if (w3) auPause(); paintBar(); if (w3) auPlay(); else tryVoice(); }); }
+  else if (a === 'voz') { if (!VOCES.length) loadVoces(); auPopShow({ k: 'voz', h: '<p class="au-ph">Voces en español de este navegador</p>' + KEYS().map(function (k) { var v = SLOTS[k]; return '<button class="au-opt' + (curK() === k ? ' on' : '') + '" data-v="' + k + '"><b>' + SLAB[k] + '</b><span>' + (v ? vName(v) + ' · ' + (LOC[v.lang] || v.lang) + (/natural|online|neural/i.test(v.name) ? ' · natural' : '') : 'sin voz disponible') + '</span></button>'; }).join('') + (VOCES.length ? '' : '<p class="au-ph">No hay voces en español instaladas.</p>') + (VOCES.length > 4 ? '<label class="au-more">Cambiar la voz de «' + SLAB[curK()] + '»<select id="auAll">' + VOCES.map(function (v) { return '<option' + (SLOTS[curK()] === v ? ' selected' : '') + '>' + v.name.replace(/"/g, '') + '</option>'; }).join('') + '</select></label>' : '') }); var all = $('auAll'); if (all) all.addEventListener('change', function () { var v = VOCES.filter(function (x) { return x.name === all.value; })[0]; if (!v) return; AU.fijas = AU.fijas || {}; AU.fijas[AU.voz] = v.name; SLOTS[curK()] = v; delete VAR[AU.voz]; auSave(); var w3 = AQ.on; if (w3) auPause(); paintBar(); if (w3) auPlay(); else tryVoice(); }); }
   else if (a === 'vel') auPopShow({ k: 'vel', h: '<p class="au-ph">Velocidad</p><div class="au-vels">' + VELS.map(function (s) { return '<button class="au-opt sm' + (AU.vel === s ? ' on' : '') + '" data-s="' + s + '">' + String(s).replace('.', ',') + '×</button>'; }).join('') + '</div>' });
 });
 function tryVoice() { if (!SS) return; SS.cancel(); var u = new SpeechSynthesisUtterance('Hola, así sueno.'), v = SLOTS[curK()]; if (v) { u.voice = v; u.lang = v.lang; } u.rate = AU.vel; u.pitch = slotPitch(); SS.speak(u); }
@@ -1563,7 +1553,7 @@ function menuOpen() {
   auMenu.style.top = (r.bottom + 10) + 'px'; auMenu.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2)) + 'px';
   var f = auMenu.querySelector('.au-mo'); if (f) f.focus({ preventScroll: true });
 }
-audBtn.addEventListener('click', function (e) { e.stopPropagation(); if (auBar.classList.contains('open')) { closeBar(); return; } if (!auMenu.hidden) { menuClose(); return; } if (vPropia() && vGuardada() && !vLenta() && !vLista()) vPreparar().catch(function () {}); menuOpen(); });
+audBtn.addEventListener('click', function (e) { e.stopPropagation(); if (auBar.classList.contains('open')) { closeBar(); return; } if (!auMenu.hidden) { menuClose(); return; } if (!SS) { toast('Este navegador no tiene voces para leer en voz alta.'); return; } menuOpen(); });
 auMenu.addEventListener('click', function (e) {
   e.stopPropagation(); var b = e.target.closest('[data-m]'); if (!b) return; menuClose();
   var st = startIndex();
@@ -1595,7 +1585,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && AQ
 document.addEventListener('click', function (e) { if (!e.altKey || !auBar.classList.contains('open')) return; var el = e.target.closest && e.target.closest('main p, main li, main h2, main h3, main h4, main td'); if (!el || el.closest('.nohl')) return; e.preventDefault(); var s = fullSeq(); for (var i = 0; i < s.length; i++) if (s[i].el === el || el.contains(s[i].el)) { AQ.sel = false; auPause(); AQ.seq = s; AQ.i = i; paintBar(); auPlay(); return; } }, true);
 document.addEventListener('keydown', function (e) { if (!auBar.classList.contains('open')) return; var tg = e.target; if (tg && (tg.tagName === 'TEXTAREA' || tg.tagName === 'INPUT' || tg.isContentEditable)) return; if (e.key === ' ' && !e.ctrlKey) { e.preventDefault(); if (AQ.on) auPause(); else auPlay(); } });
 document.addEventListener('click', function (e) { var p = $('auPop'); if (p && !p.hidden && !e.target.closest('#auBar')) p.hidden = true; });
-addEventListener('beforeunload', function () { if (SS) SS.cancel(); vCalla(); if (LEC) LEC.vaciar(); });
+addEventListener('beforeunload', function () { if (SS) SS.cancel(); });
 document.addEventListener('visibilitychange', function () { if (document.hidden && AQ.on && SS && /iP(hone|ad)/.test(navigator.userAgent)) auPause(); });
 if (SS) { loadVoces(); if (SS.addEventListener) SS.addEventListener('voiceschanged', loadVoces); else SS.onvoiceschanged = loadVoces; }
 

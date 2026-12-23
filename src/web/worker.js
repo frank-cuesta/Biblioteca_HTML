@@ -1,6 +1,6 @@
 // Cloudflare: casi todo son archivos estáticos. La única ruta con código es /hf/…, que trae el modelo de voz (Cohere Transcribe 2 Nano)
 // desde Hugging Face, porque Hugging Face no deja que las páginas *.workers.dev los descarguen directamente (CORS).
-const PERMITIDO = /^\/hf\/(?:rjwittams\/cohere-transcribe-2-nano-onnx-q4\/resolve\/main\/[\w./-]+|KittenML\/kitten-tts-2-mini\/resolve\/main\/kitten_tts_2_mini\.onnx)$/;
+const PERMITIDO = /^\/hf\/rjwittams\/cohere-transcribe-2-nano-onnx-q4\/resolve\/main\/[\w./-]+$/;
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
