@@ -385,3 +385,7 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **Sin ajustes.** Apagada al comienzo; se enciende con el botón de las líneas, arriba a la derecha, sale con Escape y se recuerda para todos los dossiers. La indicación aparece solo las tres primeras veces.
 - Con el audiolibro, la luz sigue a la voz. Mientras se coloca el pasador, todo vuelve a verse.
 - En pantallas de menos de 1680 px, el botón de modo oscuro queda solo con su dibujo: con un botón más, la fila tapaba el texto.
+
+## 2026-12-22 — El modo administrador sale de la página pública
+
+- Frank: en GitHub queda eliminado de todos los lugares donde estaba (menú del inicio y barra del dossier) y se queda solo en el entorno de pruebas. Se decide por el nombre del sitio, para que las dos ramas sigan con el mismo código. Además, la página pública apaga los ajustes de prueba que alguien haya dejado encendidos.

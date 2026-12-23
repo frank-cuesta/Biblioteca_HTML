@@ -491,7 +491,15 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
   }
   function globo(btn, html) { var r = btn.getBoundingClientRect(), g = document.createElement('div'); g.className = 'cl-globo'; g.innerHTML = html; g.style.top = (r.bottom + 12) + 'px'; g.style.right = Math.max(12, innerWidth - r.right - 10) + 'px'; document.body.appendChild(g); var q = function () { g.remove(); document.removeEventListener('click', q, true); }; setTimeout(function () { document.addEventListener('click', q, true); }, 400); setTimeout(q, 9000); }
 
-  // ---------- modo administrador (en la biblioteca) ----------
+  // ---------- modo administrador: solo en el entorno de pruebas y en local; la página pública no lo tiene ----------
+  var PRUEBAS = /^pruebas-|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+  // En la página pública se apaga lo que alguien haya dejado encendido desde ahí, porque ya no tendría cómo apagarlo
+  if (!PRUEBAS) try {
+    var sA = load(); if (sA.admin || sA.prueba) { sA.admin = false; sA.prueba = false; save(sA); }
+    var dA = JSON.parse(localStorage.getItem('autodidacta-descanso-v1') || '{}'); if (dA.prueba30 || dA.protector5 || dA.cartasTodas) { delete dA.prueba30; delete dA.protector5; delete dA.cartasTodas; localStorage.setItem('autodidacta-descanso-v1', JSON.stringify(dA)); }
+    var vA = JSON.parse(localStorage.getItem('autodidacta-voz-v1') || '{}'); if (vA.forzar) { delete vA.forzar; localStorage.setItem('autodidacta-voz-v1', JSON.stringify(vA)); }
+    localStorage.removeItem('autodidacta-voces-extra'); localStorage.removeItem('autodidacta-descanso-demo'); sessionStorage.removeItem('autodidacta-inicio-demo'); sessionStorage.removeItem('autodidacta-dictado-admin');
+  } catch (e) {}
   function dzCfg() { try { return JSON.parse(localStorage.getItem('autodidacta-descanso-v1') || '{}') || {}; } catch (e) { return {}; } }
   function dzSet(d) { try { localStorage.setItem('autodidacta-descanso-v1', JSON.stringify(d)); } catch (e) {} }
   function admin() {
@@ -599,7 +607,7 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
     css(); var tr = document.querySelector('.topright'), g = document.getElementById('musBtn'), sd = document.getElementById('delBtn'); if (!tr || !g || document.getElementById('clVitBtn')) { pintarBotones(); return; }
     var v = document.createElement('button'); v.type = 'button'; v.id = 'clVitBtn'; v.className = 'mus cl-barbtn'; v.title = 'Tus llaveros'; v.setAttribute('aria-label', 'Tus llaveros'); v.innerHTML = ICO_LLAV; v.hidden = true;
     var a = document.createElement('button'); a.type = 'button'; a.id = 'clAdmBtn'; a.className = 'side-item'; a.innerHTML = ICO_ADM + '<span>Modo administrador</span>';
-    tr.insertBefore(v, g); if (sd) sd.parentNode.insertBefore(a, sd);
+    tr.insertBefore(v, g); if (sd && PRUEBAS) sd.parentNode.insertBefore(a, sd);
     BOT.vit = v; BOT.donde = 'biblioteca';
     v.addEventListener('click', function () { vitrina(); }); a.addEventListener('click', function () { var x = document.querySelector('.side-x'); if (x) x.click(); admin(); });
     pintarBotones();
@@ -615,7 +623,7 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
     var origen = { key: key, titulo: titulo.trim() };
     // botón de la colección en la barra de arriba (aparece cuando ya tienes al menos un llavero)
     var tr = document.querySelector('.topright');
-    if (tr && !document.getElementById('clAdmBtn')) { var ad = document.createElement('button'); ad.type = 'button'; ad.id = 'clAdmBtn'; ad.className = 'mus cl-barbtn'; ad.title = 'Modo administrador'; ad.setAttribute('aria-label', 'Modo administrador'); ad.innerHTML = ICO_ADM; tr.insertBefore(ad, tr.firstChild); ad.addEventListener('click', function (e) { e.stopPropagation(); admin(); }); }
+    if (tr && PRUEBAS && !document.getElementById('clAdmBtn')) { var ad = document.createElement('button'); ad.type = 'button'; ad.id = 'clAdmBtn'; ad.className = 'mus cl-barbtn'; ad.title = 'Modo administrador'; ad.setAttribute('aria-label', 'Modo administrador'); ad.innerHTML = ICO_ADM; tr.insertBefore(ad, tr.firstChild); ad.addEventListener('click', function (e) { e.stopPropagation(); admin(); }); }
     if (tr && !document.getElementById('clVitBtn')) { var v = document.createElement('button'); v.type = 'button'; v.id = 'clVitBtn'; v.className = 'mus cl-barbtn'; v.title = 'Tus llaveros'; v.setAttribute('aria-label', 'Tus llaveros'); v.innerHTML = ICO_LLAV; v.hidden = true; tr.insertBefore(v, tr.firstChild); BOT.vit = v; BOT.donde = 'dossier'; v.addEventListener('click', function () { vitrina(); }); }
     pintarBotones();
     // la caja: en una parte que no es la primera ni la última (en los de 3 partes, siempre la 2)
@@ -661,5 +669,5 @@ html.cl-bloq,html.cl-bloq body{overflow:hidden!important}
   }
 
   function aviso(t) { try { if (typeof window.toast === 'function') window.toast(t); else if (typeof toast === 'function') toast(t); } catch (e) {} }
-  window.Coleccion = { enBiblioteca: enBiblioteca, enDossier: enDossier, vitrina: vitrina, carta: carta, abrirCaja: abrirCaja, admin: admin, datos: DATA, sonar: sonar };
+  window.Coleccion = { enBiblioteca: enBiblioteca, enDossier: enDossier, vitrina: vitrina, carta: carta, abrirCaja: abrirCaja, admin: PRUEBAS ? admin : function () {}, datos: DATA, sonar: sonar };
 })();
