@@ -432,3 +432,4 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - Parte de la molestia era un error: la limpieza vieja de Whisper (`arranque.js`) borraba `autodidacta-voz-v1` al abrir la biblioteca, que era la misma clave de las voces. Por eso la app olvidaba que ya estaban descargadas. **Antes de estrenar una clave, revisar que nadie más la use o la borre.**
 - El código queda en la historia de Git (commit `0ec920b`, `src/voces/`). `arranque.js` borra una vez lo descargado.
 - Si se retoma: voces en servidor (fase 2), sin descarga para la persona.
+- **Se conserva el arreglo del texto** (`src/auto/habla.js`): con las voces del navegador, el audiolibro salta las citas entre paréntesis y dice bien cifras, siglos, siglas y abreviaturas. No pesa ni descarga nada.

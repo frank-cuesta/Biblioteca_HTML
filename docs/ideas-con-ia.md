@@ -35,3 +35,7 @@ Cada idea: qué es, qué necesita y en qué fase iría. Las que tienen versión 
 | Cifrado simple de prompts (solo los marcadores de respuesta correcta), para que la persona no vea las respuestas antes de importar | Nada (debate) | Por debatir |
 | MiroFish como generador de hipótesis | Por evaluar | 2 |
 | Cafetería en línea con avatares y comunidad | Backend | Proyecto aparte |
+
+## Sin descargas (fase 2)
+
+- **Dictado y voces en servidor** (Frank, 2026-12-23): que nadie tenga que descargar nada. Cuesta por uso, necesita internet y el audio saldría del equipo, así que hay que pedir permiso y actualizar la privacidad. Idea: servidor por defecto y el dictado local como opción privada y sin conexión.

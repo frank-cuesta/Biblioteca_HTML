@@ -1444,13 +1444,6 @@ function rangeOf(el, s, e) {
 var AQ = { seq: [], i: 0, on: false, sel: false, tok: 0, userScroll: 0 };
 function hlClear() { if (HASH) { CSS.highlights.delete('aud-sent'); CSS.highlights.delete('aud-word'); } }
 function hlSent(it) { if (!HASH) return; var r = rangeOf(it.el, it.s, it.e); if (r) CSS.highlights.set('aud-sent', new Highlight(r)); CSS.highlights.delete('aud-word'); }
-function hlWord(it, ci, cl) {
-  if (!HASH || it.el.tagName === 'H2') return;
-  var t = it.t, raw = rawOf(it.el).slice(it.s, it.e), lead = raw.length - raw.replace(/^\s+/, '').length;
-  // mapa aproximado: los espacios colapsados casi no desplazan el índice dentro de una frase
-  var a = it.s + lead + ci, b = a + (cl || ((t.slice(ci).match(/^\S+/) || [''])[0].length));
-  var r = rangeOf(it.el, a, Math.min(it.e, b)); if (r) CSS.highlights.set('aud-word', new Highlight(r));
-}
 function follow(it) {
   if (Date.now() - AQ.userScroll < 6000) return;
   lgVoz(it.el);
@@ -1459,13 +1452,16 @@ function follow(it) {
 }
 ['wheel', 'touchmove'].forEach(function (n) { addEventListener(n, function () { if (AQ.on) AQ.userScroll = Date.now(); }, { passive: true }); });
 function duck(d) { var B = window.__dossierMusica; if (B && B.on()) B.duck(d); }
+/*__HABLA__*/
 function speak() {
   var it = AQ.seq[AQ.i]; if (!it) { auStop(true); return; }
-  var tok = ++AQ.tok, u = new SpeechSynthesisUtterance(it.t), v = SLOTS[curK()];
+  var d = vDecir(it); if (!d.length) { AQ.i++; speak(); return; } // la frase era solo una cita
+  var tx = '', ini = []; d.forEach(function (w) { tx += tx ? ' ' : ''; ini.push(tx.length); tx += w.t + w.p; });
+  var tok = ++AQ.tok, u = new SpeechSynthesisUtterance(tx), v = SLOTS[curK()];
   if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-ES';
   u.rate = AU.vel; u.pitch = slotPitch();
   u.onstart = function () { if (tok !== AQ.tok) return; hlSent(it); follow(it); paintProg(); };
-  u.onboundary = function (e) { if (tok !== AQ.tok || e.name === 'sentence') return; hlWord(it, e.charIndex, e.charLength); };
+  u.onboundary = function (e) { if (tok !== AQ.tok || e.name === 'sentence') return; var k = 0; while (k < ini.length - 1 && ini[k + 1] <= e.charIndex) k++; hlPal(it, d[k]); };
   u.onend = function () { if (tok !== AQ.tok || !AQ.on) return; AQ.i++; if (AQ.i >= AQ.seq.length) { auStop(true); return; } speak(); };
   u.onerror = function (e) { if (tok !== AQ.tok) return; if (e.error === 'interrupted' || e.error === 'canceled') return; AQ.i++; speak(); };
   SS.speak(u);
