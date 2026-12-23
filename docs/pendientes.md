@@ -3,9 +3,9 @@
 Lista viva, de mayor a menor prioridad (orden propuesto por Claude el 2026-12-22, por confirmar con Frank). «Proyecto dossier» es el nombre del proyecto; el producto todavía no tiene nombre definitivo.
 
 ## Ahora (antes de que terminen las vacaciones)
-1. **Lectura guiada**: en `pruebas` desde el 2026-12-22; falta que Frank la use y la apruebe.
+1. ~~Lectura guiada~~: aprobada y en la página pública (2026-12-22). **Sigue el modo audiolibro**: Frank anunció cambios al ver lo bien que se llevan los dos.
 2. **Respaldo automático en Google Drive.** Hoy todo vive en el navegador.
-3. **Cafetería**: tarjetas por dossier, colección o mezcladas, modo simulacro, música «Café lleno de vida».
+3. **Cafetería** (Frank, 2026-12-22: quien entra viene cansado de leer mucho o «mamado de la existencia misma»; primero la imagina él, sin bocetos): tarjetas por dossier, colección o mezcladas, modo simulacro, música «Café lleno de vida».
 4. **Tutorial dentro del dossier** (estilo videojuego) que también explique qué es un dossier. El inicio ya no lo necesita.
 5. **Compartir un dossier**: archivo importable, con o sin notas. Ya se puede exportar uno suelto en .zip.
 
