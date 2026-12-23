@@ -3,15 +3,16 @@
 Lista viva, de mayor a menor prioridad (orden propuesto por Claude el 2026-12-22, por confirmar con Frank). «Proyecto dossier» es el nombre del proyecto; el producto todavía no tiene nombre definitivo.
 
 ## Ahora (antes de que terminen las vacaciones)
-1. ~~Lectura guiada~~: aprobada y en la página pública (2026-12-22). **Sigue el modo audiolibro**: Frank anunció cambios al ver lo bien que se llevan los dos.
-2. **Respaldo automático en Google Drive.** Hoy todo vive en el navegador.
+1. ~~Lectura guiada~~: aprobada y en la página pública (2026-12-22). **Modo audiolibro**: las voces propias se probaron y se retiraron (2026-12-23); sigue con las del navegador. No agregar otra descarga. Para mejores voces, servidor (fase 2).
+2. **Identidad de marca** (Frank, 2026-12-23: va antes que Google Drive y que el celular): nombre, logo y estilo. Condiciones que él ya puso: nombre sin tildes, pensando también en quien habla inglés; público = «autodidacta»; que se sienta dulce y sencilla.
+   - **En pausa hasta tener marca:** copia automática en Google Drive. Está hecha en `pruebas` y no sale en la página pública. Falta registrar la app (`docs/google-drive.md`) y leer `privacidad.html`. Debe estar funcionando antes de probar los arreglos para celular.
 3. **Cafetería** (Frank, 2026-12-22: quien entra viene cansado de leer mucho o «mamado de la existencia misma»; primero la imagina él, sin bocetos): tarjetas por dossier, colección o mezcladas, modo simulacro, música «Café lleno de vida».
 4. **Tutorial dentro del dossier** (estilo videojuego) que también explique qué es un dossier. El inicio ya no lo necesita.
 5. **Compartir un dossier**: archivo importable, con o sin notas. Ya se puede exportar uno suelto en .zip.
 
 ## Después (para mostrarlo con confianza)
 6. Escuchar a gente nueva: mirarla usar la app sin explicarle nada.
-7. Identidad de marca: nombre, logo y estilo.
+7. (Identidad de marca: pasó a «Ahora», 2026-12-23.)
 8. Página de presentación (estilo diapoguy.com).
 9. Cuaderno en pantallas angostas: una sola página; giro de hoja cuando el texto pasa solo a otro pliego.
 10. Ajustes: revisar cuáles sobran.

@@ -386,6 +386,14 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - Con el audiolibro, la luz sigue a la voz. Mientras se coloca el pasador, todo vuelve a verse.
 - En pantallas de menos de 1680 px, el botón de modo oscuro queda solo con su dibujo: con un botón más, la fila tapaba el texto.
 
+## 2026-12-22 — Voces propias en el audiolibro (Kitten TTS 2 Mini) — retiradas el 2026-12-23
+
+- **Por qué:** fuera de Edge, las voces del navegador suenan robóticas, y la app debe sentirse dulce. Frank pidió al menos cuatro voces propias, dos de mujer y dos de hombre: **Lucía, Carmen, Javier y Diego**. Las otras nueve del modelo solo se ven desde el modo administrador.
+- **Cómo:** se descarga una sola vez (unos 90 MB), habla en el equipo y sirve sin internet. Mientras llega, lee la voz del navegador y el cambio se hace solo. Un equipo que no alcance a hacer la voz a tiempo sigue con la del navegador.
+- **Descartadas por ahora:** Supertonic (sus creadores cerraron el proyecto), Pocket TTS (una sola voz pensada para español; queda para «la voz de la casa») y Azure (necesita servidor).
+- **La voz no lee las citas** entre paréntesis, dice los siglos y las partes en palabras, deletrea las siglas y hace pausas distintas entre frases, párrafos, títulos y partes. Las citas y las cifras también se arreglan con las voces del navegador.
+- Al pausar, sigue desde la misma palabra. La palabra marcada es exacta, porque el modelo dice cuánto dura cada sonido.
+
 ## 2026-12-22 — El modo administrador sale de la página pública
 
 - Frank: en GitHub queda eliminado de todos los lugares donde estaba (menú del inicio y barra del dossier) y se queda solo en el entorno de pruebas. Se decide por el nombre del sitio, para que las dos ramas sigan con el mismo código. Además, la página pública apaga los ajustes de prueba que alguien haya dejado encendidos.
@@ -405,3 +413,24 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - Frank eligió el boceto B: la noche del inicio toma los colores de la colección del libro que se está leyendo (`--h-bg/--h-c1/--h-c2`, los pone `__noche()` y se recuerdan en `autodidacta-noche-v1` para que la página abra ya con su color). Por eso, el resto (fondo, tarjetas, botones, ventanas) sale de esos tres colores.
 - **El dossier y el cuaderno conservan su oscuro neutro:** para leer largo conviene un fondo sin color. La hoja que se despliega termina en ese tono (`--paper-dossier`).
 - **«Lámpara» queda en reciclaje:** solo se enciende desde el modo administrador (Inicio), y la página pública lo apaga. «Medianoche» se descartó.
+
+## 2026-12-22 — Copia automática en Google Drive (en pruebas, falta el identificador)
+
+- Frank la pidió para hacerla de noche. **Es una copia, no una sincronización:** cada navegador tiene su propio archivo por día y se conservan los últimos diez; los más viejos van a la papelera de Drive.
+- **Carpeta visible** «Biblioteca autodidacta» en el Drive de la persona, con el permiso `drive.file`: la app solo ve lo que ella creó. Las copias de pruebas van a otra carpeta.
+- **Cuándo guarda:** un minuto después del último cambio, o cada cinco si se sigue de largo, y al salir de la pestaña. Solo sube si algo cambió (huella).
+- **El permiso de Google dura una hora** y pide un clic. Se renueva al abrir un dossier, al volver al inicio o al entrar a Notas; nunca a mitad de la lectura. Del todo invisible solo se puede con servidor (fase 2).
+- **Si la biblioteca aparece casi vacía** de un momento a otro, la copia anterior se conserva aparte.
+- **Recuperar suma, no reemplaza.** Al conectar en otro computador, ofrece traer la copia que haya.
+- El respaldo a mano usa ahora el mismo armador: va comprimido e incluye también las cartas, la leyenda de colores y otros ajustes que antes se quedaban por fuera.
+- Se agregó `privacidad.html`, que Google pide para publicar. Frank debe leerla antes de pasarla a la página pública.
+
+## 2026-12-23 — Se retiran las voces propias del audiolibro
+
+- Frank las probó y no convencieron: suenan robóticas, no arrancan al instante y hay que esperar al cambiar de voz. Además, otras mejores pesarían más, y **la app ya pide una descarga, la del dictado: no debe pedir otra**.
+- El audiolibro vuelve a leer con las voces del navegador, igual que en la página pública. Las voces propias nunca salieron de `pruebas`.
+- Parte de la molestia era un error: la limpieza vieja de Whisper (`arranque.js`) borraba `autodidacta-voz-v1` al abrir la biblioteca, que era la misma clave de las voces. Por eso la app olvidaba que ya estaban descargadas. **Antes de estrenar una clave, revisar que nadie más la use o la borre.**
+- El código queda en la historia de Git (commit `0ec920b`, `src/voces/`). `arranque.js` borra una vez lo descargado.
+- Si se retoma: voces en servidor (fase 2), sin descarga para la persona.
+- **Se conserva el arreglo del texto** (`src/auto/habla.js`): con las voces del navegador, el audiolibro salta las citas entre paréntesis y dice bien cifras, siglos, siglas y abreviaturas. No pesa ni descarga nada.
+- **Google Drive queda en pausa, en `pruebas`.** Frank quiere consolidar primero la identidad de marca. Orden: marca → Google Drive (primero solo para amigos, en modo de prueba) → arreglos para celular.

@@ -146,7 +146,7 @@ function romanoN(r) { const V = { I: 1, V: 5, X: 10, L: 50, C: 100 }; r = r.toUp
 
 // Arma el HTML completo del dossier: el contenido de la IA + todas las herramientas de la plantilla.
 // Versión de la plantilla: al subirla, los dossiers guardados se «revisten» solos con las herramientas nuevas
-const TPLV = '45';
+const TPLV = '47';
 function revestir(html, mainNuevo) { return window.__revestir(html, PLANTILLA(), TPLV, mainNuevo); } // vive en viewer.html, que también la usa al abrir un dossier
 async function actualizarPlantillas() {
   let n = 0;
