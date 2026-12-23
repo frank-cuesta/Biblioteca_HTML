@@ -40,6 +40,7 @@ Necesita Python 3, sin librerías extra. El resultado es idéntico byte a byte a
 3. `python3 src/build.py`
 4. Probar `index.html` en el navegador y subir.
 - `auto/panel.js` y `auto/panel.css`: el panel «Mis notas» del dossier (tu cuaderno al lado de la lectura).
+- `voces/`: voces propias del audiolibro (Kitten TTS 2 Mini). `espanol.js` pasa el texto a lo que se dice y a sonidos; `dossier.{js,css}` van en la plantilla; `lector.js` (motor, vive en el marco) y `obrero.js` (proceso aparte) se publican en `voces/` junto a las voces `voz-*.bin` y los saludos `hola-*.mp3`.
 - `auto/guiada.js` y `auto/guiada.css`: lectura guiada (atenúa todo menos lo que se lee).
 - `auto/citas.js` y `auto/citas.css`: citas que muestran su referencia, y el viaje de ida y vuelta a la bibliografía.
 

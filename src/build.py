@@ -27,6 +27,7 @@ t = t.replace('</head>', open(S + '/auto/cierre.css').read() + '</head>', 1)
 t = t.replace('</head>', open(S + '/auto/estilo.css').read() + '</head>', 1)
 assert t.count('/*__CITAS__*/') == 1; t = t.replace('/*__CITAS__*/', open(S + '/auto/citas.js').read()); t = t.replace('</head>', open(S + '/auto/citas.css').read() + '</head>', 1)
 assert t.count('/*__GUIADA__*/') == 1; t = t.replace('/*__GUIADA__*/', open(S + '/auto/guiada.js').read()); t = t.replace('</head>', open(S + '/auto/guiada.css').read() + '</head>', 1)
+assert t.count('/*__VOCES__*/') == 1; t = t.replace('/*__VOCES__*/', open(S + '/voces/espanol.js').read().replace("if (typeof module !== 'undefined') module.exports = VozES;", '') + open(S + '/voces/dossier.js').read()); t = t.replace('</head>', open(S + '/voces/dossier.css').read() + '</head>', 1)
 assert t.count('/*__PANEL__*/') == 1; t = t.replace('/*__PANEL__*/', open(S + '/auto/panel.js').read().replace('/*__ESCRITURA__*/', open(S + '/notas/escritura.js').read())); t = t.replace('</head>', '<link rel="stylesheet" href="letras/letras.css">\n' + open(S + '/auto/panel.css').read() + '</head>', 1)
 t = t.replace('</head>', open(S + '/auto/descanso.css').read() + '</head>', 1)
 t = t.replace('/*__DESCANSO__*/', open(S + '/auto/descanso.js').read() + '\n' + open(S + '/auto/cartas.js').read(), 1)
@@ -109,6 +110,7 @@ open(DEST + '/notas.html', 'w').write(_nt[:_i] + open(S + '/web/listo.html').rea
 open(DEST + '/worker.js', 'w').write(open(S + '/web/worker.js').read())
 import shutil as _sh
 _sh.copytree(S + '/letras', DEST + '/letras', dirs_exist_ok=True)
+_sh.copytree(S + '/voces', DEST + '/voces', dirs_exist_ok=True, ignore=_sh.ignore_patterns('*.md', 'espanol.js', 'dossier.*'))
 _sh.copytree(S + '/voz', DEST + '/voz', dirs_exist_ok=True, ignore=_sh.ignore_patterns('*.md'))
 for _f in ['sw.js', 'Abrir en local.bat', 'servidor-local.ps1']:
     open(DEST + '/' + _f, 'wb').write(open(S + '/web/' + _f, 'rb').read())

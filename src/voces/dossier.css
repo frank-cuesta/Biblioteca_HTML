@@ -1,0 +1,16 @@
+<style>
+/* ===== Voces de la biblioteca en el audiolibro ===== */
+.vp-f{display:flex;align-items:center;gap:4px;border:1px solid transparent;border-radius:12px;padding:3px 4px}
+.vp-f:hover{background:rgba(255,255,255,.05)}.vp-f.on{background:rgba(255,255,255,.09);border-color:#6b6154}
+.vp-oir{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:rgba(246,241,232,.12);color:#f6f1e8;display:grid;place-items:center;cursor:pointer;padding:0}
+.vp-oir:hover{background:#f6f1e8;color:#2b2621}.vp-oir svg{width:16px;height:16px}
+.vp-n{flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:6px 8px;cursor:pointer}
+.vp-n b{display:block;font-size:16px;font-weight:600}.vp-n span{font-size:13px;color:#cfc5b6}
+.vp-pie{padding:0 4px}.vp-pie:not(:empty){margin:10px 0 4px}.vp-pie p{margin:8px 0 0;font-size:13px;line-height:1.45;color:#cfc5b6}
+.vp-baja{width:100%;border:0;border-radius:999px;padding:11px 16px;background:#f6f1e8;color:#2b2621;font:inherit;font-weight:600;font-size:14.5px;cursor:pointer}.vp-baja:hover{background:#fff}
+.vp-bar{height:6px;border-radius:9px;background:rgba(246,241,232,.16);overflow:hidden}.vp-bar i{display:block;height:100%;border-radius:9px;background:#d8c39a;transition:width .3s}
+.vp-nav{margin-top:8px;border-top:1px solid #3a352f;padding-top:4px}.vp-nav summary{cursor:pointer;padding:8px 6px;font-size:13px;color:#cfc5b6}.vp-nav p{margin:4px 6px 8px;font-size:13px;color:#cfc5b6}
+.au-pop{max-height:min(560px,calc(100vh - 130px));overflow-y:auto;scrollbar-width:thin}
+.au-bar.espera .au-i.main{animation:musPulse 1.1s ease-in-out infinite}
+@media (max-width:760px){.au-pop{bottom:auto;top:calc(100% + 10px);max-height:calc(100vh - 190px)}}
+</style>
