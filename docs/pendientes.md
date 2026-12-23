@@ -3,7 +3,7 @@
 Lista viva, de mayor a menor prioridad (orden propuesto por Claude el 2026-12-22, por confirmar con Frank). «Proyecto dossier» es el nombre del proyecto; el producto todavía no tiene nombre definitivo.
 
 ## Ahora (antes de que terminen las vacaciones)
-1. **Lectura guiada**: atenúa todo menos el párrafo que se lee. La primera desde el 14 dic.
+1. **Lectura guiada**: en `pruebas` desde el 2026-12-22; falta que Frank la use y la apruebe.
 2. **Respaldo automático en Google Drive.** Hoy todo vive en el navegador.
 3. **Cafetería**: tarjetas por dossier, colección o mezcladas, modo simulacro, música «Café lleno de vida».
 4. **Tutorial dentro del dossier** (estilo videojuego) que también explique qué es un dossier. El inicio ya no lo necesita.

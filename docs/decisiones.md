@@ -376,3 +376,12 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 
 - Al entrar al dossier grande, el libro viene al centro, la tapa gira sobre el lomo y la primera página crece hasta ser el dossier (≈1,6 s). Antes se desplegaba una hoja, que era de cuando el inicio tenía tarjetas. Al pasar el mouse, la tapa se entreabre; al volver, el libro se cierra. Las portadas de «Tu biblioteca» y las lecturas conservan la hoja.
 - El saludo, el gancho y el porcentaje del inicio toman el color de la colección del dossier; en gris se veían apagados.
+
+## 2026-12-22 — Lectura guiada: el desplazamiento manda y la flecha acompaña
+
+- **Frank eligió la opción C:** al bajar se enciende lo que pasa por la zona de lectura (un poco arriba del centro), y ↓ / ↑ saltan exactamente al siguiente o al anterior. Se descartaron «solo desplazamiento» y «solo párrafo por párrafo».
+- **Qué se enciende junto:** el título con lo que le sigue, una lista con la frase que la presenta, y los diagramas y tablas enteros. Una tabla que no cabe en la pantalla va fila por fila, y un párrafo más largo que la pantalla se termina de leer antes de pasar.
+- **La luz se queda quieta** al seleccionar, comentar o responder una pregunta, y después de una flecha un toque suelto de la rueda no la mueve. Un clic en algo tenue lo enciende.
+- **Sin ajustes.** Apagada al comienzo; se enciende con el botón de las líneas, arriba a la derecha, sale con Escape y se recuerda para todos los dossiers. La indicación aparece solo las tres primeras veces.
+- Con el audiolibro, la luz sigue a la voz. Mientras se coloca el pasador, todo vuelve a verse.
+- En pantallas de menos de 1680 px, el botón de modo oscuro queda solo con su dibujo: con un botón más, la fila tapaba el texto.

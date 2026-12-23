@@ -26,6 +26,7 @@ t = t.replace(A, A + '\n' + open(S + '/auto/cierre.js').read() + '\n// ===== Col
 t = t.replace('</head>', open(S + '/auto/cierre.css').read() + '</head>', 1)
 t = t.replace('</head>', open(S + '/auto/estilo.css').read() + '</head>', 1)
 assert t.count('/*__CITAS__*/') == 1; t = t.replace('/*__CITAS__*/', open(S + '/auto/citas.js').read()); t = t.replace('</head>', open(S + '/auto/citas.css').read() + '</head>', 1)
+assert t.count('/*__GUIADA__*/') == 1; t = t.replace('/*__GUIADA__*/', open(S + '/auto/guiada.js').read()); t = t.replace('</head>', open(S + '/auto/guiada.css').read() + '</head>', 1)
 assert t.count('/*__PANEL__*/') == 1; t = t.replace('/*__PANEL__*/', open(S + '/auto/panel.js').read().replace('/*__ESCRITURA__*/', open(S + '/notas/escritura.js').read())); t = t.replace('</head>', '<link rel="stylesheet" href="letras/letras.css">\n' + open(S + '/auto/panel.css').read() + '</head>', 1)
 t = t.replace('</head>', open(S + '/auto/descanso.css').read() + '</head>', 1)
 t = t.replace('/*__DESCANSO__*/', open(S + '/auto/descanso.js').read() + '\n' + open(S + '/auto/cartas.js').read(), 1)

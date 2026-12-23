@@ -1453,6 +1453,7 @@ function hlWord(it, ci, cl) {
 }
 function follow(it) {
   if (Date.now() - AQ.userScroll < 6000) return;
+  lgVoz(it.el);
   var r = rangeOf(it.el, it.s, it.e), rc = r && r.getClientRects()[0]; if (!rc) rc = it.el.getBoundingClientRect();
   if (rc.top < innerHeight * .18 || rc.bottom > innerHeight * .72) window.scrollTo({ top: rc.top + scrollY - innerHeight * .35, behavior: 'smooth' });
 }
@@ -1589,6 +1590,7 @@ document.addEventListener('visibilitychange', function () { if (document.hidden 
 if (SS) { loadVoces(); if (SS.addEventListener) SS.addEventListener('voiceschanged', loadVoces); else SS.onvoiceschanged = loadVoces; }
 
 /*__CITAS__*/
+/*__GUIADA__*/
 load(); fillAnswers(); renderList(); renderPen(); bmRender(); nbCargar(); nbVolver();
 if (state.highlights.some(function (h) { return h.sec === undefined; })) markDirty(); // el cuaderno del bloc necesita la sección de cada resaltado
 })();
