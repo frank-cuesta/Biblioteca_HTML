@@ -393,3 +393,7 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **Descartadas por ahora:** Supertonic (sus creadores cerraron el proyecto), Pocket TTS (una sola voz pensada para español; queda para «la voz de la casa») y Azure (necesita servidor).
 - **La voz no lee las citas** entre paréntesis, dice los siglos y las partes en palabras, deletrea las siglas y hace pausas distintas entre frases, párrafos, títulos y partes. Las citas y las cifras también se arreglan con las voces del navegador.
 - Al pausar, sigue desde la misma palabra. La palabra marcada es exacta, porque el modelo dice cuánto dura cada sonido.
+
+## 2026-12-22 — El modo administrador sale de la página pública
+
+- Frank: en GitHub queda eliminado de todos los lugares donde estaba (menú del inicio y barra del dossier) y se queda solo en el entorno de pruebas. Se decide por el nombre del sitio, para que las dos ramas sigan con el mismo código. Además, la página pública apaga los ajustes de prueba que alguien haya dejado encendidos.

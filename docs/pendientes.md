@@ -15,7 +15,7 @@ Lista viva, de mayor a menor prioridad (orden propuesto por Claude el 2026-12-22
 8. Página de presentación (estilo diapoguy.com).
 9. Cuaderno en pantallas angostas: una sola página; giro de hoja cuando el texto pasa solo a otro pliego.
 10. Ajustes: revisar cuáles sobran.
-11. Retirar el modo administrador de la versión pública.
+11. ~~Retirar el modo administrador de la versión pública.~~ Hecho (2026-12-22): solo queda en `pruebas` y en local.
 
 ## Por debatir
 12. Explícalo con tus palabras. 13. Pregunta antes de leer. 14. Hoy te toca repasar (en el inicio se rechazó; quizá en la cafetería). 15. Intención de la sesión. 16. Bitácora sin cifras ansiosas. 17. Tarjetas para las tres lecturas nuevas. 18. Prompt cifrado. 19. Logros.

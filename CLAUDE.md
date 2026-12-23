@@ -59,7 +59,7 @@ Una app web estática (`index.html` de ~0,9 MB más recursos aparte) para estudi
 Con Playwright (Chromium) contra un servidor local (`python3 -m http.server`) que sirva `index.html`, `pomodoro-fondos.js` y `llaveros/`. Revisar siempre consola sin errores y tomar capturas de lo cambiado.
 
 - `localStorage['autodidacta-descanso-demo']` fuerza demos del descanso.
-- El modo administrador (`Coleccion.admin()`) tiene atajos de prueba: cajas por rareza, descanso de 30 s, protector a los 5 s, cartas de todas las partes, apagar estrellas, desbloquear el descanso, ver la bienvenida y la encuesta, catálogo completo de llaveros.
+- **El modo administrador solo existe en pruebas y en local** (`PRUEBAS` en `src/llaveros/motor.js`, por el nombre del sitio); en la página pública no hay botón y se apagan sus ajustes. Tiene atajos de prueba: cajas por rareza, descanso de 30 s, protector a los 5 s, cartas de todas las partes, apagar estrellas, desbloquear el descanso, ver la bienvenida y la encuesta, catálogo completo de llaveros.
 - Claves de `localStorage`: `autodidacta-perfil-v1` (encuesta), `autodidacta-descanso-v1`, `autodidacta-cartas-v1` (repetición espaciada), `autodidacta-reversos-v1`, `autodidacta-llaveros-v1`.
 
 ## Reglas de trabajo con Frank (obligatorias)
@@ -67,7 +67,7 @@ Con Playwright (Chromium) contra un servidor local (`python3 -m http.server`) qu
 1. **Entrega por defecto**: subir a `pruebas` y darle el enlace de pruebas, **con capturas** de lo cambiado. El `.zip` (carpeta `Biblioteca autodidacta/` con `index.html`, `musica/`, `llaveros/`, `pomodoro-fondos.js`, `sw.js`, `Abrir en local.bat`, `servidor-local.ps1`) solo si lo pide.
 2. **GitHub**: a la rama `pruebas` se sube libremente (es el entorno de revisión). A `main` (producción) los cambios de la app pasan **solo cuando él lo pide**. Los `.md` de registro (este archivo, `docs/`) se pueden subir a `main` siempre, sin preguntar.
 3. Antes de una tarea de más de ~3 minutos, avisar con «tiempo aprox: X».
-4. **Todo lo nuevo va también en el modo administrador** (botón para probarlo/forzarlo).
+4. **Todo lo nuevo va también en el modo administrador** (botón para probarlo/forzarlo; ese modo solo se ve en `pruebas`).
 5. Dialogar antes de programar cuando él lo pide; hace bocetos por rondas y prefiere ver en la práctica.
 6. Siglas con su nombre completo entre paréntesis. Conectores después de los puntos («Sin embargo,», «Además,»…) en los textos.
 7. Si él ajusta algo a mano y es coherente, no revertirlo.
