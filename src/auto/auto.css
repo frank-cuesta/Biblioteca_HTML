@@ -2,7 +2,7 @@
 /* ===== Biblioteca autodidacta: home guiado, encuesta, crear dossier ===== */
 /* ===== Inicio: un solo libro, tu biblioteca y «Aprender a aprender» ===== */
 .un{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:70px;align-items:center;min-height:min(690px,calc(100vh - 60px));padding:64px 0 36px}
-.un{--tono:color-mix(in srgb,var(--bg) 88%,#000);--tono2:color-mix(in srgb,var(--bg) 62%,var(--ink))}html[data-mode=oscuro] .un{--tono:color-mix(in srgb,var(--c1) 92%,#fff);--tono2:color-mix(in srgb,var(--c2) 80%,#fff)}
+.un{--tono:color-mix(in srgb,var(--bg) 88%,#000);--tono2:color-mix(in srgb,var(--bg) 62%,var(--ink))}html[data-mode=oscuro] :is(.un .hgo,.acc-plus,.crd-tabs button.on i,.crd .btn.pri,.cr-q){color:var(--sobre)}html[data-mode=oscuro] .un .hgo{background:var(--accent)}html[data-mode=oscuro][data-noche=lampara] .un{--tono:#ffb877!important;--tono2:#f0dcc2!important}html[data-mode=oscuro] .un{--tono:color-mix(in srgb,var(--c1) 92%,#fff);--tono2:color-mix(in srgb,var(--c2) 80%,#fff)}
 .un .sa,.sa.solo{font-size:20px;font-weight:500;font-style:italic;color:var(--tono,var(--ink-2));margin:0 0 24px}.sa.solo{padding-top:76px}
 .un .ht{font-size:clamp(36px,4.4vw,60px);line-height:1.08;font-weight:600;letter-spacing:-.005em;margin:0 0 18px;text-wrap:balance;overflow-wrap:break-word}.un .ht.largo{font-size:clamp(32px,3.6vw,48px);line-height:1.12}.un .ht.muy{font-size:clamp(26px,2.7vw,36px);line-height:1.2}
 .un .ga{font-size:clamp(19px,1.9vw,26px);line-height:1.35;font-style:italic;color:var(--tono2);margin:0 0 36px;text-wrap:pretty}

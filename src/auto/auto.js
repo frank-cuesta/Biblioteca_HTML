@@ -599,7 +599,7 @@ function libroHero(d, o) {
 }
 function heroHtml(U, demo) {
   const g = guia(), p = perfil() || {}, col = d => `--bg:${d.bg};--c1:${d.c1};--c2:${d.c2}`, tam = t => t.length > 95 ? ' muy' : t.length > 52 ? ' largo' : '';
-  const caja = (d, o) => `<div class="un" style="${col(d)}"><div class="un-t"><p class="sa">${esc(o.sa)}</p><h1 class="ht${tam(o.t)}">${esc(o.t)}</h1>${o.ga ? `<p class="ga">${esc(o.ga)}</p>` : ''}<div class="fila">${o.bt}${o.ch ? `<p class="hch">${o.ch}</p>` : ''}</div>${o.mas || ''}</div>${libroHero(d, o)}</div>`;
+  const caja = (d, o) => (__noche(d), `<div class="un" style="${col(d)}"><div class="un-t"><p class="sa">${esc(o.sa)}</p><h1 class="ht${tam(o.t)}">${esc(o.t)}</h1>${o.ga ? `<p class="ga">${esc(o.ga)}</p>` : ''}<div class="fila">${o.bt}${o.ch ? `<p class="hch">${o.ch}</p>` : ''}</div>${o.mas || ''}</div>${libroHero(d, o)}</div>`);
   if (!U.length) {
     // Quien apenas llega: su tema, un solo botón y tres pasos
     const cop = !!(g.pasos || {}).copiar && !demo, tema = p.tema ? p.tema.trim().charAt(0).toUpperCase() + p.tema.trim().slice(1) : 'Lo que quieras aprender';
