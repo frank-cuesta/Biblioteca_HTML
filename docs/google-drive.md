@@ -26,5 +26,11 @@ Lo hace Frank una sola vez, con su cuenta de Google. Toma unos 10 minutos. Los n
 - En pruebas: menú → Modo administrador → Copia en Google Drive → **Probar con mi identificador de Google**, y pégalo.
 - Cuando funcione, se escribe en `CLIENTE` (`src/drive/drive.js`) para que lo tenga todo el mundo. Mientras esté vacío, la función no aparece en la página pública.
 
-## 5. Abrirlo a los demás
-En **Audience → Publish app**. El permiso `drive.file` no es sensible, así que no necesita la revisión larga. Si Google pide enlaces: página principal `https://frank-cuesta.github.io/Biblioteca_HTML` y privacidad `https://frank-cuesta.github.io/Biblioteca_HTML/privacidad.html`.
+## 5. Primero, solo amigos (decidido el 2026-12-23)
+- La app se queda en **Testing** mientras no haya marca. Se agregan los correos de los amigos en **Audience → Test users**.
+- Nombre provisional «Biblioteca autodidacta» y **sin logo**. Nombre, logo y enlaces se pueden cambiar después en **Branding**.
+- Cada siete días hay que volver a aceptar el permiso. Las copias no se pierden.
+- **No crear otro proyecto ni otro identificador al cambiar la marca:** la app solo ve los archivos creados con el suyo.
+
+## 6. Abrirlo a todos (cuando haya marca)
+En **Audience → Publish app**. Para que Google muestre el nombre y el logo hay que verificarlos, y la página principal debe estar en un **dominio propio** (`github.io` y `workers.dev` no lo son). Por eso, marca y dominio van juntos. Al estrenar dominio, se agrega a los «Authorized JavaScript origins». La biblioteca de cada persona vive en la dirección vieja, así que la copia de Drive sirve para pasarla a la nueva.
