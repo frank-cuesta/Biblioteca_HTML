@@ -385,6 +385,8 @@ html[data-mode=oscuro]{--hoja2:#1c1a17}
 .hj-txt .rec{margin:0 0 0 2px;padding:0 12px;border-left:4px solid #d9b25c;background:color-mix(in srgb,#c8a24a 9%,transparent);border-radius:0 6px 6px 0;--lb:15.5px;font-size:calc(15.5px*var(--lf,1));line-height:32px}
 .hj-txt .rec small{display:block;font:600 10px/16px system-ui,sans-serif;letter-spacing:.1em;color:var(--quiet);text-transform:uppercase;padding-top:6px;margin-bottom:-6px}
 .hj-txt .rec span{padding:0 2px;border-radius:2px}
+#libro>.pag .rec{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}body.foto-mueve,body.foto-mueve *{cursor:grabbing!important}
+.rec-vuelo{height:auto!important;min-height:0;padding:0!important;overflow:visible!important}.rec-vuelo .rec{margin:0!important;background:#fbf4e3;box-shadow:0 12px 26px rgba(60,40,20,.26)}
 .hj-txt figure.foto{display:block;position:relative;margin:14px auto 22px 6px;background:#fff;padding:8px 8px 26px;box-shadow:0 6px 14px rgba(0,0,0,.14);transform:rotate(-1deg);max-width:70%;cursor:pointer;user-select:none;width:fit-content}
 .hj-txt figure.foto::before{content:"";position:absolute;left:50%;top:-9px;width:64px;height:18px;margin-left:-32px;background:rgba(200,162,74,.55);transform:rotate(3deg)}
 .hj-txt figure.foto img{display:block;max-width:100%;max-height:250px;background:#f4f1e9}
@@ -1318,6 +1320,42 @@ html[data-mode=oscuro] .pc-acc button.q{color:#f0958a}
     }
     function alSoltar() { soltar(false); } function alCancelar() { soltar(true); }
     document.addEventListener('pointermove', mover); document.addEventListener('pointerup', alSoltar); document.addEventListener('pointercancel', alCancelar);
+  });
+
+  // Mover un recorte ya pegado: sube y baja con el mouse, el texto le abre campo y puede pasar a la página de al lado
+  function recPrender(b) {
+    var pid = b.closest('.hj').dataset.pid; b.dataset.mv = '1'; $('libro').querySelectorAll('.pag .hj').forEach(leerDOM); guardarAhora();
+    var o = { i: P.findIndex(function (p) { return p.id === pid; }), antes: fxCopia() }, d = document.createElement('div'); d.innerHTML = P[o.i].html;
+    var x = d.querySelector('.rec[data-mv]'); o.b = x.cloneNode(true); delete o.b.dataset.paso; x.remove(); P[o.i].html = d.innerHTML; P[o.i].texto = aTexto(P[o.i].html); refluir(o.i); o.sin = fxCopia(); return o;
+  }
+  function recEnPagina(i, b, y) { // y: borde de arriba del recorte, en px de la página sin escalar
+    jalar(i); var m = medidor(), n = b.cloneNode(true), a = null; m.parentNode.className = 'hj lt-' + letraDe(P[i]); m.innerHTML = P[i].html || ''; normalizar(m);
+    var B = Array.prototype.filter.call(m.children, function (c) { return c.nodeName !== 'FIGURE' || !fN(c, '--w'); }), u = B[B.length - 1]; if (!aTexto(m.innerHTML).trim() && !m.querySelector('figure,.rec') && B.length < 2) { m.innerHTML = ''; B = []; u = null; }
+    for (var k = 0; k < B.length; k++) if (y < B[k].offsetTop + B[k].offsetHeight / 2) { a = B[k]; break; }
+    if (a) m.insertBefore(n, a);
+    else { var fin = u ? u.offsetTop + u.offsetHeight : 0, v = Math.max(0, Math.min(Math.round((y - fin) / 32), Math.floor((m.clientHeight - fin) / 32) - 4)); while (v-- > 0) { var r = document.createElement('div'); r.innerHTML = '<br>'; m.appendChild(r); } m.appendChild(n); var z = document.createElement('div'); z.innerHTML = '<br>'; m.appendChild(z); }
+    P[i].html = m.innerHTML; P[i].texto = aTexto(P[i].html); fluir(i);
+  }
+  $('libro').addEventListener('mousedown', function (e) { if (e.target.closest('#libro > .pag .rec')) e.preventDefault(); });
+  $('libro').addEventListener('pointerdown', function (e) {
+    var b = e.target.closest('#libro > .pag .rec'); if (!b || e.button || AUD.eligiendo || LUG || GIRO) return;
+    var k = ESC || 1, o = null, vuelo = null, dy = 0, lado = b.closest('#pagD') ? 1 : 0, ult = '', r0 = b.getBoundingClientRect();
+    fxGesto(e, function (x, y) {
+      if (!vuelo) {
+        dy = e.clientY - r0.top; vuelo = document.createElement('div'); vuelo.className = 'hj-txt foto-vuelo rec-vuelo lt-' + letraDe(pagDe(b.closest('.hj'))); vuelo.style.cssText = 'width:' + b.offsetWidth + 'px;transform:scale(' + k + ')'; vuelo.appendChild(b.cloneNode(true));
+        o = recPrender(b); document.body.appendChild(vuelo); qOcultar(); getSelection().removeAllRanges(); document.body.classList.add('foto-mueve');
+      }
+      var el = document.elementFromPoint(x, y), pg = el && el.closest && el.closest('#libro > .pag'); if (pg) lado = pg.id === 'pagD' ? 1 : 0;
+      var t = $(lado ? 'pagD' : 'pagI').querySelector('.hj-txt').getBoundingClientRect(), alto = vuelo.firstChild.offsetHeight * k, top = Math.max(t.top, Math.min(t.bottom - alto, y - dy));
+      vuelo.style.left = t.left + 2 * k + 'px'; vuelo.style.top = top + 'px'; var Y = (top - t.top) / k, q = lado + ',' + Math.round(Y / 8); if (q === ult) return; ult = q;
+      fxVolver(o.sin); while (P.length < S + 2) P.push(nuevaPagina(CU)); recEnPagina(S + lado, o.b, Y); fxDibujar(); $('libro').querySelectorAll('.rec[data-mv]').forEach(function (z) { z.style.visibility = 'hidden'; });
+    }, function (va, cancela) {
+      if (vuelo) vuelo.remove(); document.body.classList.remove('foto-mueve'); if (!va || !o) return;
+      if (cancela) fxVolver(o.antes); P.forEach(function (p) { if (/data-mv/.test(p.html || '')) { var d = document.createElement('div'); d.innerHTML = p.html; d.querySelectorAll('[data-mv]').forEach(function (z) { z.removeAttribute('data-mv'); z.style.visibility = ''; if (!z.getAttribute('style')) z.removeAttribute('style'); }); p.html = d.innerHTML; } });
+      o.antes.est.forEach(function (x) { x.html = (x.html || '').replace(/ data-mv="1"/g, ''); });
+      if (cancela) { fxDibujar(); fxOcultar(); } else fxListo(o.antes); pintarPregs(); if ($('dos').classList.contains('ver')) pintarDos();
+      var h = b.dataset.hid, n = Array.prototype.filter.call($('libro').querySelectorAll('.pag .rec'), function (z) { return z.dataset.hid === h; })[0]; if (n) qPoner(n);
+    });
   });
 
   // Quitar un recorte de la página: la ✕ aparece al pasar el mouse o tocarlo

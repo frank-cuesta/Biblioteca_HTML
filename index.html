@@ -37,6 +37,9 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
   background: rgba(31,29,26,.92); color: #f4efe6; box-shadow: 0 10px 30px rgba(0,0,0,.28); font: 500 14px/1 system-ui, sans-serif;
   transition: opacity .3s ease, transform .3s ease; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 #pomoPill.ver { opacity: 1; transform: translateX(-50%); pointer-events: auto; }
+#pomoPill.nota { left: auto; right: calc(50% + 158px); transform: translateY(12px); }
+#pomoPill.nota.ver { transform: none; }
+@media (max-width: 900px) { #pomoPill.nota { left: 50%; right: auto; bottom: 80px; transform: translateX(-50%); } #pomoPill.nota.ver { transform: translateX(-50%); } }
 #pomoPill .pp-ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #b4533c; }
 #pomoPill.rest .pp-ic { background: #4f7a5a; }
 #pomoPill .pp-ic svg { width: 15px; height: 15px; }
@@ -273,7 +276,7 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
     var r = pLeer(), sec = /^#\/(notas|cafeteria)\b/.test(location.hash);
     if (!activo(r) || (enDossier() && !sec) || !aviso.hidden) { pill.classList.remove('ver'); return; }
     var ahora = Date.now(), rest = r.fase === 'descanso', fin = vencido(r, ahora);
-    pill.classList.add('ver'); pill.classList.toggle('rest', rest); pill.classList.toggle('fin', fin);
+    pill.classList.add('ver'); pill.classList.toggle('rest', rest); pill.classList.toggle('fin', fin); var ed = null; try { ed = vista.contentDocument.getElementById('ed'); } catch (e) {} pill.classList.toggle('nota', /^#\/notas\b/.test(location.hash) && !!ed && ed.classList.contains('ver')); // con el cuaderno abierto se corre, para no tapar sus botones
     pill.querySelector('.pp-f').textContent = fin ? (rest ? 'Terminó tu descanso · volver a leer' : 'Terminó tu enfoque · ir a descansar') : (rest ? 'Descanso' : (r.modo === 'cuenta' ? 'Enfoque' : 'Enfoque libre'));
     pill.querySelector('.pp-t').textContent = r.modo === 'cuenta' ? mmss(r.dur - (ahora - r.t0)) : mmss(ahora - r.t0);
     pill.title = (r.titulo ? r.titulo + ' · ' : '') + 'Volver al pomodoro';

@@ -1,6 +1,7 @@
 <style>
 /* ===== Lectura guiada: todo queda tenue menos lo que estás leyendo ===== */
 .topright #lgBtn svg{display:block}
+body.pm-open #lgBtn{display:none}
 /* con un botón más arriba, el del modo queda solo con su dibujo para no tapar el texto */
 @media (max-width:1680px){body:not(.pm-open) .topright #modeLabel{display:none}.topright #modeBtn{width:38px;height:38px;padding:0;justify-content:center;border-radius:50%}}
 .lg-u{transition:opacity .32s ease}

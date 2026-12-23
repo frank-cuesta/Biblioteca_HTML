@@ -198,6 +198,26 @@ $('list').addEventListener('pointerdown', function (e) {
   function alSoltar() { fin(true); } function alCancelar() { fin(false); } function tecla(ev) { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); fin(false); } }
   document.addEventListener('pointermove', mover); document.addEventListener('pointerup', alSoltar); document.addEventListener('pointercancel', alCancelar); document.addEventListener('keydown', tecla, true);
 });
+// ---- Un resaltado que ya está en la página se arrastra hacia arriba o hacia abajo, y los renglones le abren campo ----
+nbTx.addEventListener('mousedown', function (e) { if (e.target.closest('.rec')) e.preventDefault(); });
+nbTx.addEventListener('pointerdown', function (e) {
+  var b = e.target.closest('.rec'); if (!b || e.button) return; var y0 = e.clientY, va = false, sig = null, dy = 0, ren = [];
+  function mover(ev) {
+    if (!va) { if (Math.abs(ev.clientY - y0) < 5) return; va = true; nbNormal(); sig = b.nextSibling; dy = y0 - b.getBoundingClientRect().top; nbQuitarOcultar(); b.classList.add('mueve'); document.body.classList.add('nb-lleva'); }
+    var t = nbTx.getBoundingClientRect(), y = ev.clientY - dy, a = null, H; ren.forEach(function (r) { r.remove(); }); ren = []; H = Array.prototype.filter.call(nbTx.children, function (c) { return c !== b; }); if (ev.clientY > t.bottom - 24) nbTx.scrollTop += 10; else if (ev.clientY < t.top + 24) nbTx.scrollTop -= 10;
+    b.style.transform = ''; for (var i = 0; i < H.length; i++) { var c = H[i].getBoundingClientRect(), bajo = b.compareDocumentPosition(H[i]) & Node.DOCUMENT_POSITION_FOLLOWING; if (bajo ? y + b.offsetHeight < c.top + c.height / 2 : y < c.top + c.height / 2) { a = H[i]; break; } }
+    if (a !== b.nextSibling) nbTx.insertBefore(b, a);
+    // En el espacio en blanco de abajo, se abren los renglones que hagan falta
+    if (!a) { var rg = parseFloat(getComputedStyle(nbTx).lineHeight) || 28, r0 = b.getBoundingClientRect(), n = Math.round((Math.min(y, t.bottom - r0.height) - r0.top) / rg); while (n-- > 0) { var v = document.createElement('div'); v.innerHTML = '<br>'; nbTx.insertBefore(v, b); ren.push(v); } }
+    b.style.transform = 'translateY(' + (y - b.getBoundingClientRect().top) + 'px)';
+  }
+  function fin(ok) {
+    document.removeEventListener('pointermove', mover); document.removeEventListener('pointerup', si); document.removeEventListener('pointercancel', no); document.removeEventListener('keydown', tecla, true); if (!va) return;
+    b.style.transform = ''; if (!b.getAttribute('style')) b.removeAttribute('style'); b.classList.remove('mueve'); document.body.classList.remove('nb-lleva'); if (!ok) { ren.forEach(function (r) { r.remove(); }); nbTx.insertBefore(b, sig); } if (nbTx.lastElementChild === b) { var v = document.createElement('div'); v.innerHTML = '<br>'; nbTx.appendChild(v); } nbSucia(); nbMeta();
+  }
+  function si() { fin(true); } function no() { fin(false); } function tecla(ev) { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); fin(false); } }
+  document.addEventListener('pointermove', mover); document.addEventListener('pointerup', si); document.addEventListener('pointercancel', no); document.addEventListener('keydown', tecla, true);
+});
 // ---- Quitar un recorte o una foto de la página (con «Deshacer») ----
 var nbQx = $('nbQx'), nbQel = null, nbChipT = 0;
 function nbQuitarOcultar() { nbQx.classList.remove('ver'); nbQel = null; }

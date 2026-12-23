@@ -54,7 +54,7 @@
 .fc-tit{position:absolute;left:0;right:0;text-align:center;top:calc(48px + 5vh);transition:opacity .35s;pointer-events:none}
 .fc-tit small{display:block;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;opacity:.7;margin-bottom:10px}
 .fc-tit h2{margin:0;font:400 36px Lora,Georgia,serif;color:#f4efe6}
-.fc-tit p{margin:10px auto 0;max-width:640px;font:italic 18px Lora,Georgia,serif;opacity:.85}
+.fc-tit p{margin:10px auto 0;text-align:center;hyphens:manual;text-wrap:balance;max-width:640px;font:italic 18px Lora,Georgia,serif;opacity:.85}
 .fc-tit.fuera{opacity:0}
 .fc-btn{position:absolute;padding:14px 32px;border:0;border-radius:999px;background:#f4efe6;color:#1f1a14;font:600 17px Lora,Georgia,serif;box-shadow:0 10px 30px rgba(0,0,0,.4);cursor:pointer;transition:opacity .3s,transform .3s}
 .fc-btn:hover{transform:translateY(-2px)}
@@ -88,7 +88,7 @@
 /* cierre de ronda y elección */
 .fc-fin{position:absolute;left:50%;top:50%;transform:translate(-50%,-46%);width:min(600px,92vw);padding:36px 40px 30px;border-radius:24px;background:rgba(24,20,16,.78);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.12);text-align:center;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
 .fc-fin.ver{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
-.fc-fin h3{margin:0;font:400 32px Lora,Georgia,serif}.fc-fin p{margin:10px 0 0;font:italic 17px Lora,Georgia,serif;opacity:.85;line-height:1.5}
+.fc-fin h3{margin:0;font:400 32px Lora,Georgia,serif}.fc-fin p{margin:10px 0 0;text-align:center;hyphens:manual;text-wrap:balance;font:italic 17px Lora,Georgia,serif;opacity:.85;line-height:1.5}
 .fc-fin .fc-btn{position:relative;display:inline-block;margin:24px 6px 0}
 .fc-fin .fc-btn.g{background:rgba(255,255,255,.1);color:#f4efe6;border:1px solid rgba(255,255,255,.3);box-shadow:none}
 .fc-fin .fc-est2{width:54px;height:54px;margin:0 auto 12px;display:block}

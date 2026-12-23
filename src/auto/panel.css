@@ -43,6 +43,7 @@ html[data-mode=oscuro] .nb-hoja{--paper:#f6f0e4;background:linear-gradient(90deg
 .nb-tx .pregm{border-bottom:2px dotted #6a4fb0;background:rgba(140,110,215,.13)}
 .nb-tx .rec{margin:0 0 0 -4px;padding:0 10px;border-left:3.5px solid #d9b25c;border-radius:0 6px 6px 0;background:rgba(200,162,74,.11);--lb:15px;font-size:calc(15px*var(--lf,1))}
 .nb-tx .rec small{display:none}
+.nb-tx .rec{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.nb-tx .rec.mueve{position:relative;z-index:3;cursor:grabbing;background:#fbf4e3;box-shadow:0 8px 18px rgba(60,40,20,.24)}
 .nb-tx .rec span,.nb-fan span{border-radius:2px;padding:0 2px}
 .nb .c-amarillo span,.nb-tx span.c-amarillo,.nb-fan .c-amarillo{background:rgba(242,205,60,.42)}.nb-tx span.c-verde,.nb-fan .c-verde{background:rgba(130,195,100,.36)}.nb-tx span.c-azul,.nb-fan .c-azul{background:rgba(100,155,225,.32)}.nb-tx span.c-rosa,.nb-fan .c-rosa{background:rgba(225,110,135,.3)}.nb-tx span.c-naranja,.nb-fan .c-naranja{background:rgba(240,135,30,.38)}.nb-tx span.c-morado,.nb-fan .c-morado{background:rgba(140,90,210,.3)}
 .nb-tx figure.foto{position:relative;width:fit-content;max-width:75%;margin:8px 0 12px;padding:6px 6px 22px;background:#fff;box-shadow:0 5px 12px rgba(0,0,0,.14);transform:rotate(-1deg);user-select:none}

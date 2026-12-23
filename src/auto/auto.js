@@ -146,18 +146,8 @@ function romanoN(r) { const V = { I: 1, V: 5, X: 10, L: 50, C: 100 }; r = r.toUp
 
 // Arma el HTML completo del dossier: el contenido de la IA + todas las herramientas de la plantilla.
 // Versión de la plantilla: al subirla, los dossiers guardados se «revisten» solos con las herramientas nuevas
-const TPLV = '42';
-function revestir(html, mainNuevo) {
-  const m = html.match(/<main class="page">\n?([\s\S]*?)\n?<\/main>/), k = html.match(/var KEY = '([^']+)'/); if (!m || !k) return null;
-  const metas = html.match(/<meta name="(?:tipo|resumen|serie|gancho|generado|ejemplo)" content="[^"]*"[^>]*>/g) || [];
-  const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
-  const dt = (html.match(/var DOC_TITLE = ("(?:[^"\\]|\\.)*");/) || [])[1] || JSON.stringify(title).replace(/</g, '\\u003c');
-  const sl = (html.match(/'notas-([^']*)-'/) || [])[1] || 'dossier';
-  const rep = (s, a, b) => s.split(a).join(b);
-  let h = rep(PLANTILLA(), '{{METAS}}', metas.join('\n') + `\n<meta name="plantilla" content="${TPLV}">`);
-  h = rep(h, '{{TITLE}}', title); h = rep(h, '{{KEY}}', k[1]); h = rep(h, '{{SLUG}}', sl); h = rep(h, '{{DOCTITLE}}', dt); h = rep(h, '{{MAIN}}', mainNuevo || m[1]);
-  return h;
-}
+const TPLV = '45';
+function revestir(html, mainNuevo) { return window.__revestir(html, PLANTILLA(), TPLV, mainNuevo); } // vive en viewer.html, que también la usa al abrir un dossier
 async function actualizarPlantillas() {
   let n = 0;
   for (const p of await vkeys()) {
@@ -609,7 +599,7 @@ function libroHero(d, o) {
 }
 function heroHtml(U, demo) {
   const g = guia(), p = perfil() || {}, col = d => `--bg:${d.bg};--c1:${d.c1};--c2:${d.c2}`, tam = t => t.length > 95 ? ' muy' : t.length > 52 ? ' largo' : '';
-  const caja = (d, o) => `<div class="un" style="${col(d)}"><div class="un-t"><p class="sa">${esc(o.sa)}</p><h1 class="ht${tam(o.t)}">${esc(o.t)}</h1>${o.ga ? `<p class="ga">${esc(o.ga)}</p>` : ''}<div class="fila">${o.bt}${o.ch ? `<p class="hch">${o.ch}</p>` : ''}</div>${o.mas || ''}</div>${libroHero(d, o)}</div>`;
+  const caja = (d, o) => (__noche(d), `<div class="un" style="${col(d)}"><div class="un-t"><p class="sa">${esc(o.sa)}</p><h1 class="ht${tam(o.t)}">${esc(o.t)}</h1>${o.ga ? `<p class="ga">${esc(o.ga)}</p>` : ''}<div class="fila">${o.bt}${o.ch ? `<p class="hch">${o.ch}</p>` : ''}</div>${o.mas || ''}</div>${libroHero(d, o)}</div>`);
   if (!U.length) {
     // Quien apenas llega: su tema, un solo botón y tres pasos
     const cop = !!(g.pasos || {}).copiar && !demo, tema = p.tema ? p.tema.trim().charAt(0).toUpperCase() + p.tema.trim().slice(1) : 'Lo que quieras aprender';

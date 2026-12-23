@@ -389,3 +389,19 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 ## 2026-12-22 — El modo administrador sale de la página pública
 
 - Frank: en GitHub queda eliminado de todos los lugares donde estaba (menú del inicio y barra del dossier) y se queda solo en el entorno de pruebas. Se decide por el nombre del sitio, para que las dos ramas sigan con el mismo código. Además, la página pública apaga los ajustes de prueba que alguien haya dejado encendidos.
+
+## 2026-12-22 — Ajustes después de usar las voces
+
+- **Ronda de cartas:** siempre de a tres, sin elegir cantidad ni dificultad. Solo queda «Repartir».
+- **Pomodoro:** el botón de lectura guiada no aparece ahí.
+- **Un resaltado pegado en el cuaderno se arrastra** hacia arriba o hacia abajo (también a la página de al lado, y en «Mis notas» del dossier). El texto le abre campo mientras se mueve y Escape lo devuelve.
+- Con el cuaderno abierto, el indicador del pomodoro se corre a la izquierda, porque tapaba «Dictar» y «Foto».
+- **Modo oscuro del inicio:** a Camilo y a Frank les parece apagado desde que se quitó el naranja. En bocetos.
+- **El recorte también baja al espacio en blanco** en «Mis notas» del dossier: se abren los renglones que hagan falta.
+- **Un dossier abierto o recargado directamente usa la plantilla actual**, aunque no se haya pasado por el inicio (`alDia` en `viewer.html`). Antes seguía con la versión vieja hasta volver a la biblioteca, que es la que lo guarda actualizado.
+
+## 2026-12-22 — Modo oscuro del inicio: «El color de tu libro»
+
+- Frank eligió el boceto B: la noche del inicio toma los colores de la colección del libro que se está leyendo (`--h-bg/--h-c1/--h-c2`, los pone `__noche()` y se recuerdan en `autodidacta-noche-v1` para que la página abra ya con su color). Por eso, el resto (fondo, tarjetas, botones, ventanas) sale de esos tres colores.
+- **El dossier y el cuaderno conservan su oscuro neutro:** para leer largo conviene un fondo sin color. La hoja que se despliega termina en ese tono (`--paper-dossier`).
+- **«Lámpara» queda en reciclaje:** solo se enciende desde el modo administrador (Inicio), y la página pública lo apaga. «Medianoche» se descartó.

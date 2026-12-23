@@ -7,10 +7,18 @@
 <title>Biblioteca de dossiers</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-<script>try{if(localStorage.getItem("dossier-modo")==="oscuro")document.documentElement.setAttribute("data-mode","oscuro")}catch(e){}</script>
+<script>try{if(localStorage.getItem("dossier-modo")==="oscuro")document.documentElement.setAttribute("data-mode","oscuro")}catch(e){}
+/* La noche del inicio toma el color del libro que se está leyendo (se recuerda para que no cambie al abrir) */
+window.__noche=function(d,ya){try{var r=document.documentElement;["bg","c1","c2"].forEach(function(k){if(/^#[0-9a-f]{3,8}$/i.test(d[k]||""))r.style.setProperty("--h-"+k,d[k])});if(!ya)localStorage.setItem("autodidacta-noche-v1",JSON.stringify({bg:d.bg,c1:d.c1,c2:d.c2}))}catch(e){}};
+try{var _n=JSON.parse(localStorage.getItem("autodidacta-noche-v1")||"null");if(_n)__noche(_n,1);if(localStorage.getItem("autodidacta-noche-prueba")==="lampara")document.documentElement.setAttribute("data-noche","lampara")}catch(e){}</script>
 <style>
 :root{--paper:#faf8f4;--card:#ffffff;--ink:#1f1d1a;--ink-2:#4a453e;--quiet:#7a7369;--rule:#d9d3c8;--rule-soft:#ebe6dd;--accent:#8a3b2e;--accent-tint:#f3e9e4;--panel:#f2eee7;--shadow:0 1px 3px rgba(31,29,26,.06),0 6px 18px rgba(31,29,26,.05)}
-html[data-mode=oscuro]{--paper:#1b1916;--card:#23201c;--ink:#e9e3d9;--ink-2:#cbc3b6;--quiet:#9b9285;--rule:#3b362f;--rule-soft:#2d2924;--accent:#d4907f;--accent-tint:#2f2420;--panel:#221f1b;--shadow:0 1px 3px rgba(0,0,0,.3);color-scheme:dark}
+html{--h-bg:#55493f;--h-c1:#d8c3a2;--h-c2:#f0e4d0;--paper-dossier:var(--paper)}
+/* Modo oscuro «El color de tu libro» */
+html[data-mode=oscuro]{--paper-dossier:#1b1916;--paper:color-mix(in oklab,var(--h-bg) 46%,#0a0b0b);--card:color-mix(in oklab,var(--h-bg) 66%,#101212);--panel:color-mix(in oklab,var(--h-bg) 56%,#0e0f0f);--ink:#f7f5ee;--ink-2:color-mix(in srgb,var(--h-c2) 72%,#cfcfcf);--quiet:color-mix(in srgb,var(--h-c2) 62%,#8f8f8f);--rule:color-mix(in srgb,var(--h-c1) 26%,#1c1e1e);--rule-soft:color-mix(in srgb,var(--h-c1) 16%,#151717);--accent:var(--h-c1);--accent-tint:color-mix(in srgb,var(--h-bg) 62%,#111);--sobre:color-mix(in srgb,var(--h-bg) 45%,#000);--luz:color-mix(in oklab,var(--h-bg) 84%,#000);--luz0:color-mix(in oklab,var(--h-bg) 88%,#fff);--shadow:0 1px 3px rgba(0,0,0,.3);color-scheme:dark}
+/* «Lámpara»: descartado, solo se enciende desde el modo administrador */
+html[data-mode=oscuro][data-noche=lampara]{--paper:#17110d;--card:#261c15;--panel:#211811;--ink:#fff4e4;--ink-2:#e3d0b8;--quiet:#b59c80;--rule:#46352a;--rule-soft:#33261e;--accent:#f59a52;--accent-tint:#3a2415;--sobre:#2a1405;--luz:#2c1b10;--luz0:#5a3216}
+html[data-mode=oscuro] body{background:radial-gradient(1200px 820px at 78% 260px,var(--luz0) -10%,var(--luz) 38%,transparent 78%) no-repeat 0 0/100% 1200px,var(--paper)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:'Lora',Georgia,serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit}
@@ -369,7 +377,7 @@ dialog.tocd::backdrop{background:rgba(20,18,15,.4)}
 .dl-hb{display:flex;justify-content:flex-end}
 .reo{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:5px 14px;font-size:12.5px;letter-spacing:.04em;text-transform:none;color:var(--ink-2);cursor:pointer;min-height:32px;font-weight:600}
 .reo:hover{border-color:var(--ink-2);color:var(--ink)}.reo.on{background:var(--accent);border-color:var(--accent);color:#fff}
-html[data-mode=oscuro] .reo.on{color:#1b1916}
+html[data-mode=oscuro] .reo.on{color:var(--sobre)}
 .reo-tip{margin:0;padding:10px 18px;font-size:13.5px;font-style:italic;color:var(--ink-2);background:var(--accent-tint);border-bottom:1px solid var(--rule-soft)}
 .dlist.reordering .dl-x{display:none}
 .dlist.reordering .dl-r{cursor:grab;transform:none;box-shadow:none;user-select:none}
@@ -548,7 +556,7 @@ h1{font-size:clamp(34px,5vw,46px);line-height:1.08;font-weight:600;margin:0}
 .search:focus-within{border-color:var(--accent)}
 select,.btn{min-height:44px;border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:0 16px;cursor:pointer;font-size:14.5px}
 .btn:hover,select:hover{border-color:var(--ink-2)}.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
-html[data-mode=oscuro] .btn.pri{color:#1b1916}
+html[data-mode=oscuro] .btn.pri{color:var(--sobre)}
 .btn:focus-visible,select:focus-visible,a:focus-visible,.chip:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
 .chip{flex:none;border:1px solid var(--rule);background:transparent;border-radius:999px;padding:5px 14px;font-size:14px;cursor:pointer;min-height:36px}
@@ -1342,7 +1350,7 @@ function abrirLibro(src, sh, listo) {
   L.querySelector('.tapa').animate([{ transform: ang === 'none' ? 'rotateY(0deg)' : ang }, { transform: 'rotateY(-24deg)', offset: .18 }, { transform: 'rotateY(-176deg)' }], { duration: 860, delay: 60, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'both' });
   const px = v => v + 'px', de = { left: px(W / 2 - w / 2 + 3), top: px(H / 2 - h / 2 + 3), width: px(w - 3), height: px(h - 6), borderRadius: '6px 15px 15px 6px', backgroundColor: '#fbf6ea' };
   sh.style.opacity = 0;
-  sh.animate([Object.assign({ opacity: 0 }, de), Object.assign({ opacity: 1, offset: .22 }, de), { opacity: 1, left: '0px', top: '0px', width: W + 'px', height: H + 'px', borderRadius: '0px', backgroundColor: cs.getPropertyValue('--paper').trim() }], { duration: 600, delay: 700, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' }).onfinish = () => { sh.style.opacity = ''; L.remove(); listo(); };
+  sh.animate([Object.assign({ opacity: 0 }, de), Object.assign({ opacity: 1, offset: .22 }, de), { opacity: 1, left: '0px', top: '0px', width: W + 'px', height: H + 'px', borderRadius: '0px', backgroundColor: cs.getPropertyValue('--paper-dossier').trim() }], { duration: 600, delay: 700, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' }).onfinish = () => { sh.style.opacity = ''; L.remove(); listo(); };
 }
 function openSheet(a, e) {
   const url = a.getAttribute('href');
@@ -1356,7 +1364,7 @@ function openSheet(a, e) {
   document.body.appendChild(sh);
   const W = innerWidth, H = innerHeight, cs = getComputedStyle(document.documentElement);
   const from = { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: '8px', backgroundColor: cs.getPropertyValue('--card').trim() };
-  const to = { left: '0px', top: '0px', width: W + 'px', height: H + 'px', borderRadius: '0px', backgroundColor: cs.getPropertyValue('--paper').trim() };
+  const to = { left: '0px', top: '0px', width: W + 'px', height: H + 'px', borderRadius: '0px', backgroundColor: cs.getPropertyValue('--paper-dossier').trim() };
   const scene = document.getElementById(VIEWS[view]);
   scene.animate([{ transform: 'none', opacity: 1, filter: 'none' }, { transform: 'scale(.965)', opacity: .35, filter: 'blur(1.5px)' }], { duration: 560, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
   const llegar = () => { sh.classList.add('ready'); setTimeout(() => { location.href = url; }, src.classList.contains('hlib') ? 340 : 430); };
@@ -2325,7 +2333,8 @@ getHandle().then(async h => {
 .secc a{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 20px 0 14px;border-radius:999px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);text-decoration:none;font:600 15px/1 Lora,Georgia,serif;box-shadow:0 8px 24px rgba(0,0,0,.12);transition:transform .18s,border-color .18s}
 .secc a:hover{transform:translateY(-2px);border-color:var(--ink)}
 .secc a span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent,#8a3b2e);color:#fff}
-.secc a.cafe span{background:#5b6b4a}
+html[data-mode=oscuro] .secc a span{color:var(--sobre)}
+.secc a.cafe span,html[data-mode=oscuro] .secc a.cafe span{background:#5b6b4a;color:#fff}
 .secc svg{width:17px;height:17px}
 body.leyendo .secc,dialog[open]~.secc{display:none}
 @media (max-width:640px){.secc{right:14px;bottom:14px}.secc a{height:44px;padding:0 14px 0 10px;font-size:14px}}
