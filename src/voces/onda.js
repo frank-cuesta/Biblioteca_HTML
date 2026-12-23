@@ -14,14 +14,15 @@ const SH = {
   // normaliza y activa (x + sen²(αx)/α)
   activa: COMUN + `@group(0) @binding(1) var<storage,read> x:array<vec4f>; @group(0) @binding(2) var<storage,read> r:array<vec4f>; @group(0) @binding(3) var<storage,read> e:array<vec4f>; @group(0) @binding(4) var<storage,read_write> h:array<vec4f>;
 @compute @workgroup_size(32,2) fn main(@builtin(global_invocation_id) g:vec3u){ if(g.x>=u.C4||g.y>=u.T){return;} let v=x[g.y*u.C4+g.x]*r[g.x*2]+r[g.x*2+1];let a=e[u.X+2*u.C4+g.x];let s=sin(a*v);h[(g.y+${PAD}u)*u.C4+g.x]=v+s*s/a; }`,
-  // convolución: cada proceso calcula 4 instantes × 8 canales
-  conv: COMUN + `@group(0) @binding(1) var<storage,read> h:array<vec4f>; @group(0) @binding(2) var<storage,read> w:array<mat4x4f>; @group(0) @binding(3) var<storage,read> c:array<vec4f>; @group(0) @binding(4) var<storage,read_write> y:array<vec4f>; @group(0) @binding(5) var<storage,read> x:array<vec4f>;
-@compute @workgroup_size(4,8) fn main(@builtin(global_invocation_id) g:vec3u){ let o=g.x*2;let t=g.y*4;if(o>=u.C4||t>=u.T){return;} let n=u.C4;
-var a0=c[o];var a1=a0;var a2=a0;var a3=a0;var b0=c[o+1];var b1=b0;var b2=b0;var b3=b0;var p=o*u.K*n;var q=p+u.K*n;var i=(t+${PAD}u-u.P)*n;
-for(var k=0u;k<u.K;k++){ for(var j=0u;j<n;j++){ let m=w[p+j];let l=w[q+j];let v0=h[i+j];let v1=h[i+n+j];let v2=h[i+2*n+j];let v3=h[i+3*n+j];
-a0+=m*v0;a1+=m*v1;a2+=m*v2;a3+=m*v3;b0+=l*v0;b1+=l*v1;b2+=l*v2;b3+=l*v3; } p+=n;q+=n;i+=u.D*n; }
-let z=t*n+o;let r=u.a;
-y[z]=a0+r*x[z];y[z+1]=b0+r*x[z+1];if(t+1<u.T){y[z+n]=a1+r*x[z+n];y[z+n+1]=b1+r*x[z+n+1];}if(t+2<u.T){y[z+2*n]=a2+r*x[z+2*n];y[z+2*n+1]=b2+r*x[z+2*n+1];}if(t+3<u.T){y[z+3*n]=a3+r*x[z+3*n];y[z+3*n+1]=b3+r*x[z+3*n+1];} }`,
+  // convolución: cada proceso calcula 2 instantes × 16 canales, y todo el grupo lee los mismos pesos (es lo que mejor aprovecha una gráfica integrada)
+  conv: COMUN + `@group(0) @binding(1) var<storage,read> h:array<vec4f>; @group(0) @binding(2) var<storage,read> w:array<vec4f>; @group(0) @binding(3) var<storage,read> c:array<vec4f>; @group(0) @binding(4) var<storage,read_write> y:array<vec4f>; @group(0) @binding(5) var<storage,read> x:array<vec4f>;
+@compute @workgroup_size(1,64) fn main(@builtin(global_invocation_id) g:vec3u){ let o=g.x*4u;let t=g.y*2u;let n=u.C4;if(o>=n||t>=u.T){return;}
+${[0, 1, 2, 3].map(a => `var a${a}=c[o+${a}u];var b${a}=a${a};`).join('')}var p=g.x*u.K*n*16u;var i=(t+${PAD}u-u.P)*n;
+for(var k=0u;k<u.K;k++){ for(var j=0u;j<n;j++){ let v=h[i+j];let z=h[i+n+j];
+${Array.from({ length: 16 }, (_, q) => `let w${q}=w[p+${q}u];`).join('')}
+${[0, 1, 2, 3].map(a => ['a', 'b'].map(l => `${l}${a}=` + [0, 1, 2, 3].reduce((e, q) => `fma(w${a * 4 + q},vec4f(${l === 'a' ? 'v' : 'z'}[${q}]),${e})`, l + a) + ';').join('')).join('')}
+p+=16u; } i+=u.D*n; }
+let q=t*n+o;${[0, 1, 2, 3].map(a => `y[q+${a}u]=a${a}+u.a*x[q+${a}u];`).join('')}if(t+1u<u.T){${[0, 1, 2, 3].map(a => `y[q+n+${a}u]=b${a}+u.a*x[q+n+${a}u];`).join('')}} }`,
   // convolución de entrada o salida (canales distintos, con salto)
   convg: COMUN + `@group(0) @binding(1) var<storage,read> h:array<vec4f>; @group(0) @binding(2) var<storage,read> w:array<mat4x4f>; @group(0) @binding(3) var<storage,read> c:array<vec4f>; @group(0) @binding(4) var<storage,read_write> y:array<vec4f>;
 @compute @workgroup_size(8,8) fn main(@builtin(global_invocation_id) g:vec3u){ if(g.x>=u.C4||g.y>=u.T){return;} var a=c[g.x];for(var k=0u;k<u.K;k++){let t=i32(g.y*u.S+k)-i32(u.P);if(t<0||t>=i32(u.N)){continue;}for(var j=0u;j<u.I4;j++){a+=w[(g.x*u.K+k)*u.I4+j]*h[u32(t)*u.I4+j];}} y[g.y*u.C4+g.x]=a; }`,
@@ -43,7 +44,9 @@ export async function crearOnda(modelo, tabla) {
   function sube(a, rel) { const n = Math.max(16, rel || 0, Math.ceil(a.byteLength / 16) * 16), b = dev.createBuffer({ size: n, usage: STO }); dev.queue.writeBuffer(b, 0, a); return b; }
   // pesos ordenados como los lee la tarjeta: [salida/4][k][entrada/4] de matrices 4×4 (columna = entrada)
   function matriz(n, tr) { const m = tabla[n], w = peso(n), O = tr ? m.d[1] : m.d[0], I = tr ? m.d[0] : m.d[1], K = m.d[2], O4 = c4(O), I4 = c4(I), r = new Float32Array(O4 * K * I4 * 16); for (let o = 0; o < O; o++) for (let i = 0; i < I; i++) { const f = tr ? (i * O + o) * K : (o * I + i) * K, b = ((o >> 2) * K); for (let k = 0; k < K; k++) r[((b + k) * I4 + (i >> 2)) * 16 + (i & 3) * 4 + (o & 3)] = w[f + k]; } return { w: sube(r), c: sube(f32(m.b), O4 * 16), K, O4, I4 }; }
-  const M = {}; for (const n in tabla) if (/convs|conv_post|ups/.test(n)) M[n] = matriz(n, /ups/.test(n));
+  // los de los bloques van de a 16 canales de salida: [salida/16][k][entrada/4][16 vectores]
+  function franjas(n) { const m = tabla[n], w = peso(n), [O, I, K] = m.d, I4 = I / 4, r = new Float32Array(O * I * K); for (let o = 0; o < O; o++) for (let i = 0; i < I; i++) { const f = (o * I + i) * K, g = (o >> 4) * K; for (let k = 0; k < K; k++) r[(((g + k) * I4 + (i >> 2)) * 16 + ((o & 15) >> 2) * 4 + (i & 3)) * 4 + (o & 3)] = w[f + k]; } return { w: sube(r), c: sube(f32(m.b), O * 4), K, O4: O / 4, I4 }; }
+  const M = {}; for (const n in tabla) if (/convs|conv_post|ups/.test(n)) M[n] = /convs[12]/.test(n) ? franjas(n) : matriz(n, /ups/.test(n));
   const FC = {}, AL = {}; for (const n in tabla) { if (/adain/.test(n)) FC[n] = { w: peso(n), b: f32(tabla[n].b), d: tabla[n].d }; if (/alpha/.test(n)) AL[n] = peso(n); }
   const INV = peso('stft.w_inv'), ENV = peso('stft.w_env');
   const PI = {}; for (const k in SH) PI[k] = dev.createComputePipeline({ layout: 'auto', compute: { module: dev.createShaderModule({ code: SH[k] }), entryPoint: 'main' } });
@@ -62,17 +65,17 @@ export async function crearOnda(modelo, tabla) {
     const bx0 = buf('x0', T0 * 512 * 4), bh = buf('har', T2 * 24 * 4); dev.queue.writeBuffer(bx0, 0, filas(x0, 512, T0, 128)); dev.queue.writeBuffer(bh, 0, filas(har, 22, T2, 6));
     const us = []; let enc = dev.createCommandEncoder(), pas = null, cta = 0;
     const cierra = () => { if (pas) { pas.end(); pas = null; } dev.queue.submit([enc.finish()]); enc = dev.createCommandEncoder(); cta = 0; };
-    function da(k, o, B, X, Y) {
+    function da(k, o, B, X, Y, peso) {
       const a = new ArrayBuffer(48), i = new Uint32Array(a), f = new Float32Array(a); 'T,C4,I4,K,D,P,S,N'.split(',').forEach((n, j) => { i[j] = o[n] || 0; }); f[8] = o.a || 0; f[9] = o.b || 0; i[10] = o.X || 0; i[11] = o.Y || 0;
       const ub = dev.createBuffer({ size: 48, usage: GPUBufferUsage.UNIFORM, mappedAtCreation: true }); new Uint8Array(ub.getMappedRange()).set(new Uint8Array(a)); ub.unmap(); us.push(ub);
       if (!pas) pas = enc.beginComputePass(); pas.setPipeline(PI[k]); pas.setBindGroup(0, dev.createBindGroup({ layout: PI[k].getBindGroupLayout(0), entries: [ub, ...B].map((b, j) => ({ binding: j, resource: { buffer: b } })) })); pas.dispatchWorkgroups(X, Y || 1);
-      if (++cta >= 24) cierra();
+      if ((cta += (peso || 1e8)) > 3e9) cierra(); // envíos cortos: la pantalla no se traba y el sistema no corta la tarjeta
     }
     function bloque(r, x, T, C, e) { // tres pasadas de: normalizar, activar, convolución; devuelve dónde quedó
       const C4 = C / 4, tam = T * C * 4, N = Math.ceil(T / FILAS), h = buf('h' + e, (T + 2 * PAD) * C * 4), s = buf('s' + e, N * C4 * 32), rr = buf('r' + e, C4 * 32), A = buf('a' + e, tam), B = buf('b' + e, tam), Z = buf('t' + e, tam);
       const una = (ent, j, q, sal, res) => { const X = off[`${r}.${j}.${q}`], m = M[`${r}.convs${q}.${j}`], D = q === 1 ? DIL[j] : 1;
         da('suma', { T, C4 }, [ent, s], Math.ceil(C4 / 32), N); da('escala', { T, C4, N, X }, [s, eb, rr], Math.ceil(C4 / 32)); da('activa', { T, C4, X }, [ent, rr, eb, h], Math.ceil(C4 / 32), Math.ceil(T / 2));
-        da('conv', { T, C4, K: m.K, D, P: D * (m.K - 1) / 2, a: res ? 1 : 0 }, [h, m.w, m.c, sal, res || ent], Math.ceil(C4 / 8), Math.ceil(T / 32)); };
+        da('conv', { T, C4, K: m.K, D, P: D * (m.K - 1) / 2, a: res ? 1 : 0 }, [h, m.w, m.c, sal, res || ent], C4 / 4, Math.ceil(T / 128), T * C * C * m.K); };
       let act = x; for (let j = 0; j < 3; j++) { const sal = act === A ? B : A; una(act, j, 1, Z, null); una(Z, j, 2, sal, act); act = sal; } return act;
     }
     function etapa(e, ent, Ti, T, C, nc, res, alfa) {
