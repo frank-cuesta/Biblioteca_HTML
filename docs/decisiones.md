@@ -397,3 +397,11 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 ## 2026-12-22 — El modo administrador sale de la página pública
 
 - Frank: en GitHub queda eliminado de todos los lugares donde estaba (menú del inicio y barra del dossier) y se queda solo en el entorno de pruebas. Se decide por el nombre del sitio, para que las dos ramas sigan con el mismo código. Además, la página pública apaga los ajustes de prueba que alguien haya dejado encendidos.
+
+## 2026-12-22 — Ajustes después de usar las voces
+
+- **Ronda de cartas:** siempre de a tres, sin elegir cantidad ni dificultad. Solo queda «Repartir».
+- **Pomodoro:** el botón de lectura guiada no aparece ahí.
+- **Un resaltado pegado en el cuaderno se arrastra** hacia arriba o hacia abajo (también a la página de al lado, y en «Mis notas» del dossier). El texto le abre campo mientras se mueve y Escape lo devuelve.
+- Con el cuaderno abierto, el indicador del pomodoro se corre a la izquierda, porque tapaba «Dictar» y «Foto».
+- **Modo oscuro del inicio:** a Camilo y a Frank les parece apagado desde que se quitó el naranja. En bocetos.

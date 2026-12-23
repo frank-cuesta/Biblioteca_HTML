@@ -84,14 +84,14 @@ var FC = (function () {
 
   // --- orden del mazo: primero las que no tienen estrella, al azar ---
   function barajar(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function armarPila(dif) {
-    var ix = disponibles().filter(function (i) { return !dif || dif === 't' || datos[i].d === dif; });
+  function armarPila() {
+    var ix = disponibles();
     var sin = barajar(ix.filter(function (i) { return !estrella(i); })), con = barajar(ix.filter(estrella));
     return sin.concat(con);
   }
 
   // --- elegir ronda ---
-  var ELE = { n: 3, d: 't' };
+  var RONDA = 3; // siempre de a tres: ni cantidad ni dificultad para elegir
   var ORIG = null;
   function desdeBoton(b) { var r = b && b.getBoundingClientRect && b.getBoundingClientRect(); if (!r || !r.width) return { x: innerWidth / 2 - W / 2, y: innerHeight + 40, r: 8, s: .4 }; var s = Math.min(r.width, r.height) * 1.1 / W; return { x: r.left + r.width / 2 - W / 2, y: r.top + r.height / 2 - H / 2, r: -6, s: s }; }
   function abrir(boton) {
@@ -107,14 +107,10 @@ var FC = (function () {
       mover(mazo, d, 760, 'cubic-bezier(.3,.9,.25,1)', { x: (o.x + d.x) / 2, y: Math.min(o.y, d.y) - H * .55, r: 14, s: 1.1 });
     }
     textos(''); prog.style.opacity = 0; gan.style.opacity = 0; op.classList.remove('ver');
-    var cnt = function (d) { return ix.filter(function (i) { return d === 't' || datos[i].d === d; }).length; };
     var nest = ix.filter(estrella).length;
     fin.innerHTML = '<h3>Ronda de cartas</h3><p>Repasa lo que ya leíste. Si fallas, la carta vuelve al mazo para otra ronda.</p>' +
       '<div class="fc-info"><div class="fc-mini">' + revHTML() + '</div><div><b>' + esc(titulo) + '</b><small>' + partesTxt(ix) + ' · ' + ix.length + ' cartas' + (nest ? ' · ' + nest + ' con estrella' : '') + '</small></div></div>' +
-      '<div class="fc-fila"><span>Cartas</span>' + [3, 6].map(function (n) { return '<button type="button" class="fc-chip' + (ELE.n === n ? ' on' : '') + '" data-fn="' + n + '">' + n + '</button>'; }).join('') + '</div>' +
-      '<div class="fc-fila"><span>Dificultad</span>' + [['t', 'Todas', ''], ['v', 'Fácil', '#5f9b6b'], ['a', 'Media', '#d9a93a'], ['r', 'Difícil', '#c0533f']].map(function (d) { return '<button type="button" class="fc-chip' + (ELE.d === d[0] ? ' on' : '') + '" data-fd="' + d[0] + '"' + (cnt(d[0]) ? '' : ' disabled') + '>' + (d[2] ? '<i style="background:' + d[2] + '"></i>' : '') + d[1] + '</button>'; }).join('') + '</div>' +
       '<button type="button" class="fc-btn" data-fc="repartir">Repartir</button><button type="button" class="fc-btn g" data-fc="salir">Volver al descanso</button>';
-    if (!cnt(ELE.d)) ELE.d = 't';
     if (primera) setTimeout(function () { if (ACT && !R) fin.classList.add('ver'); }, 520); else fin.classList.add('ver');
   }
   function entrar() { ACT = true; fc.classList.add('ver'); ov.classList.add('fc-on'); if (typeof zenCerrarTodo === 'function') zenCerrarTodo(); }
@@ -140,9 +136,9 @@ var FC = (function () {
 
   // --- reparto y cambio de mano (la X solo vale aquí) ---
   async function repartir() {
-    var pila = armarPila(ELE.d); if (!pila.length) return;
+    var pila = armarPila(); if (!pila.length) return;
     fin.classList.remove('ver');
-    var n = Math.min(ELE.n, pila.length);
+    var n = Math.min(RONDA, pila.length);
     R = { n: n, pila: pila.slice(n), mano: [], res: [], gan: 0, fase: 'mull' };
     for (var k = 0; k < n; k++) R.res.push('');
     pintarProg(); prog.style.opacity = 1; gan.style.opacity = 1;
@@ -277,8 +273,6 @@ var FC = (function () {
     var t = e.target;
     if (t.closest('.fc-cerrar')) { salir(); return; }
     var a = t.closest('[data-fc]'); if (a) { var k = a.dataset.fc; if (k === 'repartir') repartir(); else if (k === 'salir') salir(); else if (k === 'otra') { fin.classList.remove('ver'); abrir(); } return; }
-    var fn = t.closest('[data-fn]'); if (fn) { ELE.n = +fn.dataset.fn; fin.querySelectorAll('[data-fn]').forEach(function (x) { x.classList.toggle('on', x === fn); }); return; }
-    var fd = t.closest('[data-fd]'); if (fd && !fd.disabled) { ELE.d = fd.dataset.fd; fin.querySelectorAll('[data-fd]').forEach(function (x) { x.classList.toggle('on', x === fd); }); return; }
     if (t.closest('.fc-empezar')) { empezar(); return; }
     if (t.closest('.fc-seguir')) { seguir(); return; }
     var o = t.closest('.fc-o'); if (o) { responder(o); return; }
