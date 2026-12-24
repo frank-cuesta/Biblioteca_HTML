@@ -446,3 +446,11 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 
 - Le gusta mucho la idea. La prueba queda como **pre-alfa**: sirve para ver el concepto, y habrá que modificar muchas cosas (por definir con él).
 - **La barra se siente muy de bar.** Quizás se cambie después para que se lea como cafetería. Se sigue revisando el 2026-12-24.
+
+## 2026-12-24 — Cafetería en 3D: se camina y se mueve la cámara (solo en `pruebas`)
+
+- Frank pidió pasar la prueba a 3D para mover la cámara por el lugar. Se conserva el mismo cuarto; el cambio de bar a cafetería se define después con él.
+- La cámara va detrás del personaje: arrastrar la gira y la rueda la acerca, hasta ver en primera persona. No atraviesa muebles ni paredes.
+- Se construyó la mitad que en 2D no se veía: la pared de la calle con la puerta, un librero con escalera (abre los dossiers), otra mesa, un perchero.
+- **La luz se calcula una vez en Blender y se guarda en dos imágenes**, para que el navegador no la calcule. Todo el cuarto pesa ≈1,7 MB más ≈0,55 MB del motor gráfico.
+- La versión 2D queda para comparar (administrador) y como respaldo si el navegador no tiene gráficos 3D.

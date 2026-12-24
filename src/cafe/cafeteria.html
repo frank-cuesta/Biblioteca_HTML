@@ -4,19 +4,12 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#1a100c;color:#fbf1df;font:18px/1.5 Lora,Georgia,serif;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:2px solid #ffc879;outline-offset:3px}
-#mundo,#cerca,#calle{position:fixed;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;will-change:transform}
-#mundo img,#mundo canvas,#cerca img,#calle img{position:absolute;display:block}
+#calle{position:fixed;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;will-change:transform}
+#calle img{position:absolute;display:block}
 .todo{left:0;top:0;width:1920px;height:1080px}
-#gato{position:absolute;left:280px;top:636px;width:140px;height:66px;background-size:1920px 1080px;background-position:-280px -636px;transform-origin:50% 92%;animation:resp 3.6s ease-in-out infinite;-webkit-mask:radial-gradient(50% 50% at 50% 50%,#000 72%,transparent);mask:radial-gradient(50% 50% at 50% 50%,#000 72%,transparent)}
-@keyframes resp{50%{transform:scale(1.008,1.045)}}
-.luz{position:absolute;border-radius:50%;mix-blend-mode:screen;pointer-events:none;background:radial-gradient(closest-side,rgba(255,190,105,.42),rgba(255,160,70,.13) 45%,transparent);animation:tit 5s ease-in-out infinite}
-@keyframes tit{0%,100%{opacity:.75}22%{opacity:.95}30%{opacity:.8}61%{opacity:1}70%{opacity:.86}}
-.clima{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 2.2s ease}
-#noche{background:radial-gradient(120% 90% at 55% 45%,rgba(92,92,160,.55),rgba(38,38,92,.8));mix-blend-mode:multiply}#dorado{background:radial-gradient(90% 80% at 22% 40%,rgba(255,196,96,.55),rgba(255,140,60,.2) 60%,transparent);mix-blend-mode:soft-light}
-body[data-clima=noche] #noche,body[data-clima=dorado] #dorado{opacity:1}
+#lienzo{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}body.gira #lienzo{cursor:grabbing}#borde{position:fixed;inset:0;pointer-events:none;background:radial-gradient(115% 105% at 50% 48%,transparent 58%,rgba(16,6,3,.5))}
 #soplo{position:fixed;inset:0;pointer-events:none;background:radial-gradient(70% 70% at 50% 45%,rgba(255,196,120,.34),transparent);mix-blend-mode:screen;opacity:0}
 #calle{z-index:20;transition:opacity .5s ease}#hoja{transform-origin:41.25% 57%;transition:transform 1s cubic-bezier(.45,.05,.25,1)}#calle.abre #hoja{transform:perspective(1700px) rotateY(78deg)}
-#cerca{opacity:0;pointer-events:none;transition:opacity .45s ease;z-index:5}#cerca.ver{opacity:1}#cerca .ex{opacity:0}#cerca .ex.ver{opacity:1}
 .pis{position:fixed;z-index:9;left:0;top:0;display:inline-flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:99px;border:0;background:rgba(26,16,12,.82);opacity:0;transition:opacity .18s;pointer-events:none;white-space:nowrap;font-size:17px}.pis.ver{opacity:1;pointer-events:auto}
 kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:8px;background:#fbf1df;color:#2a1a12;font:600 14px/1 system-ui,sans-serif}
 .arr{position:fixed;z-index:12;top:20px;display:flex;gap:10px;transition:opacity .4s}.arr button{width:46px;height:46px;border-radius:50%;border:0;background:rgba(26,16,12,.72);display:grid;place-items:center}.arr button:hover{background:rgba(26,16,12,.95)}.arr svg{width:21px;height:21px}#izq{left:20px}#der{right:20px}#bMus:not(.on){opacity:.6}
@@ -34,18 +27,18 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 .cie{margin-top:18px;padding:11px 22px;border-radius:99px;border:0;background:#2a1a12;color:#fbf1df}
 body.quieto .arr,body.quieto .pis,body.quieto #ayuda{opacity:0!important;pointer-events:none}
 @media (max-width:760px){#ops{right:24px;left:24px;width:auto;top:auto;bottom:210px;transform:none}#ops button{font-size:17px;padding:9px 16px 9px 9px}#dice p{font-size:19px}#ops small{display:none}}
-@media (prefers-reduced-motion:reduce){#gato,.luz{animation:none}#hoja{transition-duration:.2s}}
+@media (prefers-reduced-motion:reduce){#hoja{transition-duration:.2s}}
 </style></head><body>
-<div id="mundo"><img class="todo" id="fondo" alt="Un bar de jazz pequeño al atardecer, con barra, tocadiscos, un gato dormido y llaveros en la pared"><div id="gato"></div><canvas class="todo" id="cv" width="1920" height="1080"></canvas><div class="clima" id="noche"></div><div class="clima" id="dorado"></div></div>
-<div id="cerca" aria-hidden="true"><img class="todo" id="cBase" alt=""><img class="ex" data-e="habla" alt=""><img class="ex" data-e="parpadeo" alt=""><img class="ex" data-e="sorpresa" alt=""></div>
+<canvas id="lienzo" aria-label="Una cafetería con barra, tocadiscos, un librero, un gato dormido y llaveros en la pared"></canvas><div id="borde"></div>
 <div id="soplo"></div>
 <div id="calle"><img class="todo" id="hoja" alt=""><img class="todo" id="fach" alt="La fachada de la cafetería al anochecer"></div>
 <button id="entrar" disabled><kbd>E</kbd><span>Preparando el café…</span></button>
 <div class="arr" id="izq"><button id="bCasa" aria-label="Volver a la biblioteca" title="Volver a la biblioteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button></div>
 <div class="arr" id="der"><button id="bMus" aria-label="Música" title="Música"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button></div>
 <button class="pis" id="pis"><kbd>E</kbd><span></span></button>
-<div id="ayuda"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> para caminar</div>
+<div id="ayuda"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> para caminar · arrastra para mirar</div>
 <div id="charla" role="dialog" aria-label="Conversación con el bartender"><div id="ops"></div><div id="dice"><b id="quien">Bartender</b><p id="frase" aria-live="polite"></p></div></div>
 <div id="hoj" role="dialog" aria-modal="true"><div id="hojC"></div></div>
+<script src="cafe/tres.js"></script>
 <script>/*__MOTOR__*/</script>
 </body></html>

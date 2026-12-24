@@ -107,10 +107,11 @@ _i = h.rindex('</body>'); h = h[:_i] + open(S + '/web/listo.html').read() + h[_i
 rep("if (REG && REG.mus && REG.mus.on) setTimeout(", (_ADOPTAR % 'musCfg().fuente') + "if (REG && REG.mus && REG.mus.on) setTimeout(")
 _nt = open(S + '/notas/notas.html').read(); assert _nt.count('/*__ESCRITURA__*/') == 1; _nt = _nt.replace('/*__ESCRITURA__*/', open(S + '/notas/escritura.js').read()); assert _nt.count('/*__FOTOS__*/') == 1; _nt = _nt.replace('/*__FOTOS__*/', open(S + '/notas/fotos.js').read()); _i = _nt.rindex('</body>')
 open(DEST + '/notas.html', 'w').write(_nt[:_i] + open(S + '/web/listo.html').read() + _nt[_i:])
-# --- cafetería (prueba en 2D): página, motor e imágenes ---
-_cf = open(S + '/cafe/cafeteria.html').read(); assert _cf.count('/*__MOTOR__*/') == 1; _cf = _cf.replace('/*__MOTOR__*/', open(S + '/cafe/motor.js').read().replace('/*__DATOS__*/{}', open(S + '/cafe/datos.json').read())); _i = _cf.rindex('</body>')
-open(DEST + '/cafeteria.html', 'w').write(_cf[:_i] + open(S + '/web/listo.html').read() + _cf[_i:])
-__import__('shutil').copytree(S + '/cafe/img', DEST + '/cafe', dirs_exist_ok=True)
+# --- cafetería: la de 3D (cafeteria.html) y la primera prueba en 2D (cafeteria2d.html), con sus imágenes y su geometría ---
+for _n, _m in (('cafeteria', 'motor3d'), ('cafeteria2d', 'motor2d')):
+    _cf = open(S + '/cafe/' + _n + '.html').read(); assert _cf.count('/*__MOTOR__*/') == 1; _cf = _cf.replace('/*__MOTOR__*/', open(S + '/cafe/' + _m + '.js').read().replace('/*__DATOS__*/{}', open(S + '/cafe/datos.json').read())); _i = _cf.rindex('</body>')
+    open(DEST + '/' + _n + '.html', 'w').write(_cf[:_i] + open(S + '/web/listo.html').read() + _cf[_i:])
+_sh = __import__('shutil'); _sh.copytree(S + '/cafe/img', DEST + '/cafe', dirs_exist_ok=True); _sh.copytree(S + '/cafe/img3d', DEST + '/cafe/3d', dirs_exist_ok=True); _sh.copy(S + '/cafe/tres.js', DEST + '/cafe/tres.js')
 open(DEST + '/worker.js', 'w').write(open(S + '/web/worker.js').read())
 import shutil as _sh
 _sh.copytree(S + '/letras', DEST + '/letras', dirs_exist_ok=True)
