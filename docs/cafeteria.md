@@ -1,6 +1,6 @@
 # Cafetería — visión en diálogo
 
-Lo que Frank ya respondió va en «Decidido»; lo demás sigue en diálogo. Todavía no hay bocetos.
+Lo que Frank ya respondió va en «Decidido»; lo demás sigue en diálogo. Bocetos de estilo, ronda 1: `docs/bocetos-cafeteria/` (falta elegir).
 
 ## Lo que imagina Frank (2026-12-23)
 - Un espacio que se sienta 3D (duda del 2D), como una maqueta de cafetería cálida: barra, mesas con lámparas, segundo piso, piano, discos, plantas.
