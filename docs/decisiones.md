@@ -441,3 +441,8 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - Antes de invertir en 3D, la idea se prueba en 2D: el cuarto es una imagen y la persona camina sobre ella, con tamaño según la distancia y pasando por detrás de los muebles. La cámara queda fija.
 - **Real:** la puerta, caminar, el gato, el piano, sentarse, el tocadiscos (con la música de la app), respirar, recomendar el último dossier y dos cafés que cambian el ambiente. **De muestra:** la ronda de cartas y los llaveros de la pared. No hay monedas ni minijuegos.
 - No abre con un pomodoro en curso. En la página pública sigue «Próximamente» (`CAFE` en `src/web/marco.html`).
+
+## 2026-12-23 — Cafetería: primera reacción de Frank a la prueba en 2D
+
+- Le gusta mucho la idea. La prueba queda como **pre-alfa**: sirve para ver el concepto, y habrá que modificar muchas cosas (por definir con él).
+- **La barra se siente muy de bar.** Quizás se cambie después para que se lea como cafetería. Se sigue revisando el 2026-12-24.
