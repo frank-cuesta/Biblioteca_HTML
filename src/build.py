@@ -107,6 +107,10 @@ _i = h.rindex('</body>'); h = h[:_i] + open(S + '/web/listo.html').read() + h[_i
 rep("if (REG && REG.mus && REG.mus.on) setTimeout(", (_ADOPTAR % 'musCfg().fuente') + "if (REG && REG.mus && REG.mus.on) setTimeout(")
 _nt = open(S + '/notas/notas.html').read(); assert _nt.count('/*__ESCRITURA__*/') == 1; _nt = _nt.replace('/*__ESCRITURA__*/', open(S + '/notas/escritura.js').read()); assert _nt.count('/*__FOTOS__*/') == 1; _nt = _nt.replace('/*__FOTOS__*/', open(S + '/notas/fotos.js').read()); _i = _nt.rindex('</body>')
 open(DEST + '/notas.html', 'w').write(_nt[:_i] + open(S + '/web/listo.html').read() + _nt[_i:])
+# --- cafetería (prueba en 2D): página, motor e imágenes ---
+_cf = open(S + '/cafe/cafeteria.html').read(); assert _cf.count('/*__MOTOR__*/') == 1; _cf = _cf.replace('/*__MOTOR__*/', open(S + '/cafe/motor.js').read().replace('/*__DATOS__*/{}', open(S + '/cafe/datos.json').read())); _i = _cf.rindex('</body>')
+open(DEST + '/cafeteria.html', 'w').write(_cf[:_i] + open(S + '/web/listo.html').read() + _cf[_i:])
+__import__('shutil').copytree(S + '/cafe/img', DEST + '/cafe', dirs_exist_ok=True)
 open(DEST + '/worker.js', 'w').write(open(S + '/web/worker.js').read())
 import shutil as _sh
 _sh.copytree(S + '/letras', DEST + '/letras', dirs_exist_ok=True)

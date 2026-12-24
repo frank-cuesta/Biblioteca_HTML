@@ -92,6 +92,9 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
     notas: { eti: 'Próximamente', tit: 'Notas', txt: 'Aquí vivirá tu bloc de notas: ideas, clases y dictado por voz.' },
     cafeteria: { eti: 'Próximamente', tit: 'Cafetería', txt: 'Un lugar para descansar entre lecturas: cartas, minijuegos y café.' }
   };
+  // La cafetería está en prueba: solo se abre en pruebas y en local; en la página pública sigue «Próximamente»
+  var CAFE = /^pruebas-|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+  function enPomodoro() { try { var r = JSON.parse(localStorage.getItem('autodidacta-pomodoro-run') || 'null'); return !!(r && !r.cerrado && !r.fin); } catch (e) { return false; } }
   // Dirección del marco → página que va dentro
   function destino() {
     var q = new URLSearchParams(location.search), leer = q.get('leer');
@@ -101,7 +104,7 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
     if (m) return { tipo: 'dossier', url: 'app.html?leer=' + encodeURIComponent(decodeURIComponent(m[1])) };
     if (/^#\/notas\b/.test(h)) return { tipo: 'notas', url: 'notas.html' };
     m = h.match(/^#\/(cafeteria)\b/);
-    if (m) return { tipo: m[1] };
+    if (m) return CAFE && !enPomodoro() ? { tipo: 'cafe', url: 'cafeteria.html' } : { tipo: m[1] };
     var inner = h.match(/^#\/home(#.*)?$/);
     return { tipo: 'home', url: 'app.html' + (inner && inner[1] ? inner[1] : '') };
   }
@@ -111,6 +114,7 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
       var l = win.location, leer = new URLSearchParams(l.search).get('leer');
       if (leer) return '#/dossier/' + encodeURIComponent(leer);
       if (/notas(\.html)?$/.test(l.pathname)) return '#/notas';
+      if (/cafeteria(\.html)?$/.test(l.pathname)) return '#/cafeteria';
       return '#/home';
     } catch (e) { return null; }
   }
@@ -121,7 +125,7 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
     if (id === 'cafeteria' && r && !r.cerrado && !r.fin) {
       d = { eti: 'Pomodoro en curso', tit: 'Cafetería', txt: 'La cafetería abre cuando termines tu pomodoro: no es tiempo de enfoque ni de descanso.' };
       acc.textContent = 'Terminar pomodoro y entrar'; acc.hidden = false;
-      acc.onclick = function () { var r2 = window.__pomoMarco.leer(); if (r2) window.__pomoMarco.terminar(r2); mostrarSeccion('cafeteria'); };
+      acc.onclick = function () { var r2 = window.__pomoMarco.leer(); if (r2) window.__pomoMarco.terminar(r2); if (CAFE) ir(); else mostrarSeccion('cafeteria'); };
     }
     document.getElementById('secEti').textContent = d.eti;
     document.getElementById('secTit').textContent = d.tit;
@@ -234,7 +238,7 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
       w.addEventListener('beforeunload', alSalir);
     } catch (e) {}
     var r = rutaDe(vista.contentWindow);
-    var enSeccion = /^#\/cafeteria\b/.test(location.hash);
+    var enSeccion = /^#\/cafeteria\b/.test(location.hash) && destino().tipo === 'cafeteria';
     if (r && !enSeccion && location.hash !== r) history.replaceState(null, '', location.pathname + r);
     try { if (!enSeccion) document.title = vista.contentDocument.title || 'Biblioteca'; } catch (e) {}
     try { vista.contentWindow.focus(); } catch (e) {}
@@ -343,7 +347,7 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
       { left: rect.left + 'px', top: rect.top + 'px', width: rect.width + 'px', height: rect.height + 'px', borderRadius: '999px', background: o.boton || papel },
       { left: '0px', top: '0px', width: W + 'px', height: H + 'px', borderRadius: '0px', background: papel }
     ], { duration: 480, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
-    a.onfinish = function () { telon.style.background = papel; z.classList.add('listo'); clearTimeout(tTelon); tTelon = setTimeout(quitarTelon, 3500); setTimeout(function () { location.hash = ruta; if (/^#\/cafeteria/.test(ruta)) setTimeout(quitarTelon, 120); }, 200); };
+    a.onfinish = function () { telon.style.background = papel; z.classList.add('listo'); clearTimeout(tTelon); tTelon = setTimeout(quitarTelon, 3500); setTimeout(function () { location.hash = ruta; if (/^#\/cafeteria/.test(ruta) && destino().tipo === 'cafeteria') setTimeout(quitarTelon, 120); }, 200); };
   };
   window.__marco = { ir: function (r) { location.hash = r; } };
 })();
@@ -352,7 +356,7 @@ html, body { margin: 0; height: 100%; background: #f7f4ee; overflow: hidden; }
 (function () {
   var N = { ajustes: 'autodidacta-ajustes-v1', colecciones: 'autodidacta-series-v1', estados: 'autodidacta-estados-v1', fijados: 'autodidacta-fijados-v1', guia: 'autodidacta-guia-v1', perfil: 'autodidacta-perfil-v1', ganchos: 'autodidacta-ganchos-v1', letras: 'autodidacta-letras-v1', pomodoro: 'autodidacta-pomodoro-v1', llaveros: 'autodidacta-llaveros-v1', descanso: 'autodidacta-descanso-v1' };
   // Lo que se guarda tal cual; los de JUNTAR se mezclan entrada por entrada al restaurar, los demás solo entran si aquí no hay nada
-  var OTROS = ['autodidacta-cartas-v1', 'autodidacta-leyenda-v1', 'autodidacta-generales-en-cuaderno', 'autodidacta-estilo', 'autodidacta-lectura-guiada', 'autodidacta-pista-v1', 'dossier-modo', 'dossier-resaltador-pref'], JUNTAR = OTROS.slice(0, 3);
+  var OTROS = ['autodidacta-cafe-v1', 'autodidacta-cartas-v1', 'autodidacta-leyenda-v1', 'autodidacta-generales-en-cuaderno', 'autodidacta-estilo', 'autodidacta-lectura-guiada', 'autodidacta-pista-v1', 'dossier-modo', 'dossier-resaltador-pref'], JUNTAR = OTROS.slice(0, 3);
   function txt(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function json(k, d) { try { var v = JSON.parse(txt(k)); return v == null ? d : v; } catch (e) { return d; } }
   function abrir(n, v, crear) { return new Promise(function (ok, no) { var r = indexedDB.open(n, v); r.onupgradeneeded = function () { crear(r.result); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; }); }

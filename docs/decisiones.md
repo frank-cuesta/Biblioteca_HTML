@@ -434,3 +434,10 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - Si se retoma: voces en servidor (fase 2), sin descarga para la persona.
 - **Se conserva el arreglo del texto** (`src/auto/habla.js`): con las voces del navegador, el audiolibro salta las citas entre paréntesis y dice bien cifras, siglos, siglas y abreviaturas. No pesa ni descarga nada.
 - **Google Drive queda en pausa, en `pruebas`.** Frank quiere consolidar primero la identidad de marca. Orden: marca → Google Drive (primero solo para amigos, en modo de prueba) → arreglos para celular.
+
+## 2026-12-23 — Cafetería: prueba jugable en 2D (solo en `pruebas`)
+
+- Frank escogió el estilo 1 (maqueta cálida) y un **bartender joven**, más cercano al público de la app. El lugar del boceto se queda mientras tanto.
+- Antes de invertir en 3D, la idea se prueba en 2D: el cuarto es una imagen y la persona camina sobre ella, con tamaño según la distancia y pasando por detrás de los muebles. La cámara queda fija.
+- **Real:** la puerta, caminar, el gato, el piano, sentarse, el tocadiscos (con la música de la app), respirar, recomendar el último dossier y dos cafés que cambian el ambiente. **De muestra:** la ronda de cartas y los llaveros de la pared. No hay monedas ni minijuegos.
+- No abre con un pomodoro en curso. En la página pública sigue «Próximamente» (`CAFE` en `src/web/marco.html`).

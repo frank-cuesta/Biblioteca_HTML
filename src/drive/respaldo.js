@@ -3,7 +3,7 @@
 (function () {
   var N = { ajustes: 'autodidacta-ajustes-v1', colecciones: 'autodidacta-series-v1', estados: 'autodidacta-estados-v1', fijados: 'autodidacta-fijados-v1', guia: 'autodidacta-guia-v1', perfil: 'autodidacta-perfil-v1', ganchos: 'autodidacta-ganchos-v1', letras: 'autodidacta-letras-v1', pomodoro: 'autodidacta-pomodoro-v1', llaveros: 'autodidacta-llaveros-v1', descanso: 'autodidacta-descanso-v1' };
   // Lo que se guarda tal cual; los de JUNTAR se mezclan entrada por entrada al restaurar, los demás solo entran si aquí no hay nada
-  var OTROS = ['autodidacta-cartas-v1', 'autodidacta-leyenda-v1', 'autodidacta-generales-en-cuaderno', 'autodidacta-estilo', 'autodidacta-lectura-guiada', 'autodidacta-pista-v1', 'dossier-modo', 'dossier-resaltador-pref'], JUNTAR = OTROS.slice(0, 3);
+  var OTROS = ['autodidacta-cafe-v1', 'autodidacta-cartas-v1', 'autodidacta-leyenda-v1', 'autodidacta-generales-en-cuaderno', 'autodidacta-estilo', 'autodidacta-lectura-guiada', 'autodidacta-pista-v1', 'dossier-modo', 'dossier-resaltador-pref'], JUNTAR = OTROS.slice(0, 3);
   function txt(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function json(k, d) { try { var v = JSON.parse(txt(k)); return v == null ? d : v; } catch (e) { return d; } }
   function abrir(n, v, crear) { return new Promise(function (ok, no) { var r = indexedDB.open(n, v); r.onupgradeneeded = function () { crear(r.result); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; }); }

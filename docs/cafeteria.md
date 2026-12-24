@@ -18,7 +18,7 @@ Lo que Frank ya respondió va en «Decidido»; lo demás sigue en diálogo. Boce
 - **Estilo visual:** sin definir; quiere varios bocetos para escoger.
 - **Tamaño:** pequeño al comienzo, y que crezca con el tiempo.
 - **Primera versión:** barra, tocadiscos para cambiar la música, pared con los llaveros ganados, mesa junto a la ventana y el gato. Habrá más cosas.
-- **Bartender:** una persona tranquila y mayor; cálida, de frases cortas, con humor suave, que cuenta historias o datos curiosos y se acuerda de la persona.
+- **Bartender:** una persona **joven** (decidido el 2026-12-23; antes, mayor) y tranquila; cálida, de frases cortas, con humor suave, que cuenta historias o datos curiosos y se acuerda de la persona.
 - **Pedidos:** cartas (3), algo para despejarse, qué me recomiendas, solo quiero estar aquí, cafés especiales para coleccionar, conversar (diálogos escritos, sin IA), un café con efecto en el lugar, objetos para decorar o vestirse.
 - **Monedas:** pomodoros, partes y dossiers completos, rondas de cartas y minijuegos. Sin rachas y sin vencimiento.
 - **Si un equipo no alcanza:** se bajan el detalle y las sombras, nunca el caminar.
