@@ -1,6 +1,6 @@
 # Cafetería — visión en diálogo
 
-Nada aprobado todavía. Lo de Frank y lo propuesto por Claude van aparte.
+Lo que Frank ya respondió va en «Decidido»; lo demás sigue en diálogo. Todavía no hay bocetos.
 
 ## Lo que imagina Frank (2026-12-23)
 - Un espacio que se sienta 3D (duda del 2D), como una maqueta de cafetería cálida: barra, mesas con lámparas, segundo piso, piano, discos, plantas.
@@ -10,9 +10,26 @@ Nada aprobado todavía. Lo de Frank y lo propuesto por Claude van aparte.
 - **Filosofía obligatoria:** que corra tranquila en el navegador, sin comerse la RAM, y que transmita lo mismo que la canción «Café lleno de vida»: calma, distracción y, quizá después, compañía.
 - De antes: quien entra viene cansado; no abre con un pomodoro activo; tarjetas por dossier, colección o mezcladas.
 
-## Propuesta de Claude (sin aprobar)
-- Cámara fija y luz ya pintada en la escena; lo vivo son capas pequeñas (vapor, lámparas, ventana, bartender). El 3D en tiempo real, solo si hace falta caminar.
-- El bartender es el menú: cada pedido es una función.
-- La moneda sale del esfuerzo que ya existe; sin rachas, sin vencimientos y sin dinero real al comienzo.
-- Los llaveros ganados decoran la pared.
-- Lo social, en la fase 2: necesita servidor y moderación.
+## Decidido por Frank (ronda de preguntas, 2026-12-23)
+- **Entrada:** la persona abre la puerta, entra y la cierra detrás. Esa animación es la pantalla de carga.
+- **Se camina** con un personaje, con WASD o flechas. Cámara detrás del personaje, a la altura de los ojos. Por lo tanto, 3D en tiempo real.
+- **Personaje:** una persona personalizable (cara, pelo, ropa).
+- **Ambiente:** bar de jazz. **Hora:** atardecer para la prueba; otras horas y climas quizá después, por temporadas.
+- **Estilo visual:** sin definir; quiere varios bocetos para escoger.
+- **Tamaño:** pequeño al comienzo, y que crezca con el tiempo.
+- **Primera versión:** barra, tocadiscos para cambiar la música, pared con los llaveros ganados, mesa junto a la ventana y el gato. Habrá más cosas.
+- **Bartender:** una persona tranquila y mayor; cálida, de frases cortas, con humor suave, que cuenta historias o datos curiosos y se acuerda de la persona.
+- **Pedidos:** cartas (3), algo para despejarse, qué me recomiendas, solo quiero estar aquí, cafés especiales para coleccionar, conversar (diálogos escritos, sin IA), un café con efecto en el lugar, objetos para decorar o vestirse.
+- **Monedas:** pomodoros, partes y dossiers completos, rondas de cartas y minijuegos. Sin rachas y sin vencimiento.
+- **Si un equipo no alcanza:** se bajan el detalle y las sombras, nunca el caminar.
+- **Orden:** primero la arquitectura del lugar. Lo social al final (referencia nueva: Club Penguin).
+- **Meta:** que al salir la persona diga «wow, qué lugar tan lindo».
+
+## Por resolver (Claude)
+- Minijuegos: tope diario de monedas, para que jugar no rinda más que estudiar (propuesto).
+- Celular: WASD no sirve ahí; haría falta otro control cuando toque.
+- La persona personalizable es lo más largo: propuesto empezar con un cuerpo y pocas opciones.
+
+## Propuestas anteriores de Claude
+- El bartender es el menú: cada pedido es una función (a Frank le gustó).
+- Lo social en la fase 2: necesita servidor y moderación. Primer paso: ver mesas ocupadas, sin chat.
