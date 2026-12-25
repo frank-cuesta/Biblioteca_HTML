@@ -28,7 +28,7 @@ t = t.replace('</head>', open(S + '/auto/estilo.css').read() + '</head>', 1)
 assert t.count('/*__CITAS__*/') == 1; t = t.replace('/*__CITAS__*/', open(S + '/auto/citas.js').read()); t = t.replace('</head>', open(S + '/auto/citas.css').read() + '</head>', 1)
 assert t.count('/*__HABLA__*/') == 1; t = t.replace('/*__HABLA__*/', open(S + '/auto/habla.js').read())
 assert t.count('/*__GUIADA__*/') == 1; t = t.replace('/*__GUIADA__*/', open(S + '/auto/guiada.js').read()); t = t.replace('</head>', open(S + '/auto/guiada.css').read() + '</head>', 1)
-assert t.count('/*__PANEL__*/') == 1; t = t.replace('/*__PANEL__*/', open(S + '/auto/panel.js').read().replace('/*__ESCRITURA__*/', open(S + '/notas/escritura.js').read())); t = t.replace('</head>', '<link rel="stylesheet" href="letras/letras.css">\n' + open(S + '/auto/panel.css').read() + '</head>', 1)
+assert t.count('/*__PANEL__*/') == 1; t = t.replace('/*__PANEL__*/', open(S + '/auto/panel.js').read().replace('/*__ESCRITURA__*/', open(S + '/notas/escritura.js').read() + open(S + '/notas/historia.js').read())); t = t.replace('</head>', '<link rel="stylesheet" href="letras/letras.css">\n' + open(S + '/auto/panel.css').read() + '</head>', 1)
 t = t.replace('</head>', open(S + '/auto/descanso.css').read() + '</head>', 1)
 t = t.replace('/*__DESCANSO__*/', open(S + '/auto/descanso.js').read() + '\n' + open(S + '/auto/cartas.js').read(), 1)
 t = t.replace('</head>', open(S + '/auto/cartas.css').read() + '</head>', 1)
@@ -105,7 +105,7 @@ rep(_ol, """  let lofiAB = await new Promise(ok => { idb().then(db => { const q 
 h = _compartir(h, None)
 _i = h.rindex('</body>'); h = h[:_i] + open(S + '/web/listo.html').read() + h[_i:]
 rep("if (REG && REG.mus && REG.mus.on) setTimeout(", (_ADOPTAR % 'musCfg().fuente') + "if (REG && REG.mus && REG.mus.on) setTimeout(")
-_nt = open(S + '/notas/notas.html').read(); assert _nt.count('/*__ESCRITURA__*/') == 1; _nt = _nt.replace('/*__ESCRITURA__*/', open(S + '/notas/escritura.js').read()); assert _nt.count('/*__FOTOS__*/') == 1; _nt = _nt.replace('/*__FOTOS__*/', open(S + '/notas/fotos.js').read()); _i = _nt.rindex('</body>')
+_nt = open(S + '/notas/notas.html').read(); assert _nt.count('/*__ESCRITURA__*/') == 1; _nt = _nt.replace('/*__ESCRITURA__*/', open(S + '/notas/escritura.js').read() + open(S + '/notas/historia.js').read()); assert _nt.count('/*__FOTOS__*/') == 1; _nt = _nt.replace('/*__FOTOS__*/', open(S + '/notas/fotos.js').read()); _i = _nt.rindex('</body>')
 open(DEST + '/notas.html', 'w').write(_nt[:_i] + open(S + '/web/listo.html').read() + _nt[_i:])
 # --- cafetería: la de 3D (cafeteria.html) y la primera prueba en 2D (cafeteria2d.html), con sus imágenes y su geometría ---
 _v3 = __import__('hashlib').md5(b''.join(open(S + '/cafe/img3d/' + f, 'rb').read() for f in sorted(os.listdir(S + '/cafe/img3d')))).hexdigest()[:8]  # versión: geometría, luz y programa deben ir juntos

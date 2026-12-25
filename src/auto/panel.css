@@ -6,11 +6,12 @@
 .nb-cab{flex:none;display:flex;align-items:center;gap:12px;padding:14px 16px 12px}
 .nb-tapa{flex:none;width:26px;height:34px;border-radius:3px 6px 6px 3px;box-shadow:3px 1px 0 #fbf7ef,4px 2px 0 #cfc3ad}
 .nb-cab div{flex:1;min-width:0}
-.nb-cab b{display:block;font-size:17px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb-cab b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:16px;line-height:1.2;overflow:hidden}
 .nb-cab small{display:block;font:500 12px/1.3 system-ui,sans-serif;color:var(--quiet)}
 .nb-r{flex:none;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid var(--rule);background:var(--paper);color:var(--ink);display:grid;place-items:center}
 .nb-r:hover{border-color:var(--ink)}.nb-r:disabled{opacity:.35;cursor:default}
 .nb-r svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nb-hi{flex:none;display:flex;margin-right:-4px}.nb-hi button{width:32px;height:34px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:opacity .15s}.nb-hi button:hover{background:rgba(128,110,90,.16)}.nb-hi .off{opacity:.28;cursor:default;background:none!important}.nb-hi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nb-r.on{background:#b3261e;border-color:#b3261e;color:#fff;animation:genLate 1.4s ease-in-out infinite}
 /* la página: siempre de papel claro, como en el cuaderno */
 .nb-hoja{--ink:#1f1d1a;--quiet:#7a7369;--rule:#d9d3c8;--paper:#fffdf8;--accent:#8a3b2e;color:var(--ink);color-scheme:light;position:relative;flex:none;height:var(--nbh,46%);min-height:104px;margin:0 14px;display:flex;flex-direction:column;border-radius:5px 12px 12px 5px;background:linear-gradient(90deg,rgba(90,70,40,.13),transparent 14px),#fffdf8;box-shadow:0 0 0 1px rgba(120,95,50,.16),0 10px 20px -12px rgba(60,40,20,.45);overflow:hidden}

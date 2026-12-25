@@ -471,3 +471,11 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - **Botón de calidad** con tres niveles (alta, media, ligera); se recuerda. La nitidez sigue bajando sola si el equipo va lento.
 - **Decisiones de Claude mientras Frank dormía** (por confirmar): al tocar un sitio lejano la persona encuentra el camino sola, incluso por la escalera; el reloj de pared da la hora de verdad; las lecturas terminadas quedan de frente en un estante del altillo; en la fuente se lanza una moneda; de noche hay luciérnagas; el barista ofrece «¿Qué hay para hacer?» y lleva hasta el lugar.
 - Los mejores puntajes se guardan en este navegador (`autodidacta-cafe-v1`). No hay monedas todavía.
+
+## 2026-12-25 — Deshacer y rehacer en las notas (solo en `pruebas`)
+
+- Frank notó que en las notas no servían Ctrl+Z ni Ctrl+Y. El navegador perdía su historial cada vez que el texto pasaba de una página a otra. Ahora el cuaderno y «Mis notas» del dossier llevan **su propio historial** (`src/notas/historia.js`).
+- Vale para todo lo del cuaderno: texto, títulos, formas, letras, recortes, fotos, dictado y páginas quitadas. Lo que se escribe de corrido es un solo paso; una pausa o un renglón nuevo empiezan otro.
+- Al deshacer o rehacer, el cuaderno va a la página del cambio y **destella solo ese pedazo** (1,2 s), igual que en los dossiers.
+- Dos flechas sin texto: arriba a la izquierda en el cuaderno, y arriba en el panel del dossier. En celular o tableta son la única manera de usarlo.
+- El historial del panel va aparte del de los resaltados del dossier: manda el lugar donde está el cursor. Se olvida al cerrar el cuaderno.

@@ -33,8 +33,8 @@ function nbCargar() {
   }).then(function () {
     PI = 0; PG.forEach(function (p, i) { if ((p.editada || 0) > (PG[PI].editada || 0)) PI = i; });
     if (!PG.length) PG.push(nbNueva());
-    nbPintar(); renderList();
-  }).catch(function (e) { console.warn(e); if (!PG.length) PG.push(nbNueva()); nbPintar(); });
+    nbPintar(); NBHI.reset(); renderList();
+  }).catch(function (e) { console.warn(e); if (!PG.length) PG.push(nbNueva()); nbPintar(); NBHI.reset(); });
 }
 // Las «Notas generales» de antes pasan una sola vez a una página del cuaderno (el texto original queda guardado en el dossier)
 function nbGenerales() {
@@ -46,7 +46,7 @@ function nbGenerales() {
 }
 function nbPoner(p) { var c = {}; Object.keys(p).forEach(function (k) { if (k !== '_g') c[k] = p[k]; }); return nbTienda('notas', 'readwrite', function (s) { return s.put(c); }); }
 function nbLimpio() { nbTmp.innerHTML = nbTx.innerHTML; nbTmp.querySelectorAll('img[data-foto]').forEach(function (i) { i.removeAttribute('src'); }); return nbTmp.innerHTML.replace(/^<br>$/, ''); }
-function nbSucia() { nbSuc = true; clearTimeout(nbTim); nbTim = setTimeout(nbGuardar, 400); }
+function nbSucia(tipo, corta) { nbSuc = true; if (NBHI) NBHI.nota(tipo || 'otro', corta); clearTimeout(nbTim); nbTim = setTimeout(nbGuardar, 400); }
 function nbGuardar() {
   clearTimeout(nbTim); var p = PG[PI]; if (!nbSuc || !p) return Promise.resolve(); nbSuc = false;
   p.titulo = nbTit.value.trim(); p.html = nbLimpio(); p.cue = nbCue.innerHTML.replace(/^<br>$/, ''); p.texto = nbTexto(p.html); p.editada = Date.now();
@@ -68,9 +68,9 @@ function nbPintar(dir) {
 function nbIr(k, dir) { if (window.__dictPanel) window.__dictPanel(); nbGuardar(); if (k >= PG.length) PG.push(nbNueva()); PI = Math.max(0, k); nbPintar(dir); }
 $('nbAnt').addEventListener('click', function () { if (PI > 0) nbIr(PI - 1, -1); });
 $('nbSig').addEventListener('click', function () { nbIr(PI + 1, 1); });
-nbTit.addEventListener('input', function () { nbSucia(); nbMeta(); });
+nbTit.addEventListener('input', function (e) { nbSucia(NBHI.tipoDe(e)); nbMeta(); });
 nbTit.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); nbEnfocar(); } });
-nbCue.addEventListener('input', function () { if (nbCue.innerHTML === '<br>') nbCue.innerHTML = ''; nbSucia(); });
+nbCue.addEventListener('input', function (e) { if (nbCue.innerHTML === '<br>') nbCue.innerHTML = ''; nbSucia(NBHI.tipoDe(e), e.inputType === 'insertParagraph'); if (/^\s$/.test(e.data || '')) NBHI.palabra(); });
 nbCue.addEventListener('paste', function (e) { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); });
 // Tipo de hoja: el mismo ajuste del cuaderno
 var NBHK = 'autodidacta-notas-ajustes-v1';
@@ -81,8 +81,29 @@ $('nbHj').addEventListener('click', function (e) { e.stopPropagation(); nbHjVer(
 $('nbHjs').addEventListener('click', function (e) { e.stopPropagation(); var b = e.target.closest('[data-hoja]'); if (b) { nbHoja_(b.dataset.hoja, true); setTimeout(function () { nbHjVer(false); }, 160); } });
 document.addEventListener('click', function () { nbHjVer(false); });
 nbTx.addEventListener('mousedown', function (e) { if (tocarCasilla(e, nbTx)) { e.preventDefault(); nbSucia(); } });
-nbTx.addEventListener('input', function (e) { alEscribir(e, nbTx); if (nbTx.innerHTML === '<br>') nbTx.innerHTML = ''; nbSucia(); nbMeta(); nbQuitarOcultar(); });
+nbTx.addEventListener('input', function (e) { if (nbTx.innerHTML === '<br>') nbTx.innerHTML = ''; var bl = /^\s$/.test(e.data || ''), pa = e.inputType === 'insertParagraph'; nbSucia(NBHI.tipoDe(e), pa); if (bl) NBHI.palabra(); if (bl || pa) { NBHI.pausa++; var au = alEscribir(e, nbTx); NBHI.pausa--; nbSucia(au ? 'otro' : 'sigue'); } nbMeta(); nbQuitarOcultar(); });
 document.addEventListener('selectionchange', function () { var s = getSelection(); if (s.rangeCount && nbTx.contains(s.getRangeAt(0).startContainer)) nbUlt = s.getRangeAt(0).cloneRange(); });
+// ---- Deshacer y rehacer: el historial de tu página (el de los resaltados del dossier va aparte) ----
+var NBHP = {}, NBHI = historial({
+  u: $('nbU'), r: $('nbRe'),
+  foto: function () {
+    if (!PG.length || NBHI.pausa || nbTx.querySelector('.mueve')) return null; var lim = function (h) { if (/dict-tmp|gen-tmp/.test(h)) { nbTmp.innerHTML = h; nbTmp.querySelectorAll('.dict-tmp,.gen-tmp').forEach(function (x) { x.remove(); }); h = nbTmp.innerHTML; } return h.replace(/ src="blob:[^"]*"/g, '').replace(/^<br>$/, ''); };
+    return { p: PG.map(function (p, i) { NBHP[p.id] = p; var v = i === PI; return { id: p.id, titulo: v ? nbTit.value.trim() : p.titulo || '', html: lim(v ? nbTx.innerHTML : p.html || ''), cue: (v ? nbCue.innerHTML : p.cue || '').replace(/^<br>$/, ''), letra: p.letra, letraT: p.letraT }; }) };
+  },
+  listo: function () { if (window.__dictPanel) window.__dictPanel(); return !nbTx.querySelector('.mueve'); },
+  poner: function (e, k) {
+    clearTimeout(nbTim); nbSuc = false; $('nbChip').classList.remove('ver'); var van = {}; e.p.forEach(function (x) { van[x.id] = 1; });
+    PG.forEach(function (p) { if (van[p.id] || !p._g) return; p._g = false; nbTienda('notas', 'readwrite', function (s) { return s.delete(p.id); }); });
+    PG = e.p.map(function (x) {
+      var p = NBHP[x.id], igual = p === PG[PI] ? false : (p.html || '') === x.html && (p.titulo || '') === x.titulo && (p.cue || '') === x.cue; if (igual && p._g) return p; p.html = x.html; p.titulo = x.titulo; p.cue = x.cue; p.texto = nbTexto(x.html); p.editada = Date.now();
+      if (nbAlgo(p)) { p._g = true; nbPoner(p).catch(function () { toast('No pude guardar la página en este navegador.'); }); } else if (p._g) { p._g = false; nbTienda('notas', 'readwrite', function (s) { return s.delete(p.id); }); } return p;
+    }); PI = k; nbPintar(); renderList();
+  },
+  raiz: function (k, campo) { return k === PI ? { html: nbTx, cue: nbCue, titulo: nbTit }[campo] : null; }
+}); NBHI.pausa = 0;
+nbHoja.addEventListener('keydown', function (e) { if (/^(Arrow|Home|End|Page)/.test(e.key)) NBHI.corta(); NBHI.tecla(e); });
+nbHoja.addEventListener('mousedown', function () { NBHI.corta(); });
+nbHoja.addEventListener('beforeinput', NBHI.nativo);
 // Devuelve el cursor a la página: donde estaba o, si no, al final
 function nbEnfocar() {
   var s = getSelection(); if (document.activeElement === nbTx && s.rangeCount && nbTx.contains(s.getRangeAt(0).startContainer)) return;
