@@ -160,6 +160,7 @@
   var mezcla = [[1, 1, 1], [1, 1, 1], 0, 0], cambia = 0, tRef = 0;
   function ambiente(dt) {
     var q = CLI[document.body.dataset.clima || ''] || CLI[''], e = 1 - Math.exp(-dt * 1.7), d = 0; [0, 1].forEach(function (i) { for (var k = 0; k < 3; k++) { var x = q[i][k] - mezcla[i][k]; d += Math.abs(x); mezcla[i][k] += x * e; } }); [2, 3].forEach(function (i) { var x = q[i] - mezcla[i]; d += Math.abs(x); mezcla[i] += x * e; });
+    if (E3) { var exq = P.zona === 'p' && modo !== 'calle' ? 1.24 - .34 * mezcla[3] + .36 * mezcla[2] : 1.35; E3.toneMappingExposure += (exq - E3.toneMappingExposure) * (1 - Math.exp(-dt * 2)); } // como el ojo: afuera se cierra un poco
     U.uA.value.fromArray(mezcla[0]); U.uB.value.fromArray(mezcla[1]); U.uNoche.value = mezcla[2]; U.uDor.value = mezcla[3]; haz.material.uniforms.f.value = (1 - mezcla[2] * .93) * (1 + mezcla[3] * 1.1); haz.material.uniforms.c.value.set(1 - mezcla[2] * .6, .62 + mezcla[3] * .1 - mezcla[2] * .1, .34 + mezcla[2] * .5); polvo.material.uniforms.f.value = 1 - mezcla[2] * .85; lluviaM.visible = mezcla[2] > .03 && P.n !== 1 && P.zona !== 'j' || modo === 'calle'; lluviaM.visible = lluviaM.visible && mezcla[2] > .03;
     if (d > .02) { cambia += dt; tRef += dt; if (tRef > .5) { tRef = 0; reflejos(P.zona); } } else if (cambia) { cambia = 0; reflejos(P.zona); Object.keys(ZN).forEach(function (k) { if (k !== P.zona) ZN[k].sucio = true; }); } else for (var kz in ZN) if (ZN[kz].sucio && ZN[kz].listo) { reflejos(kz); break; }
   }

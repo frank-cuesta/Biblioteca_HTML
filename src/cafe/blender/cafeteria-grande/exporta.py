@@ -32,6 +32,22 @@ def pieza(L,P,luz=None,uv=None,ao=None,nombre='',grupos=None,piv=None):
         if ao is not None: d['o']=mete(np.clip(np.round(ao[ii]*255),0,255).astype(np.uint8))
         pz.append(d)
     return pz
+# hojas de afuera que asoman por dentro del muro: se quitan esos triángulos
+nh=0
+for q in D['VC']:
+    if not q['m'].startswith('hoja'): continue
+    lo,hi=q['bb']; ce=(lo+hi)/2; p=q['p']; f=np.ones(len(p),bool)
+    if ce[1]<-1.5 and hi[1]>-1.5 and ce[0]>-3.6: f&=(p[...,1]<-1.48).all(1)
+    if ce[0]<-3.55 and hi[0]>-3.55: f&=(p[...,0]<-3.52).all(1)
+    if not f.all(): nh+=(~f).sum(); q['idx']=q['idx'][f]
+print('hojas quitadas',nh)
+def arco(v):
+    """marco del arco: en las juntas de las piezas la luz por vértice sale negra; se toma la de sus vecinos"""
+    L=[q for q in D['VC'] if q['z']=='s' and q['m'].startswith('clarawoodz') and q['bb'][0][0]>3.4 and q['bb'][1][0]<3.8 and q['bb'][0][1]>1.3 and q['bb'][1][1]<2.6 and q['bb'][1][2]<2.4]
+    P=D['VCP']['s']; i=np.concatenate([np.arange(q['i0'],q['i0']+q['nv']) for q in L]); p=P[0][i]; n=P[1][i]; w=v[i].copy()
+    for k in range(len(i)):
+        m=(np.linalg.norm(p-p[k],axis=1)<.34)&((n@n[k])>.55)&(np.abs(p[:,0]-p[k,0])<.16); v[i[k]]=np.maximum(np.percentile(w[m],85,axis=0),.03)
+    return v
 META={}
 def guarda(z,meta):
     global buf,pos
@@ -44,7 +60,7 @@ def sondas(i0,xs,ys,h=0):
     for i in np.nonzero(mal)[0]: d=np.linalg.norm(xy[I_]-xy[I_][i],axis=1); d[mal]=99; q[:,i]=q[:,d.argmin()]
     print('sondas malas',mal.sum(),'de',n); return dict(x=[float(xs[0]),float(xs[-1]),len(xs)],y=[0,1,1] if ys is None else [float(ys[0]),float(ys[-1]),len(ys)],v=mete(q.astype(np.float32)))
 for z in ZS:
-    vl=tuple(np.load(ALT[z]+'v_'+z+g+'.npy') for g in 'AB'); meta=dict(max=MAX,partes=pieza([q for q in D['LM'] if q['z']==z],D['LMP'][z],uv=True)+pieza([q for q in D['VC'] if q['z']==z],D['VCP'][z],luz=vl)); fu=[q for q in D['FU'] if not q['m'].startswith('sky') and q['z']==z]
+    vl=tuple(np.load(ALT[z]+'v_'+z+g+'.npy') for g in 'AB'); vl=tuple(arco(x) for x in vl) if z=='s' else vl; meta=dict(max=MAX,partes=pieza([q for q in D['LM'] if q['z']==z],D['LMP'][z],uv=True)+pieza([q for q in D['VC'] if q['z']==z],D['VCP'][z],luz=vl)); fu=[q for q in D['FU'] if not q['m'].startswith('sky') and q['z']==z]
     if fu: meta['partes']+=pieza(fu,D['FUP'])
     if z=='s':
         meta.update(gente={},llaveros=D['LLA'],gato=D['gato'],puerta=D['puerta'])
