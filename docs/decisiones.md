@@ -461,3 +461,13 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - Salen las botellas, los taburetes, el terciopelo y el corbatín. El **bartender pasa a barista**. Quedan el piano, el contrabajo y el tocadiscos (alma de jazz), el gato, el librero y la pared de llaveros, ahora sobre el muro verde.
 - **La entrada se sentía extraña en celular** (Frank): la fachada era una foto plana, el personaje ya estaba adentro al abrirse la puerta y afuera era de noche. Ahora la calle y la fachada son parte del mismo mundo 3D: la persona espera afuera, la puerta se abre y la cámara la sigue sin cortes.
 - En celular: se toca cualquier parte para entrar y no se muestran las teclas.
+
+## 2026-12-25 — Cafetería grande: altillo, patio, sala de juegos y tres juegos (solo en `pruebas`)
+
+- **Distribución acordada con Frank:** detrás del barista solo hay cocina (puerta que no se abre). A la derecha, entre los discos y el librero, un **arco** da a la sala de juegos. A la izquierda, una puerta de vidrio da al **patio**. La **escalera** está al fondo de la sala de juegos y sube a un **altillo** con baranda abierta sobre el salón. Todo desbloqueado desde el comienzo.
+- **Cada minijuego vive en un objeto del lugar**, sin menús: la mesa de cartas (altillo), el juego de rana (patio), dos máquinas de arcade de un minuto («Torre de tazas» y «Lluvia de granos») y la consola del televisor («Cometas», larga y tranquila, para una o dos personas). Son juegos propios, dibujados en píxeles.
+- **La mesa de cartas usa las cartas reales** de las partes completadas y el mismo repaso espaciado (`autodidacta-cartas-v1`). Sin partes completadas salen unas «cartas de la casa», que no cuentan.
+- **Sonido por espacio**, hecho en el momento y sin descargas: la música del tocadiscos en el salón (detrás de la pared se oye apagada), agua y pájaros en el patio (grillos de noche), música retro suave en los juegos y casi silencio en el altillo. Falta que Frank diga si suena bien.
+- **Botón de calidad** con tres niveles (alta, media, ligera); se recuerda. La nitidez sigue bajando sola si el equipo va lento.
+- **Decisiones de Claude mientras Frank dormía** (por confirmar): al tocar un sitio lejano la persona encuentra el camino sola, incluso por la escalera; el reloj de pared da la hora de verdad; las lecturas terminadas quedan de frente en un estante del altillo; en la fuente se lanza una moneda; de noche hay luciérnagas; el barista ofrece «¿Qué hay para hacer?» y lleva hasta el lugar.
+- Los mejores puntajes se guardan en este navegador (`autodidacta-cafe-v1`). No hay monedas todavía.

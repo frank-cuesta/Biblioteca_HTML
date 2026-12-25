@@ -25,6 +25,14 @@ Lo que Frank ya respondió va en «Decidido»; lo demás sigue en diálogo. Boce
 - **Orden:** primero la arquitectura del lugar. Lo social al final (referencia nueva: Club Penguin).
 - **Meta:** que al salir la persona diga «wow, qué lugar tan lindo».
 
+## Cómo quedó el lugar (2026-12-25, en `pruebas`)
+| Espacio | Qué hay | Qué se puede hacer |
+|---|---|---|
+| Salón | Mostrador, vitrina, piano, librero, muro verde con llaveros, techo alto inclinado, reloj | Hablar con el barista, tocadiscos, gato, piano, libros, llaveros, sentarse |
+| Altillo | Mesa de cartas, estante de lo terminado, butaca, banca, barra con vista | **Cartas**, ver lo terminado, mirar desde el balcón, sentarse |
+| Patio | Fuente, hamaca, árbol, huerta, juego de rana, luces colgantes | **Rana**, lanzar una moneda, acostarse en la hamaca |
+| Sala de juegos | Dos arcades, sofá con televisor y consola, rompecabezas y parejas (decoración) | **Torre de tazas**, **Lluvia de granos**, **Cometas** |
+
 ## Por resolver (Claude)
 - Minijuegos: tope diario de monedas, para que jugar no rinda más que estudiar (propuesto).
 - Celular: WASD no sirve ahí; haría falta otro control cuando toque.

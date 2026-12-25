@@ -23,15 +23,24 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 .lls{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}.lls img{width:100%;display:block}
 .pst{display:flex;width:100%;gap:14px;align-items:center;padding:13px 16px;border:0;border-radius:12px;background:none;text-align:left}.pst:hover{background:#efe0c8}.pst i{width:12px;height:12px;border-radius:50%;border:2px solid #b98a5a;flex:none}.pst.on i{background:#a4492e;border-color:#a4492e}.pst b{font-weight:600}.pst small{display:block;color:#7a6452;font-size:15px}
 .cie{margin-top:18px;padding:11px 22px;border-radius:99px;border:0;background:#2a1a12;color:#fbf1df}
+#bSal{position:fixed;z-index:14;left:20px;top:20px;padding:11px 20px;border:0;border-radius:99px;background:rgba(26,16,12,.82);font-size:17px;display:none}#bSal.ver{display:block}#bSal:hover{background:#fbf1df;color:#2a1a12}
+body.mesa #izq,body.jugando #izq,body.mesa #ayuda,body.jugando #ayuda{display:none}
+#marc{position:fixed;z-index:12;left:50%;top:22px;transform:translateX(-50%);padding:9px 20px;border-radius:99px;background:rgba(26,16,12,.78);font-size:17px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}#marc.ver{opacity:1}#marc b{color:#ffc879;font-weight:600}
+#avisoJ{position:fixed;z-index:12;left:50%;bottom:34px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);text-align:center;padding:11px 20px;border-radius:24px;background:rgba(26,16,12,.8);font-size:17px;line-height:1.35;opacity:0;transition:opacity .3s;pointer-events:none}#avisoJ.ver{opacity:1}#avisoJ.gr{bottom:auto;top:24%;background:none;font-size:clamp(34px,7vw,58px);font-weight:600;color:#ffe2a6;text-shadow:0 3px 18px rgba(30,10,4,.75)}
+body.mesa #charla{pointer-events:none}body.mesa #ops,body.mesa #dice{pointer-events:auto}body.sindice #dice{display:none}body.mesa #ops{transform:translateY(-50%);width:min(440px,44vw)}
+@media(max-aspect-ratio:1/1){body.mesa #ops{transform:none;left:20px;right:20px;width:auto}body.mesa.sindice #ops{bottom:26px}body.mesa #ops button{font-size:16.5px;padding:10px 16px 10px 10px;line-height:1.3}#marc{top:78px}body.mesa #marc{display:none}}
+@media(pointer:coarse){body.mesa #ops button.sel{background:rgba(26,16,12,.84);color:inherit}body.mesa #ops button.sel kbd{background:#fbf1df;color:#2a1a12}}
+#dice p{overflow-wrap:anywhere}
 body.quieto .arr,body.quieto .pis,body.quieto #ayuda{opacity:0!important;pointer-events:none}
 @media (max-width:760px){#ops{right:24px;left:24px;width:auto;top:auto;bottom:210px;transform:none}#ops button{font-size:17px;padding:9px 16px 9px 9px}#dice p{font-size:19px}#ops small{display:none}}
 </style></head><body>
-<canvas id="lienzo" aria-label="Una cafetería con vitrina de panes, tocadiscos, un librero, un gato dormido y llaveros en la pared"></canvas><div id="borde"></div>
+<canvas id="lienzo" aria-label="Una cafetería con altillo, patio y sala de juegos: vitrina de panes, tocadiscos, un librero, un gato dormido y llaveros en la pared"></canvas><div id="borde"></div>
 <div id="soplo"></div>
 <div id="espera"></div>
 <button id="entrar" disabled><kbd>E</kbd><span>Preparando el café…</span></button>
 <div class="arr" id="izq"><button id="bCasa" aria-label="Volver a la biblioteca" title="Volver a la biblioteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button></div>
-<div class="arr" id="der"><button id="bMus" aria-label="Música" title="Música"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button></div>
+<button id="bSal"></button><div id="marc" role="status"></div><div id="avisoJ" role="status"></div>
+<div class="arr" id="der"><button id="bCal" aria-label="Calidad de la imagen" title="Calidad de la imagen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button id="bMus" aria-label="Música" title="Música"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button></div>
 <button class="pis" id="pis"><kbd>E</kbd><span></span></button>
 <div id="ayuda"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> para caminar · arrastra para mirar</div>
 <div id="charla" role="dialog" aria-label="Conversación con el barista"><div id="ops"></div><div id="dice"><b id="quien">Barista</b><p id="frase" aria-live="polite"></p></div></div>
