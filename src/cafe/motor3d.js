@@ -39,22 +39,22 @@
     'vec2 plano(vec3 p, vec3 n){ vec3 a = abs(n); return a.x > a.y && a.x > a.z ? p.yz : a.y > a.z ? p.xz : p.xy; }',
     'float ru(vec3 p, vec3 n, vec3 s){\n#if TIPO==4\n float of = 0.;\n#else\n float of = vT.a;\n#endif\n vec2 q = plano(p * s, n); float d = texture2D(uRuido, q * .031 + of * 3.7).g - .5; float a = texture2D(uRuido, q * .125 + d * .22 + of * 7.).r; return smoothstep(.18, .82, a); }',
     'void main(){ vec3 N = normalize(vN), G = normalize(vL); if (!gl_FrontFacing) { N = -N; } vec3 V = normalize(cameraPosition - vW); vec3 c = vT.rgb; float r = RUG;',
-    '#if TIPO==1\n float q = ru(vP, G, vec3(30., 3.4, 30.)); c *= mix(.45, 1.44, q); r += (q - .5) * .22;\n#elif TIPO==2\n float q = ru(vP, G, vec3(30., 30., 3.)); c *= mix(.62, 1.3, q); r += (q - .5) * .22;\n#elif TIPO==3\n float q = ru(vP, G, vec3(3.4, 30., 30.)); c *= mix(.45, 1.44, q); r += (q - .5) * .22;\n#elif TIPO==4\n float q = ru(vP, G, vec3(1.3)); c *= mix(.8, 1.16, q);\n#elif TIPO==5\n float q = ru(vP, G, vec3(4.5)); c *= mix(.6, 1.2, q);\n#elif TIPO==6\n float q = texture2D(uRuido, plano(vP, G) * 7.).r;\n#ifdef GENTE\n c *= mix(.86, 1.12, q);\n#else\n c *= mix(.72, 1.24, q);\n#endif\n#endif',
+    '#if TIPO==1\n float q = ru(vP, G, vec3(30., 3.4, 30.)); c *= mix(.45, 1.44, q); r += (q - .5) * .22;\n#elif TIPO==2\n float q = ru(vP, G, vec3(30., 30., 3.)); c *= mix(.62, 1.3, q); r += (q - .5) * .22;\n#elif TIPO==3\n float q = ru(vP, G, vec3(3.4, 30., 30.)); c *= mix(.45, 1.44, q); r += (q - .5) * .22;\n#elif TIPO==4\n float q = ru(vP, G, vec3(1.3)); c *= mix(.8, 1.16, q);\n#elif TIPO==5\n float q = ru(vP, G, vec3(4.5)); c *= mix(.6, 1.2, q);\n#elif TIPO==8\n { vec2 g = plano(vP, G) / vec2(.034, .017); float fi = floor(g.y); vec2 k = vec2(fract(g.x + .5 * mod(fi, 2.)), fract(g.y)); float t = pow(sin(3.1416 * k.x), .45) * pow(sin(3.1416 * k.y), .6); vec2 w = fwidth(plano(vP, G) / vec2(.034, .017)); t = mix(t, .72, smoothstep(.25, .8, max(w.x, w.y))); c *= mix(.38, 1.32, t); }\n#elif TIPO==6\n float q = texture2D(uRuido, plano(vP, G) * 7.).r;\n#ifdef GENTE\n c *= mix(.86, 1.12, q);\n#else\n c *= mix(.72, 1.24, q);\n#endif\n#endif',
     '#ifdef MAPA\n vec3 L = (pow(texture2D(uLA, vU).rgb, vec3(2.2)) * uA + pow(texture2D(uLB, vU).rgb, vec3(2.2)) * uB) * MAXL;\n#elif defined(VERT)\n vec3 L = vA * uA + vB * uB;\n#elif defined(GENTE)\n vec3 L = max(uS[0] + uS[1] * N.x + uS[2] * N.y + uS[3] * N.z, uS[0] * .22) * mix(.35, 1., vO); L += uS[0] * pow(1. - max(dot(N, V), 0.), 3.) * .5 * vO;\n#else\n vec3 L = uFu * uA + .035 * uB;\n#endif',
     'L += vec3(.03, .024, .024) * (.4 + .6 * (uA + uB) * .5); vec3 F0 = mix(vec3(.04), c, MET); { vec3 gx = dFdx(N), gy = dFdy(N); r = sqrt(clamp(r * r + min(.35, 1.5 * (dot(gx, gx) + dot(gy, gy))), .0025, 1.)); } vec3 R = reflect(-V, N);',
     'vec3 bm = (vec3(3.5, 6.6, 3.25) - vW) / R, bn = (vec3(-3.5, -1.5, 0.) - vW) / R, fm = max(bm, bn); float df = min(min(fm.x, fm.y), fm.z); vec3 Rc = vW + R * df - vec3(0., 2.4, 1.5);',
     'float lz = dot(L, vec3(.3, .55, .15)), oc = clamp(lz * 2.2 + .04, 0., 1.); vec3 e = textureLod(uEnv, Rc, r * 6.2).rgb * uEnvS * oc; float nv = max(dot(N, V), 0.);',
     'vec4 k = r * vec4(-1., -.0275, -.572, .022) + vec4(1., .0425, 1.04, -.04); float a4 = min(k.x * k.x, exp2(-9.28 * nv)) * k.x + k.y; vec2 ab = vec2(-1.04, 1.04) * a4 + k.zw;',
     'vec3 o = c * L * mix(1., .42, MET) + e * (F0 * ab.x + ab.y)\n#ifdef GENTE\n * .4\n#endif\n ;',
-    '#if CAPA==1\n { float f = .04 + .96 * pow(1. - nv, 5.); o += textureLod(uEnv, Rc, .8).rgb * uEnvS * oc * f * .55; }\n#endif',
+    '#if CAPA==1\n { float f = .04 + .96 * pow(1. - nv, 5.); o += textureLod(uEnv, Rc, .8).rgb * uEnvS * oc * f * .3; }\n#endif',
     '#if TIPO==7\n { vec3 t = textureLod(uEnv, refract(-V, N, .8), 2.).rgb * uEnvS; o = c * (L * .55 + t * .9) + e * (F0 * ab.x + ab.y); }\n#endif',
     '#ifdef EMIS\n o = vT.rgb * EMIS * EMC;\n#endif',
-    'gl_FragColor = vec4(o, 1.);', '#include <tonemapping_fragment>', '#include <colorspace_fragment>', '}'].join('\n');
+    'float al = 1.;\n#if TIPO==9\n al = .05 + .5 * pow(1. - nv, 3.); o = mix(vec3(.75, .85, .8) * lz, textureLod(uEnv, Rc, 1.).rgb * uEnvS, .75);\n#endif\n gl_FragColor = vec4(o, al);', '#include <tonemapping_fragment>', '#include <colorspace_fragment>', '}'].join('\n');
   function fl(x) { x = String(+(+x).toFixed(5)); return x.indexOf('.') < 0 ? x + '.' : x; }
   function material(d, tipo, uni) {
     var u = { uFu: { value: .3 } }; Object.keys(U).forEach(function (k) { u[k] = U[k]; }); if (uni) u.uS = uni;
     var df = { ESC: fl(d.s), MAXL: fl(DT.max), RUG: fl(d.r), MET: fl(d.m), TIPO: d.k, CAPA: d.c }; df[tipo] = 1; if (d.e) { df.EMIS = fl(d.e); df.EMC = d.g === 'fuera' ? 'mix(uA, vec3(1.), .8)' : d.e < 1 ? 'uA' : 'uB'; }
-    return new T.ShaderMaterial({ uniforms: u, defines: df, vertexShader: VS, fragmentShader: FS, side: d.k === 7 || d.g === '' && tipo === 'VERT' ? T.DoubleSide : T.FrontSide });
+    return new T.ShaderMaterial({ transparent: d.k === 9, depthWrite: d.k !== 9, uniforms: u, defines: df, vertexShader: VS, fragmentShader: FS, side: d.k === 7 || d.k === 9 || (d.g === '' || d.g === 'puerta') && tipo === 'VERT' ? T.DoubleSide : T.FrontSide });
   }
   var DT = null, BF = null;
   function geo(d) {
@@ -65,23 +65,23 @@
   function pieza(d, tipo, uni) { var m = new T.Mesh(geo(d), material(d, tipo, uni)); m.scale.setScalar(d.s); return m; }
 
   // ---- Suelo y obstáculos (en metros) ----
-  var CIR = [[-2.5, 2.73, .54], [-2.45, 3.75, .52], [-2.4, 4.73, .54], [-.75, 4.95, .4], [-2.35, 5.25, .5], [-2.5, .35, .5], [-2.5, 1.3, .54], [-2.48, -.62, .54], [2.78, .35, .4], [3.05, 1.75, .36], [-.95, -1.18, .3]];
+  var CIR = [[-2.45, 3.75, .62], [-2.43, 4.6, .4], [-2.47, 2.9, .4], [-2.5, .35, .62], [-2.5, 1.2, .4], [-2.48, -.5, .4], [1.35, 1.6, .6], [1.35, 2.45, .38], [1.32, .75, .38], [-.72, 4.6, .36], [-2.35, 5.25, .5], [2.78, .35, .4], [3.1, 1.72, .36], [-.82, -1.2, .28]];
   function libre(x, y) {
-    if (x < -3.1 || x > 3.12 || y > 5.35 || y < -1.05) return false; if (x > 2.86 && y < 1.6) return false; if (x > 2.76 && y > 1.9) return false; if (x > -.62 && y > 3.62) return false; if (x < -.62 && x > -1.5 && y > 5.2) return false;
+    if (x < -3.1 || x > 3.12 || y > 5.35 || y < -1.05) return false; if (x > 2.86 && y < 1.6) return false; if (x > 2.76 && y > 1.9) return false; if (x > -.68 && y > 4.12) return false; if (x < -.62 && x > -1.5 && y > 5.2) return false;
     for (var i = 0; i < CIR.length; i++) if (Math.hypot(x - CIR[i][0], y - CIR[i][1]) < CIR[i][2]) return false; return true;
   }
   var LUG = [
-    { id: 'barra', x: 1.5, y: 3.5, r: 1.25, a: [1.72, 5.42, 2.05], t: 'Hablar' }, { id: 'gato', x: -1.85, y: 3.6, r: .75, a: [-2.5, 3.8, 1.12], t: 'Acariciar al gato' }, { id: 'discos', x: 2.6, y: 3.3, r: .62, a: [3.2, 3.35, 1.5], t: 'Cambiar el disco' },
-    { id: 'llaveros', x: 2.6, y: 2.35, r: .6, a: [3.4, 2.75, 2.72], t: 'Mirar tus llaveros' }, { id: 'libros', x: 2.6, y: 1.05, r: .75, a: [3.2, .9, 1.7], t: 'Mirar los libros' }, { id: 'sillon', x: -1.7, y: 4.7, r: .6, a: [-2.4, 4.73, 1.2], t: 'Sentarse un rato' }, { id: 'sillon2', x: -1.85, y: 1.2, r: .65, a: [-2.5, 1.3, 1.2], t: 'Sentarse un rato' },
+    { id: 'barra', x: 1.6, y: 3.85, r: 1.1, a: [1.72, 5.42, 2.05], t: 'Hablar' }, { id: 'gato', x: -1.62, y: 3.7, r: .6, a: [-2.5, 3.8, 1.12], t: 'Acariciar al gato' }, { id: 'discos', x: 2.6, y: 3.3, r: .62, a: [3.2, 3.35, 1.5], t: 'Cambiar el disco' },
+    { id: 'llaveros', x: 2.6, y: 2.35, r: .6, a: [3.4, 2.75, 2.72], t: 'Mirar tus llaveros' }, { id: 'libros', x: 2.6, y: 1.05, r: .75, a: [3.2, .9, 1.7], t: 'Mirar los libros' }, { id: 'sillon', x: -1.75, y: 4.68, r: .5, a: [-2.4, 4.6, 1.15], t: 'Sentarse un rato' }, { id: 'sillon2', x: -1.8, y: 1.2, r: .6, a: [-2.5, 1.2, 1.15], t: 'Sentarse un rato' },
     { id: 'piano', x: -1.7, y: 5.3, r: .55, a: [-2.35, 6, 1.6], t: 'Tocar el piano' }, { id: 'puerta', x: -.05, y: -.95, r: .55, a: [-.05, -1.45, 1.45], t: 'Salir' }];
   // cajas que la cámara no atraviesa: x0,x1,y0,y1,altura
-  var CAJ = [[-.45, 3.5, 4.35, 5.15, 1.15], [0, 3.5, 6.2, 6.6, 3], [3.05, 3.5, -1.5, 1.45, 2.45], [2.98, 3.5, 2.05, 4.05, 1.25], [3.28, 3.5, 2, 4.4, 2.65], [-3.15, -1.55, 5.75, 6.6, 1.3], [-2.9, -2.05, 2.25, 3.1, .98], [-2.9, -2, 4.3, 5.15, .98], [-2.95, -2.05, .9, 1.75, .98], [-2.9, -2.05, -1.05, -.2, .98]];
-  var ASI = { ventana: { p: [-2.12, 4.5, 1.22], m: [-3.5, 3.5, 1.3] }, entrada: { p: [-2.42, 1.32, 1.22], m: [.6, 2.9, 1.25] } }, asiento = null, deriva = 0;
-  var P = { x: -.05, y: -.5, th: Math.PI, an: 0, vx: 0, vy: 0, va: 0 }, tec = {}, meta = null, cerca = null;
+  var CAJ = [[-.4, 1, 4.42, 5.1, 1.4], [.95, 2.55, 4.42, 5.15, 1.1], [2.5, 3.5, 4.42, 5.1, 1.8], [0, 3.5, 6.15, 6.6, 2.5], [3.05, 3.5, -1.5, 1.45, 2.45], [2.98, 3.5, 2.05, 4.05, 1.25], [3.24, 3.5, 2, 4.4, 2.7], [-3.15, -1.55, 5.75, 6.6, 1.3], [-2.85, -2.1, 2.55, 3.2, 1.0], [-2.8, -2, 4.3, 4.95, 1.0], [-2.85, -2.1, .85, 1.5, 1.0], [-2.85, -2.1, -.85, -.15, 1.0], [1, 1.7, 2.1, 2.8, 1.0], [.95, 1.7, .4, 1.1, 1.0]];
+  var ASI = { ventana: { p: [-2.3, 4.52, 1.24], m: [-3.5, 3.3, 1.3] }, entrada: { p: [-2.36, 1.12, 1.24], m: [.9, 3.2, 1.18] } }, asiento = null, deriva = 0;
+  var P = { x: -.05, y: -3.05, th: Math.PI, an: 0, vx: 0, vy: 0, va: 0 }, tec = {}, meta = null, cerca = null;
 
   // ---- Cámara: detrás del personaje; se gira arrastrando y se acerca con la rueda ----
-  var cam = { yaw: 0, pit: .13, dis: 2.35, d: 2.35, toco: 0 }, camara = new T.PerspectiveCamera(58, 1, .05, 60); camara.up.set(0, 0, 1);
-  var cP = new T.Vector3(-.05, -1.36, 1.6), cM = new T.Vector3(-.05, 2, 1.45), qP = new T.Vector3(), qM = new T.Vector3(), v3 = new T.Vector3();
+  var cam = { yaw: 0, pit: innerWidth < innerHeight ? .19 : .13, dis: 2.35, d: 2.35, toco: 0 }, camara = new T.PerspectiveCamera(58, 1, .05, 60); camara.up.set(0, 0, 1);
+  var cP = new T.Vector3(.1, -6.3, 1.5), cM = new T.Vector3(-.05, -1.5, 1.72), qP = new T.Vector3(), qM = new T.Vector3(), v3 = new T.Vector3();
   function tapa(x, y, z) { if (x < X0 + .16 || x > X1 - .16 || y < Y0 + .14 || y > Y1 - .16 || z < .12 || z > 2.98) return true; for (var i = 0; i < CAJ.length; i++) { var c = CAJ[i]; if (x > c[0] - .08 && x < c[1] + .08 && y > c[2] - .08 && y < c[3] + .08 && z < c[4] + .06) return true; } return false; }
   function orbita(dt, ya) {
     var cp = Math.cos(cam.pit), dx = -Math.sin(cam.yaw) * cp, dy = -Math.cos(cam.yaw) * cp, dz = Math.sin(cam.pit), hx = P.x, hy = P.y, hz = 1.42, l = cam.dis, n = 26;
@@ -92,20 +92,19 @@
   function altura() { var a = innerWidth / innerHeight; camara.aspect = a; camara.fov = a > 1.5 ? 54 : a > 1 ? 60 : 72; camara.updateProjectionMatrix(); E3.setSize(innerWidth, innerHeight, false); }
 
   // ---- Carga ----
-  function baja(u) { return fetch(B + '3d/' + u).then(function (r) { if (!r.ok) throw 0; return r; }); }
+  function baja(u) { return fetch(B + '3d/' + u + '?v=__V3D__').then(function (r) { if (!r.ok) throw 0; return r; }); }
   function textura(u, luz) { return new Promise(function (ok, no) { new T.TextureLoader().load(u, function (t) { if (luz) { t.colorSpace = T.NoColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 4; } else { t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; } ok(t); }, null, no); }); }
-  var fotos = ['fachada', 'hoja'].map(function (n) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { $(n === 'hoja' ? 'hoja' : 'fach').src = i.src; ok(); }; i.onerror = no; i.src = B + n + '.webp'; }); });
-  var esc3 = new T.Scene(), yo = {}, jo = {}, gatoM = [], SHy = [0, 1, 2, 3].map(function () { return new T.Vector3(); }), SHj = [0, 1, 2, 3].map(function () { return new T.Vector3(); }), halos = [], cuadros = [], sombra, haz, polvo, vapor = [], lluviaM, bola, cubo;
-  var LAM = [[.6, 4.73, 2.04, .95], [1.75, 4.73, 2.04, .95], [2.9, 4.73, 2.04, .95], [-2.5, .35, 1.97, .95], [1.6, .25, 2.12, .95], [-2.21, 3.93, .97, .75], [-1.85, 6.22, 1.48, .7], [3.36, 1.6, 2.02, .75], [3.36, 4.75, 2.02, .75]];
-  var listo = Promise.all([baja('cuarto.dat').then(function (r) { return r.arrayBuffer(); }).then(function (a) { var q = new Uint8Array(a, 0, 2); return q[0] === 31 && q[1] === 139 ? new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : a; }), textura(B + '3d/luz_a.webp', 1), textura(B + '3d/luz_b.webp', 1)].concat(fotos)).then(function (q) {
+  var hojaP = null, giroP = 0, metaP = 0, esc3 = new T.Scene(), yo = {}, jo = {}, gatoM = [], SHy = [0, 1, 2, 3].map(function () { return new T.Vector3(); }), SHj = [0, 1, 2, 3].map(function () { return new T.Vector3(); }), halos = [], cuadros = [], sombra, haz, polvo, vapor = [], lluviaM, bola, cubo;
+  var LAM = [[.3, 4.73, 2.14, .6], [1.73, 4.73, 2.14, .6], [3, 4.73, 2.14, .6], [-2.35, .4, 2.34, .85], [-2.35, 3.6, 2.34, .85], [-.05, .75, 2.34, .85], [-.05, 2.9, 2.34, .85], [1.95, 1.5, 2.34, .85], [1.95, 3.35, 2.34, .85], [-1.85, 6.22, 1.48, .6], [-.73, -1.79, 1.92, .7], [.63, -1.79, 1.92, .7]];
+  var listo = Promise.all([baja('cuarto.dat').then(function (r) { return r.arrayBuffer(); }).then(function (a) { var q = new Uint8Array(a, 0, 2); return q[0] === 31 && q[1] === 139 ? new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : a; }), textura(B + '3d/luz_a.webp?v=__V3D__', 1), textura(B + '3d/luz_b.webp?v=__V3D__', 1)]).then(function (q) {
     BF = q[0]; var n = new Uint32Array(BF, 0, 1)[0]; DT = JSON.parse(new TextDecoder().decode(new Uint8Array(BF, 4, n))); DT.base = 4 + n; U.uLA.value = q[1]; U.uLB.value = q[2]; U.uRuido.value = ruidoTex();
-    E3 = new T.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' }); E3.toneMapping = T.AgXToneMapping; E3.toneMappingExposure = 2.25; E3.setPixelRatio(nit); altura(); arma(); return E3.compileAsync ? E3.compileAsync(esc3, camara) : 0;
-  }).then(function () { reflejos(); dibuja(performance.now(), .016); listo3 = true; var b = $('entrar'); b.disabled = false; b.lastChild.textContent = 'Entrar'; b.focus({ preventScroll: true }); });
+    E3 = new T.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' }); E3.toneMapping = T.AgXToneMapping; E3.toneMappingExposure = 1.35; E3.setPixelRatio(nit); altura(); arma(); return E3.compileAsync ? E3.compileAsync(esc3, camara) : 0;
+  }).then(function () { reflejos(); dibuja(performance.now(), .016); listo3 = true; document.body.classList.add('lista'); var b = $('entrar'); b.disabled = false; b.lastChild.textContent = 'Entrar'; b.focus({ preventScroll: true }); });
   listo.catch(function (e) { console.warn('cafetería', e); $('entrar').lastChild.textContent = 'No se pudo cargar. Revisa tu conexión.'; });
 
   function redondo(a, b) { var c = document.createElement('canvas'); c.width = c.height = 128; var g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, a); r.addColorStop(.35, b); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); var t = new T.CanvasTexture(c); return t; }
   function arma() {
-    DT.partes.forEach(function (d) { var m = pieza(d, d.u ? 'MAPA' : d.a ? 'VERT' : 'FUERA'); m.matrixAutoUpdate = d.g === 'gato'; m.updateMatrix(); if (d.g === 'gato') { m.userData.s = d.s; gatoM.push(m); } esc3.add(m); });
+    DT.partes.forEach(function (d) { var m = pieza(d, d.u ? 'MAPA' : d.a ? 'VERT' : 'FUERA'); m.matrixAutoUpdate = d.g === 'gato'; m.updateMatrix(); if (d.g === 'puerta') { if (!hojaP) { hojaP = new T.Group(); hojaP.position.fromArray(DT.puerta); esc3.add(hojaP); } m.matrixAutoUpdate = true; m.position.set(-DT.puerta[0], -DT.puerta[1], -DT.puerta[2]); hojaP.add(m); return; } if (d.g === 'gato') { m.userData.s = d.s; gatoM.push(m); } esc3.add(m); });
     // cielo
     bola = new T.Mesh(new T.SphereGeometry(40, 24, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { uNoche: U.uNoche, uDor: U.uDor }, vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec3 d; uniform float uNoche, uDor; vec3 h(float r, float g, float b){ return pow(vec3(r, g, b) / 255., vec3(2.2)); } void main(){ float t = (d.z / max(.2, length(d.xy)) * 16. + 8.5) / 18.; vec3 c = mix(h(255., 178., 90.), h(255., 138., 74.), smoothstep(.33, .44, t)); c = mix(c, h(205., 98., 112.), smoothstep(.44, .58, t)); c = mix(c, h(92., 74., 134.), smoothstep(.58, .85, t)); vec3 g = mix(h(255., 214., 120.), h(236., 160., 120.), smoothstep(.4, .85, t)); c = mix(c, g, uDor * .75) * 1.35; vec3 n = mix(h(52., 60., 104.), h(12., 16., 40.), smoothstep(.4, .8, t)) * .6; gl_FragColor = vec4(mix(c, n, uNoche), 1.); #include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'.replace('; #include', ';\n#include') })); bola.position.set(-3, 2.5, 1.5); esc3.add(bola);
     // personajes
@@ -129,14 +128,14 @@
     var pp = [], pf = []; for (k = 0; k < 130; k++) { var u = Math.random(); pp.push(X0 + .2 + u * 3, 2.6 + Math.random() * 3, 1.1 + Math.random() * 1.6 - u * 1.3); pf.push(Math.random()); }
     var pg = new T.BufferGeometry(); pg.setAttribute('position', new T.Float32BufferAttribute(pp, 3)); pg.setAttribute('s', new T.Float32BufferAttribute(pf, 1)); polvo = new T.Points(pg, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: U.uT, f: { value: 1 }, h: { value: 1 } }, vertexShader: 'attribute float s; uniform float t, h; varying float a; void main(){ vec3 p = position + vec3(sin(t * .13 + s * 40.) * .25, cos(t * .1 + s * 70.) * .25, sin(t * .17 + s * 90.) * .2); a = .4 + .6 * abs(sin(t * .5 + s * 30.)); vec4 m = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * m; gl_PointSize = clamp((.004 + s * .006) * h / -m.z, 1., 7.); }', fragmentShader: 'varying float a; uniform float f; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(vec3(1., .8, .5) * a * f * .45 * smoothstep(1., .2, d), 1.); }' })); polvo.frustumCulled = false; esc3.add(polvo);
     // vapor de las tazas
-    var va = redondo('rgba(255,240,224,.5)', 'rgba(255,240,224,.16)'); [[1.55, 4.63, 1.17], [-2.18, 3.53, .82], [-2.42, .2, .8]].forEach(function (o) { for (var j = 0; j < 4; j++) { var s = new T.Sprite(new T.SpriteMaterial({ map: va, transparent: true, depthWrite: false, opacity: 0 })); s.userData = { o: o, j: j / 4 }; vapor.push(s); esc3.add(s); } });
+    var va = redondo('rgba(255,240,224,.5)', 'rgba(255,240,224,.16)'); [[1.42, 4.65, 1.15], [-2.21, 3.51, .82], [-2.42, .2, .82]].forEach(function (o) { for (var j = 0; j < 4; j++) { var s = new T.Sprite(new T.SpriteMaterial({ map: va, transparent: true, depthWrite: false, opacity: 0 })); s.userData = { o: o, j: j / 4 }; vapor.push(s); esc3.add(s); } });
     // lluvia tras la ventana
     var rp = [], rk = []; for (k = 0; k < 420; k++) { var rx = X0 - .35 - Math.random() * 3.2, ry = 1 + Math.random() * 7, rz = Math.random(); rp.push(rx, ry, 0, rx, ry - .02, .16); rk.push(rz, rz); }
     var rg = new T.BufferGeometry(); rg.setAttribute('position', new T.Float32BufferAttribute(rp, 3)); rg.setAttribute('s', new T.Float32BufferAttribute(rk, 1)); lluviaM = new T.LineSegments(rg, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: U.uT, f: U.uNoche }, vertexShader: 'attribute float s; uniform float t; void main(){ vec3 p = position; p.z += fract(s - t * (1.1 + fract(s * 7.) * .5)) * 4.6 - .6; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }', fragmentShader: 'uniform float f; void main(){ gl_FragColor = vec4(.62, .72, .95, .34 * f); }' })); lluviaM.frustumCulled = false; esc3.add(lluviaM);
   }
   // reflejos: una foto en redondo del cuarto (se repite al cambiar el ambiente)
   function reflejos() {
-    if (!cubo) { cubo = new T.WebGLCubeRenderTarget(256, { generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, type: T.HalfFloatType }); reflejos.c = new T.CubeCamera(.05, 60, cubo); reflejos.c.position.set(0, 2.4, 1.5); esc3.add(reflejos.c); }
+    if (!cubo) { cubo = new T.WebGLCubeRenderTarget(256, { generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, type: T.HalfFloatType }); reflejos.c = new T.CubeCamera(.05, 60, cubo); reflejos.c.position.set(-.2, 2.2, 1.5); esc3.add(reflejos.c); }
     var ve = [yo.raiz, sombra, haz, polvo, lluviaM].concat(halos, vapor), va = ve.map(function (o) { return o.visible; }), tm = E3.toneMapping, es = U.uEnvS.value, en = U.uEnv.value; ve.forEach(function (o) { o.visible = false; }); U.uEnvS.value = 0; U.uEnv.value = null; E3.toneMapping = T.NoToneMapping; reflejos.c.update(E3, esc3); E3.toneMapping = tm; ve.forEach(function (o, i) { o.visible = va[i]; }); U.uEnv.value = cubo.texture; U.uEnvS.value = 1; void es; void en;
   }
   var mezcla = [[1, 1, 1], [1, 1, 1], 0, 0], cambia = 0, tRef = 0;
@@ -165,7 +164,7 @@
   }
 
   // ---- Bucle ----
-  var tA = performance.now(), nit = Math.min(devicePixelRatio || 1, 1.5), cu = 0, cuT = 0, charlaK = 0, sig = 0;
+  var tA = performance.now(), nit = Math.min(devicePixelRatio || 1, matchMedia('(pointer:coarse)').matches ? 1.75 : 1.5), cu = 0, cuT = 0, charlaK = 0, sig = 0;
   function dibuja(t, dt) {
     U.uT.value = t / 1000 % 1000; ambiente(dt); sonda(P.x, P.y, SHy); sonda(0, 0, SHj, 1); anima(t, dt);
     var s = t / 1000; halos.forEach(function (h) { var i = h.userData.i; h.material.opacity = (.42 + .05 * Math.sin(s * 1.3 + i * 2.1) + .03 * Math.sin(s * 5.1 + i)) * (1 + mezcla[2] * .35); var d = camara.position.distanceTo(h.position); if (d < 1.4) h.material.opacity *= Math.max(0, (d - .4)); });
@@ -175,12 +174,12 @@
   }
   function ang(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
   function paso(t) {
-    requestAnimationFrame(paso); if (document.hidden || !listo3 || modo === 'salir') return; var dt = Math.min(.05, (t - tA) / 1000), dr = t - tA; tA = t; if (modo === 'calle') return;
+    requestAnimationFrame(paso); if (document.hidden || !listo3 || modo === 'salir') return; var dt = Math.min(.05, (t - tA) / 1000), dr = t - tA; tA = t;
     // si el equipo va lento se baja la nitidez, nunca el movimiento
     if (dr < 400) { cu++; cuT += dr; if (cu >= 45) { var me = cuT / cu; if (me > 25 && nit > .5) { nit = Math.max(.5, nit * .82); E3.setPixelRatio(nit); } cu = 0; cuT = 0; } }
     var l = 0; if (modo === 'andar' || modo === 'entrando') {
       var vx = 0, vy = 0, f, d;
-      if (modo === 'entrando') { vy = 1; if (P.y > .75) { modo = 'andar'; cam.yaw = 0; cam.d = cam.dis; if (M.visitas < 6) $('ayuda').classList.add('ver'); } }
+      if (modo === 'entrando') { vy = t - tEnt > 520 ? 1 : 0; if (P.y > 1.3) { modo = 'andar'; cam.yaw = 0; cam.d = cam.dis; cam.hb = 0; sig = 0; if (M.visitas < 6) $('ayuda').classList.add('ver'); } }
       else { d = (tec.d ? 1 : 0) - (tec.a ? 1 : 0); f = (tec.w ? 1 : 0) - (tec.s ? 1 : 0); if (d || f) { meta = null; $('ayuda').classList.remove('ver'); vx = Math.cos(cam.yaw) * d + Math.sin(cam.yaw) * f; vy = -Math.sin(cam.yaw) * d + Math.cos(cam.yaw) * f; if (d && t - cam.toco > 1200) cam.yaw += d * dt * .55; } else if (meta) { vx = meta[0] - P.x; vy = meta[1] - P.y; if (Math.hypot(vx, vy) < .08) { vx = vy = 0; meta = null; } } }
       l = Math.hypot(vx, vy); var v = tec.corre ? 2.9 : 1.75; if (l) { vx = vx / l * v; vy = vy / l * v; }
       P.vx += (vx - P.vx) * Math.min(1, dt * 11); P.vy += (vy - P.vy) * Math.min(1, dt * 11); if (Math.hypot(P.vx, P.vy) < .05) P.vx = P.vy = 0;
@@ -191,13 +190,20 @@
     mov += ((P.va > .15 ? Math.min(1, P.va / 1.5) : 0) - mov) * Math.min(1, dt * 10); if (P.va > .15) { var pa = P.an; P.an += dt * P.va / 1.75 * 8.6; if (Math.floor(pa / Math.PI) !== Math.floor(P.an / Math.PI)) pisada(); }
     // cámara
     var e = 1, oculto = false;
-    if (modo === 'entrando') { qP.set(-.05, -1.33, 1.6); qM.set(-.02, 2, 1.42); cP.copy(qP); cM.copy(qM); }
-    else if (modo === 'charla') { var an = innerWidth / innerHeight < 1.1; qP.set(an ? 1.75 : 2.05, an ? 3.5 : 3.8, 1.52); qM.set(an ? 1.75 : 2.2, 5.42, an ? 1.28 : 1.4); qP.x += Math.sin(t / 4200) * .012; e = 1 - Math.exp(-dt * 4.2); oculto = cP.y > P.y - .35 || cP.distanceTo(qP) < .9; }
+    var av = innerWidth < innerHeight;
+    if (modo === 'calle') { qP.set(.1 + (QUIETO ? 0 : Math.sin(t / 3600) * .16), av ? -7.2 : -6.3, 1.5); qM.set(-.05, -1.5, av ? 1.78 : 1.72); e = 1 - Math.exp(-dt * 1.5); }
+    else if (modo === 'entrando') {
+      // un solo recorrido: de la calle hasta quedar detrás de la persona, pasando por la puerta
+      var k = Math.max(0, Math.min(1, (t - tEnt - 250) / 2700)); k = k * k * (3 - 2 * k); var cp = Math.cos(cam.pit), yf = P.y - cp * cam.dis, zf = 1.42 + Math.sin(cam.pit) * cam.dis, bajo = Math.max(0, 1 - Math.abs(yf + 1.55) / 1.1);
+      qP.set(enP.x + (P.x - enP.x) * Math.min(1, k * 1.6), enP.y + (yf - enP.y) * k, enP.z + (zf - enP.z) * k); qP.z = Math.min(qP.z, 1.95 - .1 * bajo); qM.set(enM.x + (P.x - enM.x) * k, enM.y + (yf + cp * 4.8 - enM.y) * k, enM.z + (zf - Math.sin(cam.pit) * 4.8 - enM.z) * k); cP.copy(qP); cM.copy(qM);
+    }
+    else if (modo === 'charla') { var an = innerWidth / innerHeight < 1.1; qP.set(an ? 1.75 : 2.05, an ? 3.5 : 3.8, 1.38); qM.set(an ? 1.75 : 2.2, 5.42, an ? 1.28 : 1.4); qP.x += Math.sin(t / 4200) * .012; e = 1 - Math.exp(-dt * 4.2); oculto = cP.y > P.y - .35 || cP.distanceTo(qP) < .9; }
     else if (modo === 'quieto' || modo === 'respirar') { if (modo === 'respirar') { qP.set(1.2, 3.1, 1.5); qM.set(-3.5, 4, 1.7); } else { deriva += dt; var as = asiento; qP.fromArray(as.p); v3.fromArray(as.m).sub(qP); var gi = -cam.sy + (QUIETO ? 0 : Math.sin(deriva / 9) * .12), co = Math.cos(gi), si = Math.sin(gi); qM.set(qP.x + v3.x * co - v3.y * si, qP.y + v3.x * si + v3.y * co, qP.z + v3.z - cam.sp * 2); } e = 1 - Math.exp(-dt * 2.2); oculto = modo === 'quieto' || cP.distanceTo(qP) < 1.2; }
     else if (modo === 'hoja' && hojaK === 'llaveros') { qP.set(1.9, 3.1, 1.75); qM.set(3.5, 3.15, 1.9); e = 1 - Math.exp(-dt * 3); oculto = true; }
     else { oculto = orbita(dt); sig += (1 - sig) * Math.min(1, dt * 1.6); e = 1 - Math.exp(-dt * (4 + 16 * sig)); }
     if (modo !== 'andar' && modo !== 'hoja') sig = 0;
     cP.lerp(qP, e); cM.lerp(qM, e); camara.position.copy(cP); camara.lookAt(cM); if (cP.distanceTo(v3.set(P.x, P.y, 1.42)) < .5) oculto = true; yo.raiz.visible = !oculto; sombra.visible = !oculto;
+    if (hojaP) { if (metaP && cP.y > -1.2) { metaP = 0; ruido(.22, .3, 190, .25); ruido(.05, .14, 1300, .3, 2); } giroP += (metaP - giroP) * (1 - Math.exp(-dt * (metaP ? 5.5 : 7))); hojaP.rotation.z = giroP; }
     if (cerca && modo === 'andar') { v3.fromArray(cerca.a).project(camara); var pi = $('pis'), w = pi.offsetWidth, de = v3.z < 1, X = de ? (v3.x * .5 + .5) * innerWidth - w / 2 : innerWidth / 2 - w / 2, Y = de ? (-v3.y * .5 + .5) * innerHeight - 22 : innerHeight - 120; pi.style.transform = 'translate(' + Math.min(innerWidth - w - 14, Math.max(14, X)) + 'px,' + Math.min(innerHeight - 110, Math.max(84, Y)) + 'px)'; }
     dibuja(t, dt);
   }
@@ -223,15 +229,11 @@
   var lluvia = null; function llover(si) { try { if (lluvia) { var L = lluvia; lluvia = null; L.k.gain.linearRampToValueAtTime(0, L.a.currentTime + 1.5); setTimeout(function () { L.s.stop(); }, 1700); } if (!si) return; var a = ctx().ctx, b = a.createBuffer(1, a.sampleRate * 3, a.sampleRate), x = b.getChannelData(0), z = 0; for (var i = 0; i < x.length; i++) { z = z * .96 + (Math.random() * 2 - 1) * .04; x[i] = z * 2 + (Math.random() < .0006 ? (Math.random() - .5) * .7 : 0); } var s = a.createBufferSource(), k = a.createGain(); s.buffer = b; s.loop = true; k.gain.value = 0; k.gain.linearRampToValueAtTime(.32, a.currentTime + 2); s.connect(k); k.connect(a.destination); s.start(); lluvia = { s: s, k: k, a: a }; } catch (e) {} }
 
   // ---- La puerta ----
-  function calle(z, op) { var c = $('calle'), s = Math.max(innerWidth / W, innerHeight / H) * z, x = innerWidth / 2 - .5 * W * s, y = innerHeight / 2 - (z > 1.001 ? .5 + .06 * Math.min(1, (z - 1) / 3) : .5) * H * s; c.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')'; if (op != null) c.style.opacity = op; }
-  calle(1);
+  // La fachada es parte del mismo mundo 3D: la persona espera afuera, la puerta se abre hacia la calle y la cámara entra detrás de ella.
+  var tEnt = 0, enP = new T.Vector3(), enM = new T.Vector3();
   function entrar() {
-    if (modo !== 'calle' || $('entrar').disabled) return; modo = 'abriendo'; $('entrar').style.opacity = 0; $('entrar').style.pointerEvents = 'none'; $('entrar').blur();
-    ruido(.06, .22, 1500, 0, 2); ruido(.5, .03, 420, .12, 5); campanita(); pista(M.pista || 'cafe', .35, 1.5); $('calle').classList.add('abre');
-    setTimeout(function () {
-      modo = 'entrando'; var t0 = performance.now(), D = QUIETO ? 200 : 1500;
-      (function z(t) { var k = Math.min(1, (t - t0) / D), e = k * k * (3 - 2 * k); calle(1 + e * 5.2, k > .72 ? 1 - (k - .72) / .28 : 1); if (k < 1) requestAnimationFrame(z); else { $('calle').style.display = 'none'; ruido(.22, .3, 190); ruido(.05, .14, 1300, .05, 2); var m = MM(); if (m.on) rampa(m, vol(), 1.6); } })(t0);
-    }, QUIETO ? 200 : 760);
+    if (modo !== 'calle' || $('entrar').disabled) return; modo = 'entrando'; tEnt = performance.now(); enP.copy(cP); enM.copy(cM); metaP = -1.75; $('entrar').style.opacity = 0; $('entrar').style.pointerEvents = 'none'; $('entrar').blur(); document.body.classList.add('adentro');
+    ruido(.06, .22, 1500, 0, 2); ruido(.5, .03, 420, .12, 5); campanita(); pista(M.pista || 'cafe', .35, 1.5); setTimeout(function () { var m = MM(); if (m.on) rampa(m, vol(), 1.6); }, 1700);
   }
   $('entrar').onclick = entrar;
   function salir() {
@@ -258,7 +260,7 @@
   $('ops').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) elegir(+b.dataset.i); }); $('ops').addEventListener('mousemove', function (e) { var b = e.target.closest('button'); if (b && +b.dataset.i !== sel) { sel = +b.dataset.i; marca(); } }); $('dice').addEventListener('click', function () { if (escribiendo) escribiendo(); });
   function saludo() {
     var h = new Date().getHours(), n = NOMBRE ? ', ' + NOMBRE : '', dias = antes ? (Date.now() - antes) / 864e5 : 0;
-    if (!M.saludo) { M.saludo = 1; pon(KC, M); return 'Bienvenido a la barra' + n + '. Aquí nadie te apura. ¿Qué te sirvo hoy?'; }
+    if (!M.saludo) { M.saludo = 1; pon(KC, M); return 'Bienvenido al café' + n + '. Aquí nadie te apura. ¿Qué te sirvo hoy?'; }
     if (dias > 5) return 'Te extrañamos' + n + '. El gato preguntó por ti. ¿Lo de siempre?';
     return [h < 12 ? 'Buenos días' + n + '. ¿Qué te sirvo hoy?' : h < 19 ? 'Buenas tardes' + n + '. Llegas en la mejor hora de luz.' : 'Buenas noches' + n + '. ¿Día largo?', 'Volviste' + n + '. Tu banca sigue tibia.', 'Pasa' + n + '. Acabo de moler café.'][M.visitas % 3];
   }
@@ -266,7 +268,7 @@
   function cerrarCharla(m) { clearInterval(tEsc); clearTimeout(tPar); escribiendo = null; opA = []; $('charla').classList.remove('ver'); $('izq').style.opacity = ''; modo = m || 'andar'; }
   function menu() { hablar(['¿Algo más?', '¿Qué más te provoca?', 'Dime.'][Math.floor(Math.random() * 3)], MENU); }
   var MENU = [
-    { t: 'Un tinto cortico', s: 'Una ronda de tres cartas', f: function () { hablar('Sale un tinto. Aquí pondría tres cartas sobre la barra, de lo que ya leíste. En esta prueba todavía no están conectadas.', [{ t: 'Me sirve la idea', f: menu }, { t: 'Volver', f: menu }]); } },
+    { t: 'Un tinto cortico', s: 'Una ronda de tres cartas', f: function () { hablar('Sale un tinto. Aquí pondría tres cartas sobre el mostrador, de lo que ya leíste. En esta prueba todavía no están conectadas.', [{ t: 'Me sirve la idea', f: menu }, { t: 'Volver', f: menu }]); } },
     { t: 'Un café especial', s: 'Cambia el ambiente del lugar', f: cafes },
     { t: 'Algo para despejarme', s: 'Un minuto para respirar', f: respirar },
     { t: '¿Qué me recomiendas?', f: recomendar },
@@ -330,12 +332,11 @@
   var ar = null, ray = new T.Raycaster(), suelo = new T.Plane(new T.Vector3(0, 0, 1), 0); cam.sy = 0; cam.sp = 0;
   lienzo.addEventListener('pointerdown', function (e) { if (e.button > 2) return; ar = { x: e.clientX, y: e.clientY, m: 0, b: e.button }; try { lienzo.setPointerCapture(e.pointerId); } catch (x) {} });
   lienzo.addEventListener('pointermove', function (e) { if (!ar) return; var dx = e.clientX - ar.x, dy = e.clientY - ar.y; ar.x = e.clientX; ar.y = e.clientY; ar.m += Math.abs(dx) + Math.abs(dy); if (ar.m < 5) return; document.body.classList.add('gira'); if (modo === 'andar') { cam.yaw += dx * .0052; cam.pit = Math.max(-.5, Math.min(1.05, cam.pit + dy * .0042)); cam.toco = performance.now(); if (!giro) { giro = 1; $('ayuda').classList.remove('ver'); } } else if (modo === 'quieto') { cam.sy = Math.max(-1.5, Math.min(1.5, cam.sy + dx * .003)); cam.sp = Math.max(-.6, Math.min(.5, cam.sp - dy * .0025)); } }); var giro = 0;
-  function sueltaP(e) { if (!ar) return; var q = ar; ar = null; document.body.classList.remove('gira'); if (q.m >= 5 || e.type === 'pointercancel' || q.b) return; if (suelta() || modo !== 'andar') return; ray.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 }, camara); var p = ray.ray.intersectPlane(suelo, new T.Vector3()), mejor = null; LUG.forEach(function (o) { var a = new T.Vector3(o.a[0], o.a[1], o.a[2] - .3).project(camara); if (a.z < 1 && Math.hypot((a.x * .5 + .5) * innerWidth - e.clientX, (.5 - a.y * .5) * innerHeight - e.clientY) < 70) mejor = o; }); if (mejor) p = mejor; if (p) { meta = [Math.max(-3.05, Math.min(3.05, p.x)), Math.max(-1, Math.min(5.3, p.y)), performance.now()]; $('ayuda').classList.remove('ver'); } }
+  function sueltaP(e) { if (!ar) return; var q = ar; ar = null; if (modo === 'calle') { document.body.classList.remove('gira'); entrar(); return; } document.body.classList.remove('gira'); if (q.m >= 5 || e.type === 'pointercancel' || q.b) return; if (suelta() || modo !== 'andar') return; ray.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 }, camara); var p = ray.ray.intersectPlane(suelo, new T.Vector3()), mejor = null; LUG.forEach(function (o) { var a = new T.Vector3(o.a[0], o.a[1], o.a[2] - .3).project(camara); if (a.z < 1 && Math.hypot((a.x * .5 + .5) * innerWidth - e.clientX, (.5 - a.y * .5) * innerHeight - e.clientY) < 70) mejor = o; }); if (mejor) p = mejor; if (p) { meta = [Math.max(-3.05, Math.min(3.05, p.x)), Math.max(-1, Math.min(5.3, p.y)), performance.now()]; $('ayuda').classList.remove('ver'); } }
   lienzo.addEventListener('pointerup', sueltaP); lienzo.addEventListener('pointercancel', sueltaP); lienzo.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   lienzo.addEventListener('wheel', function (e) { e.preventDefault(); if (modo === 'andar') cam.dis = Math.max(.3, Math.min(4.2, cam.dis * Math.exp(e.deltaY * .0011))); }, { passive: false });
   addEventListener('resize', function () { if (E3) altura(); });
-  $('calle').addEventListener('click', entrar);
-  addEventListener('resize', function () { if (modo === 'calle') calle(1); });
+
   addEventListener('pagehide', function () { llover(false); });
   window.__cafe = { P: P, cam: cam, ir: function (x, y) { P.x = x; P.y = y; }, usar: usar, modo: function () { return modo; }, libre: libre, e3: function () { return E3; } };
   pintaMus();

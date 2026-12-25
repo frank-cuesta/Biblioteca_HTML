@@ -454,3 +454,10 @@ Primero lo más complejo y relevante: **cafetería y bloc de notas**; después, 
 - Se construyó la mitad que en 2D no se veía: la pared de la calle con la puerta, un librero con escalera (abre los dossiers), otra mesa, un perchero.
 - **La luz se calcula una vez en Blender y se guarda en dos imágenes**, para que el navegador no la calcule. Todo el cuarto pesa ≈1,7 MB más ≈0,55 MB del motor gráfico.
 - La versión 2D queda para comparar (administrador) y como respaldo si el navegador no tiene gráficos 3D.
+
+## 2026-12-25 — Cafetería: de bar a cafetería, y la entrada en un solo recorrido (solo en `pruebas`)
+
+- Frank pasó tres fotos de una cafetería que le agrada, como inspiración: techo de listones color miel, piso de baldosa de arcilla, yute y ramas, repisas negras, vitrina de panes, sillas de mimbre, mesas de listones, girasoles, muro verde y lámparas de jaula. No se usan su nombre ni su logo: el emblema es una taza con una ramita y el letrero dice «café».
+- Salen las botellas, los taburetes, el terciopelo y el corbatín. El **bartender pasa a barista**. Quedan el piano, el contrabajo y el tocadiscos (alma de jazz), el gato, el librero y la pared de llaveros, ahora sobre el muro verde.
+- **La entrada se sentía extraña en celular** (Frank): la fachada era una foto plana, el personaje ya estaba adentro al abrirse la puerta y afuera era de noche. Ahora la calle y la fachada son parte del mismo mundo 3D: la persona espera afuera, la puerta se abre y la cámara la sigue sin cortes.
+- En celular: se toca cualquier parte para entrar y no se muestran las teclas.

@@ -108,8 +108,9 @@ rep("if (REG && REG.mus && REG.mus.on) setTimeout(", (_ADOPTAR % 'musCfg().fuent
 _nt = open(S + '/notas/notas.html').read(); assert _nt.count('/*__ESCRITURA__*/') == 1; _nt = _nt.replace('/*__ESCRITURA__*/', open(S + '/notas/escritura.js').read()); assert _nt.count('/*__FOTOS__*/') == 1; _nt = _nt.replace('/*__FOTOS__*/', open(S + '/notas/fotos.js').read()); _i = _nt.rindex('</body>')
 open(DEST + '/notas.html', 'w').write(_nt[:_i] + open(S + '/web/listo.html').read() + _nt[_i:])
 # --- cafetería: la de 3D (cafeteria.html) y la primera prueba en 2D (cafeteria2d.html), con sus imágenes y su geometría ---
+_v3 = __import__('hashlib').md5(b''.join(open(S + '/cafe/img3d/' + f, 'rb').read() for f in ('cuarto.dat', 'luz_a.webp', 'luz_b.webp'))).hexdigest()[:8]  # versión: geometría, luz y programa deben ir juntos
 for _n, _m in (('cafeteria', 'motor3d'), ('cafeteria2d', 'motor2d')):
-    _cf = open(S + '/cafe/' + _n + '.html').read(); assert _cf.count('/*__MOTOR__*/') == 1; _cf = _cf.replace('/*__MOTOR__*/', open(S + '/cafe/' + _m + '.js').read().replace('/*__DATOS__*/{}', open(S + '/cafe/datos.json').read())); _i = _cf.rindex('</body>')
+    _cf = open(S + '/cafe/' + _n + '.html').read(); assert _cf.count('/*__MOTOR__*/') == 1; _cf = _cf.replace('/*__MOTOR__*/', open(S + '/cafe/' + _m + '.js').read().replace('/*__DATOS__*/{}', open(S + '/cafe/datos.json').read()).replace('__V3D__', _v3)); _i = _cf.rindex('</body>')
     open(DEST + '/' + _n + '.html', 'w').write(_cf[:_i] + open(S + '/web/listo.html').read() + _cf[_i:])
 _sh = __import__('shutil'); _sh.copytree(S + '/cafe/img', DEST + '/cafe', dirs_exist_ok=True); _sh.copytree(S + '/cafe/img3d', DEST + '/cafe/3d', dirs_exist_ok=True); _sh.copy(S + '/cafe/tres.js', DEST + '/cafe/tres.js')
 open(DEST + '/worker.js', 'w').write(open(S + '/web/worker.js').read())
